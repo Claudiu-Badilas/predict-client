@@ -38,6 +38,26 @@ export class ReceiptsComponent {
   searchTerm = this.receiptsStore.receiptsView.searchTerm;
   receipts = this.receiptsStore.availableReceipts;
   receiptSortMode = signal<ReceiptSortMode>('newest');
+  sortLabel = computed(() =>
+    this.receiptSortMode().startsWith('amount') ? 'Amount' : 'Date',
+  );
+  sortIsAscending = computed(
+    () =>
+      this.receiptSortMode() === 'oldest' ||
+      this.receiptSortMode() === 'amount-asc',
+  );
+  sortButtonLabel = computed(() => {
+    switch (this.receiptSortMode()) {
+      case 'newest':
+        return 'Date descending, newest first. Click for date ascending.';
+      case 'oldest':
+        return 'Date ascending, oldest first. Click for amount descending.';
+      case 'amount-desc':
+        return 'Amount descending, largest first. Click for amount ascending.';
+      case 'amount-asc':
+        return 'Amount ascending, smallest first. Click for date descending.';
+    }
+  });
 
   readonly selectedViewLabel = computed(() => {
     const viewMode = this.viewMode();
@@ -66,6 +86,21 @@ export class ReceiptsComponent {
     this.receiptSortMode.update((mode) =>
       mode === 'amount-desc' ? 'amount-asc' : 'amount-desc',
     );
+  }
+
+  cycleSortMode(): void {
+    this.receiptSortMode.update((mode) => {
+      switch (mode) {
+        case 'newest':
+          return 'oldest';
+        case 'oldest':
+          return 'amount-desc';
+        case 'amount-desc':
+          return 'amount-asc';
+        case 'amount-asc':
+          return 'newest';
+      }
+    });
   }
 
   handleRangeChange(value: any): void {

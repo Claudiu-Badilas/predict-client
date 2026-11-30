@@ -68,6 +68,24 @@ export class MostCommonTransactionComponent {
   searchTerm = signal('');
   selectedAccount = signal('');
   sortMode = signal<TransactionSort>('recent');
+  sortLabel = computed(() =>
+    this.sortMode().startsWith('amount') ? 'Amount' : 'Date',
+  );
+  sortIsAscending = computed(
+    () => this.sortMode() === 'oldest' || this.sortMode() === 'amount-asc',
+  );
+  sortButtonLabel = computed(() => {
+    switch (this.sortMode()) {
+      case 'recent':
+        return 'Date descending, newest first. Click for date ascending.';
+      case 'oldest':
+        return 'Date ascending, oldest first. Click for amount descending.';
+      case 'amount-desc':
+        return 'Amount descending, largest first. Click for amount ascending.';
+      case 'amount-asc':
+        return 'Amount ascending, smallest first. Click for date descending.';
+    }
+  });
   selectedCategory = signal<TransactionCategory | null>(null);
   selectedProvider = signal<string | null>(null);
   excludeInternalTransactions = signal(true);
@@ -243,8 +261,12 @@ export class MostCommonTransactionComponent {
         };
       })
       .sort((a, b) => {
-        if (a.year !== b.year) return b.year - a.year;
-        return b.monthIndex! - a.monthIndex!;
+        const dateDifference =
+          new Date(a.year, a.monthIndex!).getTime() -
+          new Date(b.year, b.monthIndex!).getTime();
+        return this.sortMode() === 'oldest'
+          ? dateDifference
+          : -dateDifference;
       });
   });
 
@@ -274,7 +296,9 @@ export class MostCommonTransactionComponent {
           isExpanded: this.expandedPeriodId() === id,
         };
       })
-      .sort((a, b) => b.year - a.year);
+      .sort((a, b) =>
+        this.sortMode() === 'oldest' ? a.year - b.year : b.year - a.year,
+      );
   });
 
   private processTransactions(txs: TransactionDomain[]) {
@@ -399,6 +423,22 @@ export class MostCommonTransactionComponent {
     this.sortMode.update((mode) =>
       mode === 'amount-desc' ? 'amount-asc' : 'amount-desc',
     );
+    this.scrollTransactionsToTop();
+  }
+
+  cycleSortMode(): void {
+    this.sortMode.update((mode) => {
+      switch (mode) {
+        case 'recent':
+          return 'oldest';
+        case 'oldest':
+          return 'amount-desc';
+        case 'amount-desc':
+          return 'amount-asc';
+        case 'amount-asc':
+          return 'recent';
+      }
+    });
     this.scrollTransactionsToTop();
   }
 

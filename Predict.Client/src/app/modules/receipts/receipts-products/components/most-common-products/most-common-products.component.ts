@@ -16,6 +16,7 @@ interface ReceiptPeriod {
   title: string;
   receipts: ReceiptDomain[];
   total: number;
+  sortDate: number;
 }
 
 interface MatchingProduct {
@@ -28,6 +29,7 @@ interface MatchingProductPeriod {
   title: string;
   products: MatchingProduct[];
   total: number;
+  sortDate: number | null;
 }
 
 export type ReceiptSortMode =
@@ -139,13 +141,15 @@ export class MostCommonProductsComponent {
               sum + (match.product.price ?? 0) * (match.product.quantity ?? 0),
             0,
           ),
+          sortDate:
+            key === 'undated'
+              ? null
+              : new Date(year, groupByYear ? 0 : monthIndex, 1).getTime(),
         };
       })
-      .sort((first, second) => {
-        const firstDate = first.products[0].receipt.date?.getTime() ?? -1;
-        const secondDate = second.products[0].receipt.date?.getTime() ?? -1;
-        return secondDate - firstDate;
-      });
+      .sort((first, second) =>
+        this.comparePeriodDates(first.sortDate, second.sortDate),
+      );
   });
 
   totalRevenue = computed(() =>
@@ -267,12 +271,11 @@ export class MostCommonProductsComponent {
             (sum, receipt) => sum + this.receiptTotal(receipt),
             0,
           ),
+          sortDate: new Date(year, groupByYear ? 0 : monthIndex, 1).getTime(),
         };
       })
-      .sort(
-        (first, second) =>
-          second.receipts[0].date!.getTime() -
-          first.receipts[0].date!.getTime(),
+      .sort((first, second) =>
+        this.comparePeriodDates(first.sortDate, second.sortDate),
       );
   });
 
@@ -340,5 +343,17 @@ export class MostCommonProductsComponent {
         (second.date?.getTime() ?? 0) - (first.date?.getTime() ?? 0);
       return mode === 'oldest' ? -dateDifference : dateDifference;
     });
+  }
+
+  private comparePeriodDates(
+    firstDate: number | null,
+    secondDate: number | null,
+  ): number {
+    if (firstDate === null) return secondDate === null ? 0 : 1;
+    if (secondDate === null) return -1;
+
+    return this.sortMode() === 'oldest'
+      ? firstDate - secondDate
+      : secondDate - firstDate;
   }
 }

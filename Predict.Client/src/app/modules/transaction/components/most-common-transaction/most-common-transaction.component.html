@@ -14,15 +14,16 @@
           (selectionChange)="setDataset($event)"
         />
 
-        <label class="exclude-internal-toggle">
-          <input
-            type="checkbox"
-            [checked]="excludeInternalTransactions()"
-            (change)="excludeInternalTransactions.set($any($event.target).checked)"
-            aria-label="Exclude internal transactions"
-          />
-          <span>Exclude internal</span>
-        </label>
+        <p-platform-toggle
+          class="exclude-internal-toggle"
+          [config]="{
+            type: 'switch',
+            value: excludeInternalTransactions(),
+            ariaLabel: 'Exclude internal transactions',
+            size: 'xsmall',
+          }"
+          (toggleChange)="excludeInternalTransactions.set($event)"
+        />
 
         <div class="period-control">
           <p-platform-toggle
@@ -100,57 +101,16 @@
           >
             <button
               type="button"
-              class="transaction-sort-button"
-              [class.transaction-sort-button--active]="
-                sortMode() === 'recent' || sortMode() === 'oldest'
-              "
-              [attr.aria-pressed]="
-                sortMode() === 'recent' || sortMode() === 'oldest'
-              "
-              [attr.aria-label]="
-                sortMode() === 'oldest'
-                  ? 'Date sorted oldest first. Click to sort newest first.'
-                  : 'Date sorted newest first. Click to sort oldest first.'
-              "
-              [title]="
-                sortMode() === 'oldest' ? 'Oldest first' : 'Newest first'
-              "
-              (click)="toggleDateSort()"
+              class="transaction-sort-button transaction-sort-button--active"
+              [attr.aria-label]="sortButtonLabel()"
+              [title]="sortButtonLabel()"
+              (click)="cycleSortMode()"
             >
-              <span>Date</span>
-              @if (sortMode() === 'oldest') {
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 13V3m0 0L4 7m4-4 4 4" />
-                </svg>
-              } @else {
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 3v10m0 0 4-4m-4 4-4-4" />
-                </svg>
-              }
-            </button>
-            <button
-              type="button"
-              class="transaction-sort-button"
-              [class.transaction-sort-button--active]="
-                sortMode() === 'amount-asc' || sortMode() === 'amount-desc'
-              "
-              [attr.aria-pressed]="
-                sortMode() === 'amount-asc' || sortMode() === 'amount-desc'
-              "
-              [attr.aria-label]="
-                sortMode() === 'amount-asc'
-                  ? 'Amount sorted ascending. Click to sort descending.'
-                  : 'Amount sorted descending. Click to sort ascending.'
-              "
-              [title]="
-                sortMode() === 'amount-asc'
-                  ? 'Amount ascending'
-                  : 'Amount descending'
-              "
-              (click)="toggleAmountSort()"
-            >
-              <span>Amount</span>
-              @if (sortMode() === 'amount-asc') {
+              <span class="transaction-sort-label--full">{{ sortLabel() }}</span>
+              <span class="transaction-sort-label--compact">{{
+                sortLabel() === 'Amount' ? 'Amt' : 'Date'
+              }}</span>
+              @if (sortIsAscending()) {
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M8 13V3m0 0L4 7m4-4 4 4" />
                 </svg>

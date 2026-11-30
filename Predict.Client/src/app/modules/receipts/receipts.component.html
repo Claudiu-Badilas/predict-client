@@ -22,59 +22,13 @@
       <div class="receipts-sort" role="group" aria-label="Sort receipts">
         <button
           type="button"
-          class="receipts-sort__button"
-          [class.receipts-sort__button--active]="
-            receiptSortMode() === 'newest' || receiptSortMode() === 'oldest'
-          "
-          [attr.aria-pressed]="
-            receiptSortMode() === 'newest' || receiptSortMode() === 'oldest'
-          "
-          [attr.aria-label]="
-            receiptSortMode() === 'oldest'
-              ? 'Date sorted oldest first. Click to sort newest first.'
-              : 'Date sorted newest first. Click to sort oldest first.'
-          "
-          [title]="
-            receiptSortMode() === 'oldest' ? 'Oldest first' : 'Newest first'
-          "
-          (click)="toggleDateSort()"
+          class="receipts-sort__button receipts-sort__button--active"
+          [attr.aria-label]="sortButtonLabel()"
+          [title]="sortButtonLabel()"
+          (click)="cycleSortMode()"
         >
-          <span>Date</span>
-          @if (receiptSortMode() === 'oldest') {
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 13V3m0 0L4 7m4-4 4 4" />
-            </svg>
-          } @else {
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 3v10m0 0 4-4m-4 4-4-4" />
-            </svg>
-          }
-        </button>
-        <button
-          type="button"
-          class="receipts-sort__button"
-          [class.receipts-sort__button--active]="
-            receiptSortMode() === 'amount-asc' ||
-            receiptSortMode() === 'amount-desc'
-          "
-          [attr.aria-pressed]="
-            receiptSortMode() === 'amount-asc' ||
-            receiptSortMode() === 'amount-desc'
-          "
-          [attr.aria-label]="
-            receiptSortMode() === 'amount-asc'
-              ? 'Amount sorted ascending. Click to sort descending.'
-              : 'Amount sorted descending. Click to sort ascending.'
-          "
-          [title]="
-            receiptSortMode() === 'amount-asc'
-              ? 'Amount ascending'
-              : 'Amount descending'
-          "
-          (click)="toggleAmountSort()"
-        >
-          <span>Amount</span>
-          @if (receiptSortMode() === 'amount-asc') {
+          <span>{{ sortLabel() }}</span>
+          @if (sortIsAscending()) {
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 13V3m0 0L4 7m4-4 4 4" />
             </svg>

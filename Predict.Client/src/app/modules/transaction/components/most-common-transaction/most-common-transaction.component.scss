@@ -1185,22 +1185,8 @@
 
 .exclude-internal-toggle {
   grid-area: exclude;
-  display: inline-flex;
-  align-items: center;
+  display: block;
   justify-self: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.exclude-internal-toggle input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--theme-primary, #5266d8);
-  cursor: pointer;
 }
 
 .transaction-upload-button {
@@ -1348,7 +1334,7 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .transaction-sort-button {
@@ -1357,17 +1343,21 @@
   min-height: 36px;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 8px;
+  gap: 3px;
+  padding: 0 6px;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
   background: var(--bg-card);
   color: var(--text-secondary);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.transaction-sort-label--compact {
+  display: none;
 }
 
 .transaction-sort-button:hover {
@@ -1391,8 +1381,8 @@
 }
 
 .transaction-sort-button svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -1544,15 +1534,15 @@
 
 @media (max-width: 768px) {
   .insights-toolbar {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: 44px repeat(3, minmax(0, 1fr)) 44px;
     grid-template-areas:
-      'account account period period period'
-      'exclude exclude sort sort upload'
-      'search search search search search';
+      'account account period period sort'
+      'exclude search search search upload';
     gap: 8px;
     margin-bottom: 10px;
     padding: 8px;
     border-radius: 14px;
+    align-items: stretch;
   }
 
   .period-control {
@@ -1563,17 +1553,12 @@
   }
 
   .exclude-internal-toggle {
-    justify-self: center;
-    gap: 5px;
-    font-size: 0.7rem;
-    line-height: 1.1;
-    white-space: normal;
-  }
-
-  .exclude-internal-toggle input {
-    flex: 0 0 16px;
-    width: 16px;
-    height: 16px;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    justify-self: stretch;
   }
 
   .period-control > span {
@@ -1611,9 +1596,35 @@
   }
 
   .transaction-sort-button {
-    flex: 1 1 0;
+    flex: 0 0 auto;
     min-height: 40px;
+    gap: 1px;
+    padding-inline: 2px;
+    font-size: 0.62rem;
+  }
+
+  .transaction-sort-button svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .transaction-sort-label--full {
+    display: none;
+  }
+
+  .transaction-sort-label--compact {
+    display: inline;
+  }
+
+  .dataset-toggle ::ng-deep .platform-toggle__option,
+  .period-switch ::ng-deep .platform-toggle__option {
     padding-inline: 6px;
+    font-size: 0.68rem;
+  }
+
+  .exclude-internal-toggle ::ng-deep .platform-toggle__switch {
+    width: 28px;
+    height: 18px;
   }
 
   .transactions-grid {
@@ -1743,6 +1754,12 @@
 
   .period-switch {
     width: 100%;
+  }
+
+  .dataset-toggle ::ng-deep .platform-toggle__option,
+  .period-switch ::ng-deep .platform-toggle__option {
+    padding-inline: 1px;
+    font-size: 0.62rem;
   }
 
   .card-row.compact-row {
