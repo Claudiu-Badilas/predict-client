@@ -13,6 +13,19 @@
   }
 
   @if (searchTerm().trim()) {
+    <ng-template #matchingProductHeader>
+      <div
+        class="receipt-product receipt-product--search receipt-product--header"
+        aria-hidden="true"
+      >
+        <span></span>
+        <span>Product</span>
+        <span>Date</span>
+        <span>Quantity</span>
+        <span>Unit price</span>
+        <span>Line total</span>
+      </div>
+    </ng-template>
     <ng-template #matchingProductRow let-result="result">
       <div class="receipt-product receipt-product--search">
         <button
@@ -55,26 +68,40 @@
             }
           }
         </strong>
-        <span class="receipt-product__date">
-          @if (result.receipt.date) {
-            {{ result.receipt.date | date: 'dd MMM yyyy' }}
-          } @else {
-            Date unavailable
-          }
-        </span>
-        <span class="receipt-product__quantity">
-          {{ result.product.quantity }} {{ result.product.quantityType }}
-        </span>
-        <span class="receipt-product__price">
-          {{ result.product.price ?? 0 | numberFormat: '0.00' }}
-          {{ result.receipt.currency || 'RON' }}
-        </span>
+        <div class="receipt-product__meta">
+          <span class="receipt-product__date">
+            <span class="receipt-product__mobile-label">Date</span>
+            <span class="receipt-product__value">
+              @if (result.receipt.date) {
+                {{ result.receipt.date | date: 'dd MMM yyyy' }}
+              } @else {
+                Date unavailable
+              }
+            </span>
+          </span>
+          <span class="receipt-product__quantity">
+            <span class="receipt-product__mobile-label">Quantity</span>
+            <span class="receipt-product__value">
+              {{ result.product.quantity }} {{ result.product.quantityType }}
+            </span>
+          </span>
+          <span class="receipt-product__price">
+            <span class="receipt-product__mobile-label">Unit price</span>
+            <span class="receipt-product__value">
+              {{ result.product.price ?? 0 | numberFormat: '0.00' }}
+              {{ result.receipt.currency || 'RON' }}
+            </span>
+          </span>
+        </div>
         <strong class="receipt-product__total">
-          {{
-            (result.product.price ?? 0) * (result.product.quantity ?? 0)
-              | numberFormat: '0.00'
-          }}
-          {{ result.receipt.currency || 'RON' }}
+          <span class="receipt-product__mobile-label">Line total</span>
+          <span class="receipt-product__value">
+            {{
+              (result.product.price ?? 0) * (result.product.quantity ?? 0)
+                | numberFormat: '0.00'
+            }}
+            {{ result.receipt.currency || 'RON' }}
+          </span>
         </strong>
       </div>
     </ng-template>
@@ -91,7 +118,11 @@
             </strong>
           </div>
           <div class="period-content">
-            <div class="receipt-feed">
+            <div class="receipt-feed receipt-feed--products">
+              @if (matchingProducts().length) {
+                <ng-container *ngTemplateOutlet="matchingProductHeader">
+                </ng-container>
+              }
               @for (result of matchingProducts(); track result.product.id) {
                 <ng-container
                   *ngTemplateOutlet="
@@ -126,7 +157,11 @@
             </button>
             @if (isPeriodExpanded(period.id)) {
               <div class="period-content" [id]="'period-content-' + period.id">
-                <div class="receipt-feed">
+                <div class="receipt-feed receipt-feed--products">
+                  @if (period.products.length) {
+                    <ng-container *ngTemplateOutlet="matchingProductHeader">
+                    </ng-container>
+                  }
                   @for (result of period.products; track result.product.id) {
                     <ng-container
                       *ngTemplateOutlet="
@@ -255,19 +290,30 @@
                 >
                   {{ product.name }}
                 </button>
-                <span class="receipt-product__quantity">
-                  {{ product.quantity }} {{ product.quantityType }}
-                </span>
-                <span class="receipt-product__price">
-                  {{ product.price ?? 0 | numberFormat: '0.00' }}
-                  {{ receipt.currency || 'RON' }}
-                </span>
+                <div class="receipt-product__meta">
+                  <span class="receipt-product__quantity">
+                    <span class="receipt-product__mobile-label">Quantity</span>
+                    <span class="receipt-product__value">
+                      {{ product.quantity }} {{ product.quantityType }}
+                    </span>
+                  </span>
+                  <span class="receipt-product__price">
+                    <span class="receipt-product__mobile-label">Unit price</span>
+                    <span class="receipt-product__value">
+                      {{ product.price ?? 0 | numberFormat: '0.00' }}
+                      {{ receipt.currency || 'RON' }}
+                    </span>
+                  </span>
+                </div>
                 <strong class="receipt-product__total">
-                  {{
-                    (product.price ?? 0) * (product.quantity ?? 0)
-                      | numberFormat: '0.00'
-                  }}
-                  {{ receipt.currency || 'RON' }}
+                  <span class="receipt-product__mobile-label">Line total</span>
+                  <span class="receipt-product__value">
+                    {{
+                      (product.price ?? 0) * (product.quantity ?? 0)
+                        | numberFormat: '0.00'
+                    }}
+                    {{ receipt.currency || 'RON' }}
+                  </span>
                 </strong>
               </div>
             }
