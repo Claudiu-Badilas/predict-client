@@ -1,5 +1,22 @@
 :host {
   display: block;
+  min-height: 100dvh;
+}
+
+.transaction-page {
+  box-sizing: border-box;
+  width: min(100%, 1800px);
+  height: calc(100dvh - 50px);
+  min-height: 0;
+  margin-inline: auto;
+  padding: 12px clamp(12px, 2vw, 28px);
+}
+
+@media (max-width: 480px) {
+  .transaction-page {
+    height: calc(100dvh - 56px);
+    padding: 8px;
+  }
 }
 
 .transaction-import-control,

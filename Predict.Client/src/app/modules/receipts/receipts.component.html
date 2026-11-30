@@ -7,17 +7,9 @@
   />
 </p-top-bar>
 
-<div class="p-2">
+<main class="receipts-page">
   <div class="receipts-toolbar" aria-label="Receipt view controls">
     <div class="receipts-controls">
-      <p-date-range-picker
-        class="receipts-date-range"
-        [startDate]="startDate()"
-        [endDate]="endDate()"
-        [minDate]="minDate"
-        [maxDate]="now"
-        (valueChanged)="handleRangeChange($event)"
-      />
       <p-platform-toggle
         [config]="{
           type: 'tabs',
@@ -27,8 +19,6 @@
         }"
         (selectionChange)="onToggle($event)"
       />
-    </div>
-    <div class="receipts-tools">
       <div class="receipts-sort" role="group" aria-label="Sort receipts">
         <button
           type="button"
@@ -95,8 +85,12 @@
           }
         </button>
       </div>
-      <p-search-input [value]="searchTerm()" (search)="onSearch($event)" />
     </div>
+    <p-search-input
+      class="receipts-search"
+      [value]="searchTerm()"
+      (search)="onSearch($event)"
+    />
   </div>
 
   <p-most-common-products
@@ -106,4 +100,4 @@
     [searchTerm]="searchTerm()"
     (productSelected)="onSearch($event)"
   />
-</div>
+</main>

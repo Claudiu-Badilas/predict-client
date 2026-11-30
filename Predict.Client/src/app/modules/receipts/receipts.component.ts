@@ -7,7 +7,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReceiptsStore } from 'src/app/modules/receipts/stores/receipts.store';
-import { RangeSelectorComponent } from 'src/app/shared/components/date-range-picker/date-range-picker.component';
 import { PlatformToggleComponent } from 'src/app/shared/components/platform-toggle/platform-toggle.component';
 import { SearchInputComponent } from 'src/app/shared/components/search-input/search-input.component';
 import { TopBarComponent } from 'src/app/shared/components/top-bar/top-bar.component';
@@ -21,7 +20,6 @@ import { ReceiptInsightsComponent } from './components/receipt-insights/receipt-
   selector: 'p-receipts',
   imports: [
     CommonModule,
-    RangeSelectorComponent,
     PlatformToggleComponent,
     SearchInputComponent,
     TopBarComponent,
@@ -41,8 +39,6 @@ export class ReceiptsComponent {
   receipts = this.receiptsStore.availableReceipts;
   receiptSortMode = signal<ReceiptSortMode>('newest');
 
-  readonly minDate = new Date('2016-01-01');
-  readonly now = new Date();
   readonly selectedViewLabel = computed(() => {
     const viewMode = this.viewMode();
     if (viewMode === 'all') return 'All';

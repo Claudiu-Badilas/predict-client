@@ -1,6 +1,17 @@
+:host {
+  display: block;
+}
+
+.receipts-page {
+  box-sizing: border-box;
+  width: min(100%, 1680px);
+  margin-inline: auto;
+  padding: 16px clamp(12px, 2vw, 28px) 24px;
+}
+
 .receipts-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.75fr);
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.65fr);
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
@@ -14,28 +25,26 @@
 .receipts-controls {
   display: flex;
   min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
 
-.receipts-date-range {
+.receipts-controls p-platform-toggle {
+  flex: 1 1 220px;
+  width: 100%;
+  min-width: 0;
+}
+
+.receipts-toolbar ::ng-deep .platform-toggle__options--tabs {
+  width: 100%;
+}
+
+.receipts-search {
   display: block;
+  width: 100%;
   min-width: 0;
-  max-width: 320px;
-  flex: 0 1 320px;
-}
-
-.receipts-controls p-platform-toggle,
-.receipts-tools p-search-input {
-  min-width: 0;
-}
-
-.receipts-tools {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
 }
 
 .receipts-sort {
@@ -102,38 +111,29 @@
   }
 
   .receipts-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
-  .receipts-controls p-platform-toggle,
-  .receipts-tools p-search-input {
+  .receipts-controls p-platform-toggle {
+    flex: 1 1 200px;
     width: 100%;
   }
 
-  .receipts-tools {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px;
+  .receipts-search {
+    width: 100%;
   }
 
   .receipts-sort {
     justify-content: flex-start;
   }
 
-  .receipts-date-range {
-    width: 100%;
-    max-width: 220px;
-    flex: 0 1 220px;
+  .receipts-page {
+    padding: 10px 10px 20px;
   }
 
-  .receipts-toolbar ::ng-deep .tabs {
-    width: auto;
-    justify-content: center;
-  }
-
-  .receipts-toolbar ::ng-deep .tabs__btn {
-    flex: 0 1 auto;
+  .receipts-toolbar ::ng-deep .platform-toggle__option {
     min-width: 0;
     padding-inline: 7px;
     font-size: 0.68rem;
@@ -147,6 +147,10 @@
 }
 
 @media (max-width: 380px) {
+  .receipts-page {
+    padding: 8px 7px 16px;
+  }
+
   .receipts-toolbar {
     padding: 6px;
   }
@@ -155,7 +159,11 @@
     gap: 5px;
   }
 
-  .receipts-toolbar ::ng-deep .tabs__btn {
+  .receipts-controls p-platform-toggle {
+    flex-basis: 100%;
+  }
+
+  .receipts-toolbar ::ng-deep .platform-toggle__option {
     padding-inline: 5px;
     font-size: 0.64rem;
   }

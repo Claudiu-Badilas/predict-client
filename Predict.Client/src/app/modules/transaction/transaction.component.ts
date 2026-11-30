@@ -78,9 +78,6 @@ export class TransactionComponent {
         )
       : [],
   );
-  readonly minDate = new Date('2016-01-01');
-  readonly maxDate = new Date('2030-01-01');
-
   private readonly modalService = inject(NgbModal);
 
   constructor() {

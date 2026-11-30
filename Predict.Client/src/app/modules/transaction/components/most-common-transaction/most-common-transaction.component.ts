@@ -17,7 +17,6 @@ import {
   TransactionDomain,
 } from '../../models/transactions.model';
 import { TransactionFeedComponent } from '../transaction-feed/transaction-feed.component';
-import { RangeSelectorComponent } from 'src/app/shared/components/date-range-picker/date-range-picker.component';
 import { DateRangePicker } from 'src/app/shared/components/date-range-picker/models/date-range-picker.model';
 import { PlatformToggleComponent } from 'src/app/shared/components/platform-toggle/platform-toggle.component';
 
@@ -51,7 +50,6 @@ interface AccountOption {
     ScrollableDirective,
     NgbTooltip,
     TransactionFeedComponent,
-    RangeSelectorComponent,
     PlatformToggleComponent,
   ],
   templateUrl: './most-common-transaction.component.html',
@@ -65,10 +63,6 @@ export class MostCommonTransactionComponent {
   economiiTransactions = input<TransactionDomain[]>([]);
   viewMode = input<'all' | 'monthly' | 'yearly'>('monthly');
   viewModeChange = output<'all' | 'monthly' | 'yearly'>();
-  startDate = input.required<Date>();
-  endDate = input.required<Date>();
-  minDate = input.required<Date>();
-  maxDate = input.required<Date>();
   dateRangeChange = output<DateRangePicker>();
 
   searchTerm = signal('');

@@ -3,25 +3,16 @@
   <div class="content-area">
     <div class="scroll-container">
       <div class="insights-toolbar" aria-label="Transaction view controls">
-        <div class="transaction-date-range">
-          <p-date-range-picker
-            [startDate]="startDate()"
-            [endDate]="endDate()"
-            [minDate]="minDate()"
-            [maxDate]="maxDate()"
-            (valueChanged)="onDateRangeChange($event)"
-          />
-          <p-platform-toggle
-            class="dataset-toggle"
-            [config]="{
-              type: 'toolbar',
-              options: accountOptions().map((account) => account.label),
-              selected: activeAccount()?.label ?? null,
-              ariaLabel: 'Transaction account',
-            }"
-            (selectionChange)="setDataset($event)"
-          />
-        </div>
+        <p-platform-toggle
+          class="dataset-toggle"
+          [config]="{
+            type: 'toolbar',
+            options: accountOptions().map((account) => account.label),
+            selected: activeAccount()?.label ?? null,
+            ariaLabel: 'Transaction account',
+          }"
+          (selectionChange)="setDataset($event)"
+        />
 
         <label class="exclude-internal-toggle">
           <input

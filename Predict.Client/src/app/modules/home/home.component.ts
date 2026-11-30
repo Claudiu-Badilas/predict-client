@@ -30,7 +30,7 @@ export class HomeComponent {
     {
       title: 'Transactions',
       description:
-        'Review common transactions and insights, switch between Transactions and Economii, and explore monthly, yearly, or custom date ranges.',
+        'Review transactions and insights, switch between accounts, and explore monthly, yearly, or all-time activity.',
       route: '/transactions',
       category: 'Track',
       action: 'Explore transactions',
@@ -38,7 +38,7 @@ export class HomeComponent {
     {
       title: 'Receipts',
       description:
-        'Search products across receipts, choose a date range, switch between monthly, yearly, and all-time views, and sort by date or amount.',
+        'Search products across receipts, switch between monthly, yearly, and all-time views, and sort by date or amount.',
       route: '/receipts',
       category: 'Review',
       action: 'Explore receipts',
