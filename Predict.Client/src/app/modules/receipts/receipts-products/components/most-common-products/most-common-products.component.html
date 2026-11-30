@@ -16,7 +16,6 @@
     <ng-template #matchingProductHeader>
       <div
         class="receipt-product receipt-product--search receipt-product--header"
-        aria-hidden="true"
       >
         <span></span>
         <span>Product</span>
@@ -59,7 +58,7 @@
             {{ providerInitial(result.receipt.provider) }}
           </span>
         </button>
-        <strong class="receipt-product__name">
+        <strong class="receipt-product__name" [title]="result.product.name">
           @for (part of highlightParts(result.product.name); track $index) {
             @if (part.match) {
               <mark class="search-match">{{ part.text }}</mark>
@@ -287,6 +286,7 @@
                   class="receipt-product__name receipt-product__select"
                   (click)="selectProduct(product.name)"
                   [attr.aria-label]="'Search for products like ' + product.name"
+                  [title]="product.name"
                 >
                   {{ product.name }}
                 </button>
