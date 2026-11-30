@@ -295,17 +295,32 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
+    --mobile-columns: minmax(0, 1.2fr) repeat(5, minmax(0, 1fr));
+  }
+
+  .mobile-header {
+    display: grid;
+    grid-template-columns: var(--mobile-columns);
+    align-items: stretch;
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-header .cell-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 8px 2px;
+    font-size: 10px;
+    text-align: center;
   }
 
   .month-row {
     display: grid;
-    grid-template-columns:
-      minmax(0, 1.15fr)
-      minmax(0, 1.15fr)
-      minmax(0, 1.15fr)
-      minmax(0, 1.15fr)
-      minmax(0, 0.85fr)
-      minmax(0, 1.15fr);
+    grid-template-columns: var(--mobile-columns);
+    width: 100%;
+    min-width: 0;
     align-items: stretch;
     border-bottom: 1px solid var(--border);
   }
@@ -345,8 +360,9 @@
 }
 
 @media (max-width: 480px) {
-  .month-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .mobile-header .cell-label {
+    padding-inline: 1px;
+    font-size: clamp(7px, 2.1vw, 9px);
   }
 
   .cell {
@@ -354,12 +370,8 @@
     gap: 2px;
   }
 
-  .cell:not(:nth-child(3n)) {
+  .cell:not(:last-child) {
     border-right: 1px solid var(--border);
-  }
-
-  .cell:nth-child(n + 4) {
-    border-top: 1px solid var(--border);
   }
 
   .cell-month {
@@ -369,30 +381,26 @@
   }
 
   .cell-month .cell-label {
-    font-size: 10px;
+    font-size: clamp(7.5px, 2.1vw, 9.5px);
     gap: 4px;
   }
 
   .cell-label {
-    font-size: 9px;
+    font-size: clamp(7px, 2.1vw, 9px);
     letter-spacing: 0;
   }
 
   .cell-value {
-    font-size: 11px;
+    font-size: clamp(7px, 2.1vw, 9px);
   }
 
   .early-chip {
-    font-size: 8px;
+    font-size: clamp(6px, 1.7vw, 8px);
     padding: 1px 3px;
   }
 }
 
 @media (max-width: 380px) {
-  .month-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .cell {
     padding: 8px 4px;
   }
@@ -402,16 +410,16 @@
   }
 
   .cell-month .cell-label {
-    font-size: 9px;
+    font-size: 7.5px;
   }
 
   .cell-label {
-    font-size: 8px;
+    font-size: 7px;
     letter-spacing: 0;
   }
 
   .cell-value {
-    font-size: 10px;
+    font-size: 7px;
     letter-spacing: 0;
   }
 }

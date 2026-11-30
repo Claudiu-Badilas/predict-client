@@ -69,11 +69,19 @@
     </div>
 
     <div class="mobile-view">
-      <div class="mobile-list">
+      <div class="mobile-list" role="table" aria-label="Istoric rate lunar">
+        <div class="mobile-header" role="row">
+          <span class="cell-label" role="columnheader">Lună</span>
+          <span class="cell-label" role="columnheader">Total</span>
+          <span class="cell-label" role="columnheader">Principal</span>
+          <span class="cell-label" role="columnheader">Dobândă</span>
+          <span class="cell-label" role="columnheader">Asig.</span>
+          <span class="cell-label" role="columnheader">Sold</span>
+        </div>
         @for (group of monthlyGroups(); track $index) {
           @let subtotal = group.subtotal;
-          <div class="month-row" [class.simulation-row]="group.isSimulation">
-            <div class="cell cell-month">
+          <div class="month-row" role="row" [class.simulation-row]="group.isSimulation">
+            <div class="cell cell-month" role="cell">
               <span class="cell-value total-value">
                 {{ subtotal.instalmentsCount }}
                 @if (subtotal.earlyCount) {
@@ -84,32 +92,27 @@
                 {{ group.title | date: 'MMM yyyy' }}
               </span>
             </div>
-            <div class="cell">
-              <span class="cell-label">Total</span>
+            <div class="cell" role="cell">
               <span class="cell-value total-value">
                 {{ subtotal.total | numberFormat: '0.00' }}
               </span>
             </div>
-            <div class="cell">
-              <span class="cell-label">Principal</span>
+            <div class="cell" role="cell">
               <span class="cell-value principal-value">
                 {{ subtotal.principal | numberFormat: '0.00' }}
               </span>
             </div>
-            <div class="cell">
-              <span class="cell-label">Dobândă</span>
+            <div class="cell" role="cell">
               <span class="cell-value interest-value">
                 {{ subtotal.interest | numberFormat: '0.00' }}
               </span>
             </div>
-            <div class="cell">
-              <span class="cell-label">Asig.</span>
+            <div class="cell" role="cell">
               <span class="cell-value insurance-value">
                 {{ subtotal.insuranceCost | numberFormat: '0.00' }}
               </span>
             </div>
-            <div class="cell">
-              <span class="cell-label">Sold</span>
+            <div class="cell" role="cell">
               <span class="cell-value balance-value">
                 {{ subtotal.remainingBalance | numberFormat: '0.00' }}
               </span>
