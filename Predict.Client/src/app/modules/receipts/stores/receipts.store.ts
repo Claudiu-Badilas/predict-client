@@ -33,7 +33,7 @@ const initialState: State = {
   receipts: [],
   startDate: new Date('2019-01-01'),
   endDate: new Date(),
-  receiptsView: { searchTerm: '', viewMode: 'all' },
+  receiptsView: { searchTerm: '', viewMode: 'monthly' },
   loading: false,
   error: null,
 };
