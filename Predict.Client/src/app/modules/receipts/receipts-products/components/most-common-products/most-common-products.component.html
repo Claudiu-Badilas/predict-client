@@ -264,6 +264,19 @@
               <span>{{ receipt.currency || 'RON' }}</span>
             </strong>
           </button>
+          @if (matchingTransaction(receipt); as transaction) {
+            <button
+              type="button"
+              class="transaction-details-button"
+              [attr.aria-label]="
+                'View matching transaction details for ' + receipt.provider
+              "
+              [title]="'View matching transaction details'"
+              (click)="openTransaction(transaction)"
+            >
+              <img [src]="transactionIconPath()" alt="" aria-hidden="true" />
+            </button>
+          }
         </div>
 
         @if (expandedReceiptId() === receipt.id) {
@@ -298,7 +311,9 @@
                     </span>
                   </span>
                   <span class="receipt-product__price">
-                    <span class="receipt-product__mobile-label">Unit price</span>
+                    <span class="receipt-product__mobile-label"
+                      >Unit price</span
+                    >
                     <span class="receipt-product__value">
                       {{ product.price ?? 0 | numberFormat: '0.00' }}
                       {{ receipt.currency || 'RON' }}

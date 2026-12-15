@@ -236,10 +236,40 @@
 .receipt-row__main {
   display: grid;
   width: 100%;
-  grid-template-columns: var(--theme-list-mark-size) minmax(0, 1fr);
+  grid-template-columns: var(--theme-list-mark-size) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--theme-list-item-gap);
   padding: var(--theme-list-row-padding);
+}
+
+.transaction-details-button:focus-visible {
+  outline: 2px solid var(--receipt-accent);
+  outline-offset: 2px;
+}
+
+.transaction-details-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--receipt-border-strong);
+  border-radius: 9px;
+  background: var(--receipt-subtle);
+  cursor: pointer;
+}
+
+.transaction-details-button:hover,
+.transaction-details-button:focus-visible {
+  border-color: var(--receipt-accent);
+  background: var(--receipt-surface);
+}
+
+.transaction-details-button img {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 .receipt-row__toggle {
@@ -435,8 +465,7 @@
 }
 
 .receipt-details .receipt-product:hover,
-.receipt-feed
-  > .receipt-product--search:not(.receipt-product--header):hover {
+.receipt-feed > .receipt-product--search:not(.receipt-product--header):hover {
   background: var(--theme-table-row-hover);
 }
 
@@ -648,10 +677,21 @@ button.period-header:hover {
   }
 
   .receipt-row__main {
-    grid-template-columns: var(--theme-list-mark-size) minmax(0, 1fr);
+    grid-template-columns: var(--theme-list-mark-size) minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--theme-list-item-gap);
     padding: var(--theme-list-row-padding);
+  }
+
+  .transaction-details-button {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .transaction-details-button img {
+    width: 18px;
+    height: 18px;
   }
 
   .provider-logo-button {
@@ -767,8 +807,8 @@ button.period-header:hover {
   }
 
   .receipt-details {
-    --mobile-product-columns:
-      minmax(0, 1.45fr) minmax(0, 0.65fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    --mobile-product-columns: minmax(0, 1.45fr) minmax(0, 0.65fr)
+      minmax(0, 0.9fr) minmax(0, 1fr);
   }
 
   .receipt-details__heading,

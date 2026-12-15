@@ -3,10 +3,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
   signal,
 } from '@angular/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ThemeService } from 'src/app/core/services/theme.service';
+import { TransactionDetailsModalComponent } from 'src/app/modules/transaction/components/transaction-details-modal/transaction-details-modal.component';
+import { TransactionDomain } from 'src/app/modules/transaction/models/transactions.model';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import { Calculator } from 'src/app/shared/utils/calculator.utils';
 import { ReceiptDomain } from '../../../models/receipts-domain.model';
@@ -43,7 +48,10 @@ export type ReceiptSortMode =
   styleUrl: './most-common-products.component.scss',
 })
 export class MostCommonProductsComponent {
+  private readonly modalService = inject(NgbModal);
+  private readonly themeService = inject(ThemeService);
   receipts = input<ReceiptDomain[]>([]);
+  transactions = input<TransactionDomain[]>([]);
   viewMode = input<'all' | 'monthly' | 'yearly'>('monthly');
   sortMode = input<ReceiptSortMode>('newest');
   searchTerm = input('');
@@ -51,6 +59,23 @@ export class MostCommonProductsComponent {
   selectedProvider = signal<string | null>(null);
   expandedPeriods = signal<Record<string, boolean>>({});
   expandedReceiptId = signal<number | null>(null);
+  transactionIconPath = computed(
+    () => `assets/icons/${this.themeService.iconTheme()}/wallet.svg`,
+  );
+
+  private readonly transactionsByBrandAndAmount = computed(() => {
+    const matches = new Map<string, TransactionDomain[]>();
+    for (const transaction of this.transactions()) {
+      const brand = this.transactionBrand(transaction);
+      if (!brand || transaction.amount === null) continue;
+
+      const key = this.matchKey(brand, Math.abs(transaction.amount));
+      const candidates = matches.get(key) ?? [];
+      candidates.push(transaction);
+      matches.set(key, candidates);
+    }
+    return matches;
+  });
 
   filteredReceipts = computed(() => {
     const selectedProvider = this.selectedProvider()?.toLocaleLowerCase();
@@ -162,6 +187,82 @@ export class MostCommonProductsComponent {
   receiptFrequency = computed(() => this.filteredReceipts().length);
 
   allReceipts = computed(() => this.sortReceipts(this.filteredReceipts()));
+
+  matchingTransaction(receipt: ReceiptDomain): TransactionDomain | null {
+    const brand = this.providerBrand(receipt.provider);
+    const total = this.receiptTotal(receipt);
+    if (!brand || (receipt.totalPrice == null && !receipt.products.length)) {
+      return null;
+    }
+
+    const candidates = this.transactionsByBrandAndAmount().get(
+      this.matchKey(brand, total),
+    );
+    if (!candidates?.length) return null;
+
+    const matchingCurrency = candidates.filter(
+      (transaction) =>
+        !receipt.currency?.trim() ||
+        !transaction.currency?.trim() ||
+        receipt.currency.trim().toLocaleUpperCase() ===
+          transaction.currency.trim().toLocaleUpperCase(),
+    );
+    if (!matchingCurrency.length) return null;
+
+    return matchingCurrency.reduce((best, candidate) => {
+      const receiptDateDistance = this.dateDistance(
+        receipt.date,
+        best.completionDate || best.registrationDate,
+      );
+      const candidateDateDistance = this.dateDistance(
+        receipt.date,
+        candidate.completionDate || candidate.registrationDate,
+      );
+      return candidateDateDistance < receiptDateDistance ? candidate : best;
+    });
+  }
+
+  openTransaction(transaction: TransactionDomain): void {
+    const modal = this.modalService.open(TransactionDetailsModalComponent, {
+      centered: true,
+      size: 'lg',
+      scrollable: true,
+      ariaLabelledBy: 'transaction-details-title',
+    });
+    modal.componentInstance.transaction = transaction;
+  }
+
+  private transactionBrand(transaction: TransactionDomain): string | null {
+    return (
+      [
+        transaction.serviceProvider,
+        transaction.merchantName,
+        transaction.provider,
+        transaction.description,
+      ]
+        .map((provider) => this.providerBrand(provider))
+        .find((brand): brand is string => brand !== null) ?? null
+    );
+  }
+
+  private matchKey(brand: string, amount: number): string {
+    return `${brand}:${Math.round(amount * 100)}`;
+  }
+
+  private dateDistance(first: Date | null, second: Date | null): number {
+    if (!first || !second) return Number.MAX_SAFE_INTEGER;
+    const firstDay = Date.UTC(
+      first.getFullYear(),
+      first.getMonth(),
+      first.getDate(),
+    );
+    const secondDay = Date.UTC(
+      second.getFullYear(),
+      second.getMonth(),
+      second.getDate(),
+    );
+    return Math.abs(firstDay - secondDay);
+  }
 
   selectProvider(provider: string): void {
     const normalizedProvider = provider.trim().toLocaleLowerCase();

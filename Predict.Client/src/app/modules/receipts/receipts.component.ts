@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReceiptsStore } from 'src/app/modules/receipts/stores/receipts.store';
+import { TransactionsStore } from 'src/app/modules/transaction/stores/transactions.store';
 import { PlatformToggleComponent } from 'src/app/shared/components/platform-toggle/platform-toggle.component';
 import { SearchInputComponent } from 'src/app/shared/components/search-input/search-input.component';
 import { TopBarComponent } from 'src/app/shared/components/top-bar/top-bar.component';
@@ -32,11 +33,13 @@ import { ReceiptInsightsComponent } from './components/receipt-insights/receipt-
 })
 export class ReceiptsComponent {
   private readonly receiptsStore = inject(ReceiptsStore);
+  private readonly transactionsStore = inject(TransactionsStore);
   startDate = this.receiptsStore.startDate;
   endDate = this.receiptsStore.endDate;
   viewMode = this.receiptsStore.receiptsView.viewMode;
   searchTerm = this.receiptsStore.receiptsView.searchTerm;
   receipts = this.receiptsStore.availableReceipts;
+  transactions = this.transactionsStore.transactions;
   receiptSortMode = signal<ReceiptSortMode>('newest');
   sortLabel = computed(() =>
     this.receiptSortMode().startsWith('amount') ? 'Amount' : 'Date',
@@ -68,6 +71,7 @@ export class ReceiptsComponent {
 
   constructor() {
     this.receiptsStore.loadReceipts();
+    this.transactionsStore.loadTransactions();
   }
 
   onToggle(value: string): void {

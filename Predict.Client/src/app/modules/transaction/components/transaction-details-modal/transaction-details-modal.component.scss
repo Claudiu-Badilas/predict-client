@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  color: var(--theme-text-primary);
+}
+
+.transaction-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.transaction-modal__header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.transaction-modal__header p {
+  margin: 5px 0 0;
+  color: var(--theme-text-secondary);
+  font-size: 0.84rem;
+}
+
+.transaction-modal__close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--theme-border);
+  border-radius: 50%;
+  background: var(--theme-surface-muted);
+  color: var(--theme-text-secondary);
+  font: inherit;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.transaction-modal__close:hover,
+.transaction-modal__close:focus-visible {
+  border-color: var(--theme-border-strong);
+  color: var(--theme-text-primary);
+}
+
+.transaction-modal__body {
+  padding: 18px 24px 24px;
+}
+
+.transaction-modal__amount {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--theme-border);
+  font-size: 0.9rem;
+}
+
+.transaction-modal__amount strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.transaction-modal__amount .income {
+  color: var(--theme-success);
+}
+
+.transaction-modal__amount .expense {
+  color: var(--theme-danger);
+}
+
+.transaction-modal__fields {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.transaction-modal__fields > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.35fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--theme-border);
+  font-size: 0.82rem;
+}
+
+.transaction-modal__fields dt {
+  color: var(--theme-text-muted);
+  font-weight: 600;
+}
+
+.transaction-modal__fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--theme-text-primary);
+}
+
+@media (max-width: 520px) {
+  .transaction-modal__header {
+    padding: 18px 16px 14px;
+  }
+
+  .transaction-modal__body {
+    padding: 16px 16px 18px;
+  }
+}

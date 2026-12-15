@@ -1,0 +1,90 @@
+<div class="transaction-modal__header">
+  <div>
+    <h2 id="transaction-details-title">Transaction details</h2>
+    <p>
+      {{ merchantName() }}
+      @if (transaction.completionDate || transaction.registrationDate) {
+        <span aria-hidden="true">·</span>
+        {{
+          transaction.completionDate || transaction.registrationDate
+            | date: 'dd MMM yyyy'
+        }}
+      }
+    </p>
+  </div>
+  <button
+    type="button"
+    class="transaction-modal__close"
+    aria-label="Close transaction details"
+    (click)="activeModal.dismiss()"
+  >
+    <span aria-hidden="true">×</span>
+  </button>
+</div>
+
+<div class="transaction-modal__body">
+  <div class="transaction-modal__amount">
+    <span>Amount</span>
+    <strong
+      [class.income]="(transaction.amount ?? 0) > 0"
+      [class.expense]="(transaction.amount ?? 0) < 0"
+    >
+      {{ transaction.amount | numberFormat: '0.00' }}
+      {{ transaction.currency }}
+    </strong>
+  </div>
+
+  <dl class="transaction-modal__fields">
+    @if (transaction.description) {
+      <div>
+        <dt>Description</dt>
+        <dd>{{ transaction.description }}</dd>
+      </div>
+    }
+    @if (transaction.categoryLabel) {
+      <div>
+        <dt>Category</dt>
+        <dd>{{ transaction.categoryLabel }}</dd>
+      </div>
+    }
+    @if (transaction.account) {
+      <div>
+        <dt>Account</dt>
+        <dd>{{ transaction.account }}</dd>
+      </div>
+    }
+    @if (transaction.transactionType) {
+      <div>
+        <dt>Type</dt>
+        <dd>{{ transaction.transactionType }}</dd>
+      </div>
+    }
+    @if (transaction.provider) {
+      <div>
+        <dt>Provider</dt>
+        <dd>{{ transaction.provider }}</dd>
+      </div>
+    }
+    @if (transaction.referenceId !== null) {
+      <div>
+        <dt>Reference</dt>
+        <dd>{{ transaction.referenceId }}</dd>
+      </div>
+    }
+    @if (transaction.fee !== null) {
+      <div>
+        <dt>Fee</dt>
+        <dd>
+          {{ transaction.fee | numberFormat: '0.00' }}
+          {{ transaction.currency }}
+        </dd>
+      </div>
+    }
+    @if (transaction.identifier) {
+      <div>
+        <dt>Identifier</dt>
+        <dd>{{ transaction.identifier }}</dd>
+      </div>
+    }
+  </dl>
+</div>
