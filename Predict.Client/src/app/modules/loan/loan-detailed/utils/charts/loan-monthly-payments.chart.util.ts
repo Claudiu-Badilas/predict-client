@@ -3,14 +3,18 @@ import { Colors } from 'src/app/shared/styles/colors';
 import { Calculator } from 'src/app/shared/utils/calculator.utils';
 import { MathUtil } from 'src/app/shared/utils/math.utils';
 import { ObjectUtil } from 'src/app/shared/utils/object.utils';
-import { HistoricalInstalmentPayment } from '../../models/base-loan-rate.model';
-import { SimulatedPaymentProjection } from './simulated-payment-projection.utils';
+import type {
+  HistoricalInstalmentPayment,
+} from '../../models/base-loan-rate.model';
+import type {
+  SimulatedPaymentChartProjection,
+} from './simulated-payment-projection.utils';
 
 export namespace LoanMonthlyPaymentsChartUtils {
   export function getChart(
     instalments: HistoricalInstalmentPayment[],
     fixedPeriod: boolean,
-    simulatedPayments: SimulatedPaymentProjection[] = [],
+    simulatedPayments: SimulatedPaymentChartProjection[] = [],
   ): Highcharts.Options | null {
     if (!instalments.length && !simulatedPayments.length) return null;
 
@@ -19,15 +23,16 @@ export namespace LoanMonthlyPaymentsChartUtils {
     const simulatedMonthlyTotals = getSimulatedMonthlyTotals(
       simulatedPayments,
     );
-    const hasSimulatedPayments = Object.values(simulatedMonthlyTotals).some(
-      (amount) => amount.normal + amount.extra > 0,
+    const hasSimulatedPayments = simulatedPayments.some(
+      (payment) => payment.type !== 'estimate' && payment.amount > 0,
     );
-    // The final historical schedule includes unpaid future projections. Once a
-    // simulation is shown, use its normal and extra payments in place of those
-    // projections to avoid displaying two versions of future payments.
+    // When a plan is active, its estimates replace the original unpaid schedule.
     const unpaid = hasSimulatedPayments
       ? []
       : instalments.filter((r) => !r.earlyPayment && !r.instalmentPayment);
+    const plottedHistoricalPayments = hasSimulatedPayments
+      ? instalments.filter((r) => r.instalmentPayment || r.earlyPayment)
+      : instalments;
 
     const groupInstalmentsByDate = (
       instalments: HistoricalInstalmentPayment[],
@@ -44,9 +49,6 @@ export namespace LoanMonthlyPaymentsChartUtils {
     const groupedEarlyPaymentsByMonth = groupInstalmentsByDate(earlyPayments);
     const groupedUnpaidByMonth = groupInstalmentsByDate(unpaid);
 
-    const plottedHistoricalPayments = hasSimulatedPayments
-      ? instalments.filter((r) => r.instalmentPayment || r.earlyPayment)
-      : instalments;
     const allDates = [
       ...plottedHistoricalPayments.map((r) => r.paymentDate),
       ...simulatedPayments.map((payment) => payment.paymentDate),
@@ -119,15 +121,28 @@ export namespace LoanMonthlyPaymentsChartUtils {
       );
     });
 
-    const simulatedNormalPaymentsData = categories.map(
-      (category) => simulatedMonthlyTotals[category]?.normal ?? 0,
+    const simulatedPlannedInstallmentsData = categories.map(
+      (category) => simulatedMonthlyTotals[category]?.plannedInstallment ?? 0,
     );
     const simulatedExtraPaymentsData = categories.map(
-      (category) => simulatedMonthlyTotals[category]?.extra ?? 0,
+      (category) => simulatedMonthlyTotals[category]?.plannedExtra ?? 0,
+    );
+    const estimatedPrincipalData = categories.map(
+      (category) => simulatedMonthlyTotals[category]?.estimatedPrincipal ?? 0,
+    );
+    const estimatedInterestData = categories.map(
+      (category) => simulatedMonthlyTotals[category]?.estimatedInterest ?? 0,
+    );
+    const estimatedInsuranceData = categories.map(
+      (category) => simulatedMonthlyTotals[category]?.estimatedInsurance ?? 0,
     );
     const simulatedPaymentsData = categories.map(
       (_, index) =>
-        simulatedNormalPaymentsData[index] + simulatedExtraPaymentsData[index],
+        simulatedPlannedInstallmentsData[index] +
+        simulatedExtraPaymentsData[index] +
+        estimatedPrincipalData[index] +
+        estimatedInterestData[index] +
+        estimatedInsuranceData[index],
     );
     const maxTotalsPerCategory = totalsPerCategory.map((total, index) =>
       Math.max(total, simulatedPaymentsData[index] ?? 0),
@@ -189,7 +204,10 @@ export namespace LoanMonthlyPaymentsChartUtils {
           let category;
 
           const lines = this.points!.map((p) => {
-            if (p.series.name.startsWith('Simulated ')) {
+            if (
+              p.series.name.startsWith('Simulated ') ||
+              p.series.name.startsWith('Estimated ')
+            ) {
               simulatedTotal += p.y as number;
             } else {
               total += p.y as number;
@@ -276,26 +294,50 @@ export namespace LoanMonthlyPaymentsChartUtils {
           data: unpaidInterestData,
           showInLegend: false,
         },
-        ...(simulatedPaymentsData.some((amount) => amount > 0)
+        ...(hasSimulatedPayments
           ? [
               {
                 type: 'column' as const,
                 stack: 'simulation',
-                name: 'Simulated normal payment',
+                name: 'Simulated planned installment',
                 color: Colors.BS_INDIGO,
                 borderColor: Colors.BS_INDIGO,
                 borderWidth: 1,
-                data: simulatedNormalPaymentsData,
+                data: simulatedPlannedInstallmentsData,
                 showInLegend: false,
               },
               {
                 type: 'column' as const,
                 stack: 'simulation',
                 name: 'Simulated extra payment',
-                color: Colors.BS_ORANGE,
-                borderColor: Colors.BS_ORANGE,
+                color: Colors.GREEN_300,
+                borderColor: Colors.GREEN_300,
                 borderWidth: 1,
                 data: simulatedExtraPaymentsData,
+                showInLegend: false,
+              },
+              {
+                type: 'column' as const,
+                stack: 'simulation',
+                name: 'Estimated principal',
+                color: Colors.BS_TEAL,
+                data: estimatedPrincipalData,
+                showInLegend: false,
+              },
+              {
+                type: 'column' as const,
+                stack: 'simulation',
+                name: 'Estimated insurance',
+                color: Colors.YELLOW_400,
+                data: estimatedInsuranceData,
+                showInLegend: false,
+              },
+              {
+                type: 'column' as const,
+                stack: 'simulation',
+                name: 'Estimated interest',
+                color: Colors.BS_ORANGE,
+                data: estimatedInterestData,
                 showInLegend: false,
               },
             ]
@@ -305,18 +347,53 @@ export namespace LoanMonthlyPaymentsChartUtils {
   }
 
   function getSimulatedMonthlyTotals(
-    payments: SimulatedPaymentProjection[],
-  ): Record<string, { normal: number; extra: number }> {
-    const totals: Record<string, { normal: number; extra: number }> = {};
+    payments: SimulatedPaymentChartProjection[],
+  ): Record<
+    string,
+    {
+      plannedInstallment: number;
+      plannedExtra: number;
+      estimatedPrincipal: number;
+      estimatedInterest: number;
+      estimatedInsurance: number;
+    }
+  > {
+    const totals: Record<
+      string,
+      {
+        plannedInstallment: number;
+        plannedExtra: number;
+        estimatedPrincipal: number;
+        estimatedInterest: number;
+        estimatedInsurance: number;
+      }
+    > = {};
 
     payments.forEach((payment) => {
       const month = payment.paymentDate.toLocaleString('en-US', {
         month: 'short',
         year: 'numeric',
       });
-      const monthTotal = (totals[month] ??= { normal: 0, extra: 0 });
-      monthTotal.normal += payment.normalPaymentAmount;
-      monthTotal.extra += payment.extraPaymentAmount;
+      const monthTotal = (totals[month] ??= {
+        plannedInstallment: 0,
+        plannedExtra: 0,
+        estimatedPrincipal: 0,
+        estimatedInterest: 0,
+        estimatedInsurance: 0,
+      });
+      switch (payment.type) {
+        case 'planned-installment':
+          monthTotal.plannedInstallment += payment.amount;
+          break;
+        case 'planned-extra':
+          monthTotal.plannedExtra += payment.amount;
+          break;
+        case 'estimate':
+          monthTotal.estimatedPrincipal += payment.principalAmount;
+          monthTotal.estimatedInterest += payment.interestAmount;
+          monthTotal.estimatedInsurance += payment.insuranceAmount;
+          break;
+      }
     });
 
     return totals;

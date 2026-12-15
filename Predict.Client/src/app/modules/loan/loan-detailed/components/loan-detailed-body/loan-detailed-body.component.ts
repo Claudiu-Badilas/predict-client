@@ -61,6 +61,14 @@ export class LoanDetailedBodyComponent {
         )
       : [],
   );
+  simulatedRemainingPaymentDetails = computed(() =>
+    this.includeSimulation()
+      ? SimulatedPaymentProjectionUtils.getRemainingPaymentDetails(
+          this.historicalInstalments(),
+          this.combinationsStore.rows(),
+        )
+      : [],
+  );
 
   baseRepaymentSchedule = this.loanStore.baseRepaymentSchedule;
   selectedRepaymentSchedule = this.loanStore.detailedSelectedSchedule;
@@ -103,7 +111,7 @@ export class LoanDetailedBodyComponent {
     LoanMonthlyPaymentsChartUtils.getChart(
       this.historicalInstalments(),
       this.chartBasePaymentChange() !== 'Prd. Totala',
-      this.simulatedRemainingPayments(),
+      this.simulatedRemainingPaymentDetails(),
     ),
   );
 

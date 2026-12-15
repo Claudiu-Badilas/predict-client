@@ -1,5 +1,9 @@
-import { HistoricalInstalmentPayment } from '../../models/base-loan-rate.model';
-import { InstalmentSimulationRow } from 'src/app/modules/loan/loan-simulator/utils/instalment-simulation.utils';
+import type {
+  HistoricalInstalmentPayment,
+} from '../../models/base-loan-rate.model';
+import type {
+  InstalmentSimulationRow,
+} from 'src/app/modules/loan/loan-simulator/utils/instalment-simulation.utils';
 import { DateStateManager } from 'src/app/modules/loan/loan-simulator/utils/date-state-manager.service';
 
 export interface SimulatedPaymentProjection {
@@ -8,12 +12,54 @@ export interface SimulatedPaymentProjection {
   extraPaymentAmount: number;
 }
 
+export type SimulatedPaymentChartProjection =
+  | { paymentDate: Date; type: 'planned-installment'; amount: number }
+  | { paymentDate: Date; type: 'planned-extra'; amount: number }
+  | {
+      paymentDate: Date;
+      type: 'estimate';
+      amount: number;
+      principalAmount: number;
+      interestAmount: number;
+      insuranceAmount: number;
+    };
+
 /** Rebuilds the unpaid payment timeline for chart display without changing loan state. */
 export namespace SimulatedPaymentProjectionUtils {
   export function getRemainingPayments(
     historicalPayments: HistoricalInstalmentPayment[],
     combinations: InstalmentSimulationRow[],
   ): SimulatedPaymentProjection[] {
+    return getRemainingPaymentDetails(historicalPayments, combinations).map(
+      (payment) => {
+        switch (payment.type) {
+          case 'planned-installment':
+            return {
+              paymentDate: payment.paymentDate,
+              normalPaymentAmount: payment.amount,
+              extraPaymentAmount: 0,
+            };
+          case 'planned-extra':
+            return {
+              paymentDate: payment.paymentDate,
+              normalPaymentAmount: 0,
+              extraPaymentAmount: payment.amount,
+            };
+          case 'estimate':
+            return {
+              paymentDate: payment.paymentDate,
+              normalPaymentAmount: payment.amount,
+              extraPaymentAmount: 0,
+            };
+        }
+      },
+    );
+  }
+
+  export function getRemainingPaymentDetails(
+    historicalPayments: HistoricalInstalmentPayment[],
+    combinations: InstalmentSimulationRow[],
+  ): SimulatedPaymentChartProjection[] {
     const firstUnpaidIndex = historicalPayments.findIndex(
       (payment) => !payment.instalmentPayment && !payment.earlyPayment,
     );
@@ -29,7 +75,7 @@ export namespace SimulatedPaymentProjectionUtils {
       combinations,
     );
     const dateManager = new DateStateManager();
-    const projection: SimulatedPaymentProjection[] = [];
+    const projection: SimulatedPaymentChartProjection[] = [];
     let balance = openingBalance;
     let previousWasNormal = false;
 
@@ -60,7 +106,11 @@ export namespace SimulatedPaymentProjectionUtils {
           Math.max(0, source.principalAmount),
         );
         balance = round(balance - extraPaymentAmount);
-        projection.push({ paymentDate, normalPaymentAmount: 0, extraPaymentAmount });
+        projection.push({
+          paymentDate,
+          type: 'planned-extra',
+          amount: extraPaymentAmount,
+        });
         return;
       }
 
@@ -76,7 +126,22 @@ export namespace SimulatedPaymentProjectionUtils {
         principalAmount + interestAmount + insuranceCost,
       );
       balance = round(balance - principalAmount);
-      projection.push({ paymentDate, normalPaymentAmount, extraPaymentAmount: 0 });
+      if (normalIndexes.has(index)) {
+        projection.push({
+          paymentDate,
+          type: 'planned-installment',
+          amount: normalPaymentAmount,
+        });
+      } else {
+        projection.push({
+          paymentDate,
+          type: 'estimate',
+          amount: normalPaymentAmount,
+          principalAmount,
+          interestAmount,
+          insuranceAmount: insuranceCost,
+        });
+      }
     });
 
     return projection;
