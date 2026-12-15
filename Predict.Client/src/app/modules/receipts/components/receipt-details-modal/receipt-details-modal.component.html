@@ -1,0 +1,66 @@
+<div class="receipt-modal__header">
+  <div>
+    <h2 id="receipt-details-title">Receipt details</h2>
+    <p>
+      {{ receipt.provider }}
+      @if (receipt.date) {
+        <span aria-hidden="true">·</span>
+        {{ receipt.date | date: 'dd MMM yyyy' }}
+      }
+    </p>
+  </div>
+  <button
+    type="button"
+    class="receipt-modal__close"
+    aria-label="Close receipt details"
+    (click)="activeModal.dismiss()"
+  >
+    <span aria-hidden="true">×</span>
+  </button>
+</div>
+
+<div class="receipt-modal__body">
+  <div class="receipt-modal__columns" aria-hidden="true">
+    <span>Item</span>
+    <span>Qty</span>
+    <span>Price</span>
+    <span>Total</span>
+  </div>
+
+  @for (product of receipt.products; track product.id) {
+    <div class="receipt-modal__product">
+      <strong [title]="product.name">{{ product.name }}</strong>
+      <span>{{ product.quantity }} {{ product.quantityType }}</span>
+      <span>
+        {{ product.price ?? 0 | numberFormat: '0.00' }}
+        {{ receipt.currency || 'RON' }}
+      </span>
+      <strong>
+        {{
+          (product.price ?? 0) * (product.quantity ?? 0) | numberFormat: '0.00'
+        }}
+        {{ receipt.currency || 'RON' }}
+      </strong>
+    </div>
+  } @empty {
+    <p class="receipt-modal__empty">No product details available.</p>
+  }
+
+  @if (receipt.totalDiscount > 0) {
+    <div class="receipt-modal__adjustment">
+      <span>Discount</span>
+      <strong>
+        −{{ receipt.totalDiscount | numberFormat: '0.00' }}
+        {{ receipt.currency || 'RON' }}
+      </strong>
+    </div>
+  }
+
+  <div class="receipt-modal__total">
+    <span>Total paid</span>
+    <strong>
+      {{ receiptTotal() | numberFormat: '0.00' }}
+      {{ receipt.currency || 'RON' }}
+    </strong>
+  </div>
+</div>

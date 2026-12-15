@@ -192,6 +192,7 @@ function createProviders(): Provider[] {
     toggleInstalmentPayments: vi.fn(),
   };
   const receiptsStore = {
+    receipts: signal([]),
     startDate: signal(new Date('2019-01-01')),
     endDate: signal(new Date('2026-01-01')),
     receiptsView: {

@@ -11,6 +11,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TopBarComponent } from 'src/app/shared/components/top-bar/top-bar.component';
 
 import { TransactionsStore } from 'src/app/modules/transaction/stores/transactions.store';
+import { ReceiptsStore } from 'src/app/modules/receipts/stores/receipts.store';
 import { TransactionsSettingsComponent } from './components/transaction-settings/transaction-settings.component';
 import { MostCommonTransactionComponent } from './components/most-common-transaction/most-common-transaction.component';
 import { TransactionInsightsComponent } from './components/transaction-insights/transaction-insights.component';
@@ -29,10 +30,12 @@ import { TransactionInsightsComponent } from './components/transaction-insights/
 })
 export class TransactionComponent {
   private readonly transactionsStore = inject(TransactionsStore);
+  private readonly receiptsStore = inject(ReceiptsStore);
   startDate = this.transactionsStore.startDate;
   endDate = this.transactionsStore.endDate;
   viewMode = this.transactionsStore.viewMode;
   transactions = this.transactionsStore.transactions;
+  receipts = this.receiptsStore.receipts;
   economii = this.transactionsStore.economii;
   selectedAccount = signal('');
   accountOptions = computed(() => {
@@ -82,6 +85,7 @@ export class TransactionComponent {
 
   constructor() {
     this.transactionsStore.loadTransactions();
+    this.receiptsStore.loadReceipts();
   }
 
   openStorageSettings(): void {

@@ -2,11 +2,15 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  inject,
   input,
   output,
   signal,
-  computed,
 } from '@angular/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ReceiptDetailsModalComponent } from 'src/app/modules/receipts/components/receipt-details-modal/receipt-details-modal.component';
+import { ReceiptDomain } from 'src/app/modules/receipts/models/receipts-domain.model';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import {
   TransactionCategory,
@@ -21,18 +25,120 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransactionFeedComponent {
+  private readonly modalService = inject(NgbModal);
   private readonly pageSize = 100;
   private readonly visibleCount = signal(this.pageSize);
   transactions = input<TransactionDomain[]>([]);
+  receipts = input<ReceiptDomain[]>([]);
   visibleTransactions = computed(() =>
     this.transactions().slice(0, this.visibleCount()),
   );
   hasMoreTransactions = computed(
     () => this.transactions().length > this.visibleCount(),
   );
+  private readonly receiptsByBrandAndAmount = computed(() => {
+    const matches = new Map<string, ReceiptDomain[]>();
+    for (const receipt of this.receipts()) {
+      const brand = this.providerBrand(receipt.provider);
+      const total = this.receiptTotal(receipt);
+      if (!brand || total === null) continue;
+
+      const key = this.receiptMatchKey(brand, total);
+      const candidates = matches.get(key) ?? [];
+      candidates.push(receipt);
+      matches.set(key, candidates);
+    }
+    return matches;
+  });
   searchTerm = input('');
   categorySelected = output<TransactionCategory>();
   providerSelected = output<string>();
+
+  matchingReceipt(transaction: TransactionDomain): ReceiptDomain | null {
+    const brand = [
+      transaction.serviceProvider,
+      transaction.merchantName,
+      transaction.provider,
+      transaction.description,
+    ]
+      .map((provider) => this.providerBrand(provider))
+      .find((candidate): candidate is string => candidate !== null);
+    if (!brand || transaction.amount === null) return null;
+
+    const candidates = this.receiptsByBrandAndAmount().get(
+      this.receiptMatchKey(brand, Math.abs(transaction.amount)),
+    );
+    if (!candidates?.length) return null;
+
+    const matchingCurrency = candidates.filter(
+      (receipt) =>
+        !transaction.currency?.trim() ||
+        !receipt.currency?.trim() ||
+        transaction.currency.trim().toLocaleUpperCase() ===
+          receipt.currency.trim().toLocaleUpperCase(),
+    );
+    if (!matchingCurrency.length) return null;
+    const transactionDate =
+      transaction.completionDate || transaction.registrationDate;
+
+    return matchingCurrency.reduce((best, candidate) => {
+      const bestDistance = this.dateDistance(transactionDate, best.date);
+      const candidateDistance = this.dateDistance(
+        transactionDate,
+        candidate.date,
+      );
+      return candidateDistance < bestDistance ? candidate : best;
+    });
+  }
+
+  openReceipt(receipt: ReceiptDomain): void {
+    const modal = this.modalService.open(ReceiptDetailsModalComponent, {
+      centered: true,
+      size: 'lg',
+      scrollable: true,
+      ariaLabelledBy: 'receipt-details-title',
+    });
+    modal.componentInstance.receipt = receipt;
+  }
+
+  private providerBrand(provider: string | null | undefined): string | null {
+    const normalized = provider?.trim().toLocaleLowerCase() ?? '';
+    if (normalized.includes('lidl')) return 'lidl';
+    if (normalized.includes('carrefour')) return 'carrefour';
+    if (normalized.includes('kaufland')) return 'kaufland';
+    return null;
+  }
+
+  private receiptTotal(receipt: ReceiptDomain): number | null {
+    if (receipt.totalPrice !== null && receipt.totalPrice !== undefined) {
+      return receipt.totalPrice;
+    }
+    if (!receipt.products.length) return null;
+    return receipt.products.reduce(
+      (total, product) =>
+        total + (product.price ?? 0) * (product.quantity ?? 0),
+      0,
+    );
+  }
+
+  private receiptMatchKey(brand: string, amount: number): string {
+    return `${brand}:${Math.round(amount * 100)}`;
+  }
+
+  private dateDistance(first: Date | null, second: Date | null): number {
+    if (!first || !second) return Number.MAX_SAFE_INTEGER;
+    const firstDay = Date.UTC(
+      first.getFullYear(),
+      first.getMonth(),
+      first.getDate(),
+    );
+    const secondDay = Date.UTC(
+      second.getFullYear(),
+      second.getMonth(),
+      second.getDate(),
+    );
+    return Math.abs(firstDay - secondDay);
+  }
 
   showMore(): void {
     this.visibleCount.update((count) => count + this.pageSize);

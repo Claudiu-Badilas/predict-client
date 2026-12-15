@@ -19,6 +19,7 @@ import {
 import { TransactionFeedComponent } from '../transaction-feed/transaction-feed.component';
 import { DateRangePicker } from 'src/app/shared/components/date-range-picker/models/date-range-picker.model';
 import { PlatformToggleComponent } from 'src/app/shared/components/platform-toggle/platform-toggle.component';
+import { ReceiptDomain } from 'src/app/modules/receipts/models/receipts-domain.model';
 
 type TransactionSort = 'recent' | 'oldest' | 'amount-asc' | 'amount-desc';
 
@@ -60,6 +61,7 @@ export class MostCommonTransactionComponent {
   private readonly transactionsScroll =
     viewChild<ElementRef<HTMLElement>>('transactionsScroll');
   transactions = input<TransactionDomain[]>([]);
+  receipts = input<ReceiptDomain[]>([]);
   economiiTransactions = input<TransactionDomain[]>([]);
   viewMode = input<'all' | 'monthly' | 'yearly'>('monthly');
   viewModeChange = output<'all' | 'monthly' | 'yearly'>();
