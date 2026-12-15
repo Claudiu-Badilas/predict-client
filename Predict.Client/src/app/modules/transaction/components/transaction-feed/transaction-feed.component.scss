@@ -176,9 +176,9 @@
 .transaction-side {
   display: flex;
   min-width: 132px;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 7px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .transaction-amount {
@@ -205,14 +205,15 @@
 }
 
 .receipt-details-button {
-  padding: 4px 8px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0;
   border: 1px solid var(--theme-border-strong);
-  border-radius: 7px;
+  border-radius: 9px;
   background: var(--theme-surface-muted);
-  color: var(--theme-text-secondary);
-  font: inherit;
-  font-size: 0.7rem;
-  font-weight: 650;
   cursor: pointer;
 }
 
@@ -220,7 +221,12 @@
 .receipt-details-button:focus-visible {
   border-color: var(--theme-accent, var(--theme-text-primary));
   background: var(--theme-surface);
-  color: var(--theme-text-primary);
+}
+
+.receipt-details-button img {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 @media (max-width: 680px) {
@@ -291,7 +297,7 @@
     grid-column: 3;
     grid-row: 1;
     min-width: 0;
-    gap: 6px;
+    gap: 5px;
   }
 
   .transaction-amount {
@@ -305,10 +311,14 @@
   }
 
   .receipt-details-button {
-    max-width: 100%;
-    padding: 4px 6px;
-    font-size: 0.64rem;
-    white-space: nowrap;
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .receipt-details-button img {
+    width: 18px;
+    height: 18px;
   }
 }
 

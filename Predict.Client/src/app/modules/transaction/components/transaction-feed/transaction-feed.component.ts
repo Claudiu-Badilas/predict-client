@@ -12,6 +12,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ReceiptDetailsModalComponent } from 'src/app/modules/receipts/components/receipt-details-modal/receipt-details-modal.component';
 import { ReceiptDomain } from 'src/app/modules/receipts/models/receipts-domain.model';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
+import { ThemeService } from 'src/app/core/services/theme.service';
 import {
   TransactionCategory,
   TransactionDomain,
@@ -26,6 +27,7 @@ import {
 })
 export class TransactionFeedComponent {
   private readonly modalService = inject(NgbModal);
+  private readonly themeService = inject(ThemeService);
   private readonly pageSize = 100;
   private readonly visibleCount = signal(this.pageSize);
   transactions = input<TransactionDomain[]>([]);
@@ -53,6 +55,9 @@ export class TransactionFeedComponent {
   searchTerm = input('');
   categorySelected = output<TransactionCategory>();
   providerSelected = output<string>();
+  receiptIconPath = computed(
+    () => `assets/icons/${this.themeService.iconTheme()}/receipt.svg`,
+  );
 
   matchingReceipt(transaction: TransactionDomain): ReceiptDomain | null {
     const brand = [

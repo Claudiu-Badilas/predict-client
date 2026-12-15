@@ -80,6 +80,19 @@
         </div>
 
         <div class="transaction-side">
+          @if (matchingReceipt(transaction); as receipt) {
+            <button
+              type="button"
+              class="receipt-details-button"
+              [attr.aria-label]="
+                'View ' + receipt.provider + ' receipt details'
+              "
+              [title]="'View ' + receipt.provider + ' receipt details'"
+              (click)="openReceipt(receipt)"
+            >
+              <img [src]="receiptIconPath()" alt="" aria-hidden="true" />
+            </button>
+          }
           <strong
             class="transaction-amount"
             [class.income]="(transaction.amount ?? 0) > 0"
@@ -90,18 +103,6 @@
               <span>{{ transaction.currency }}</span>
             }
           </strong>
-          @if (matchingReceipt(transaction); as receipt) {
-            <button
-              type="button"
-              class="receipt-details-button"
-              [attr.aria-label]="
-                'View ' + receipt.provider + ' receipt details'
-              "
-              (click)="openReceipt(receipt)"
-            >
-              View receipt
-            </button>
-          }
         </div>
       </div>
     </article>
