@@ -244,7 +244,7 @@
                   {{ receipt.provider }}
                 </strong>
                 <span class="receipt-count">
-                  {{ getTotalItems(receipt) }} items
+                  {{ getTotalItems(receipt) | number: '1.0-2' }} items
                 </span>
               </span>
               <span class="receipt-description">
