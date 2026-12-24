@@ -9,7 +9,7 @@ describe('DeploymentBannerComponent', () => {
     expectComponentCreation(DeploymentBannerComponent);
   });
 
-  it('shows deployment metadata only when the update has it', () => {
+  it('shows the update message without deployment details and can reload', () => {
     expectComponentCreation(DeploymentBannerComponent, (fixture) => {
       const service = TestBed.inject(DeploymentUpdateService);
       service.updateAvailable.set(true);
@@ -19,14 +19,11 @@ describe('DeploymentBannerComponent', () => {
         timestamp: '2026-11-22T00:00:00Z',
       });
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('Version abc123');
-      expect(fixture.nativeElement.textContent).toContain('Workflow #42');
-      expect(fixture.nativeElement.textContent).toContain('Deployed');
-
-      service.availableDeployment.set({ version: 'def456' });
-      fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('Version def456');
+      expect(fixture.nativeElement.textContent).toContain('A new version is available');
+      expect(fixture.nativeElement.textContent).toContain('Refresh now');
+      expect(fixture.nativeElement.textContent).not.toContain('abc123');
       expect(fixture.nativeElement.textContent).not.toContain('Workflow #');
+      expect(fixture.nativeElement.textContent).not.toContain('Deployed');
       expect(fixture.nativeElement.querySelector('time')).toBeNull();
 
       const reload = vi.fn();
