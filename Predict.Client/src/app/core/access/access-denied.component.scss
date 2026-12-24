@@ -42,15 +42,3 @@
   font-weight: 700;
   letter-spacing: 0.08em;
 }
-
-.access-card h1 {
-  margin: 0;
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  line-height: 1.2;
-}
-
-.access-card__message {
-  margin: 16px 0 0;
-  color: var(--theme-text-secondary);
-  line-height: 1.6;
-}
