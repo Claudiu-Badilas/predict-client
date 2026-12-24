@@ -7,8 +7,8 @@ const THEME_STORAGE_KEY = 'theme';
 const THEMES: readonly Theme[] = ['light', 'comfort', 'dim', 'dark'];
 const THEME_LABELS: Record<Theme, string> = {
   light: 'Light',
-  comfort: 'Comfort Light',
-  dim: 'GitHub Dark',
+  comfort: 'Comfort',
+  dim: 'Dim',
   dark: 'Dark',
 };
 
