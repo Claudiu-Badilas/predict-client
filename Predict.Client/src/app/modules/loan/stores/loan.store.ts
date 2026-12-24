@@ -190,6 +190,18 @@ export const LoanStore = signalStore(
           simulatedPayments()[1],
         ),
       ),
+      detailedSimulationMonthlyInstalmentBatches: computed(() => {
+        const schedule = detailedSelectedSchedule() ?? null;
+        const [instalments, earlyPayments] = mapInstalmentSimulations(
+          schedule,
+          combinationsStore.rows(),
+        );
+        return generateMonthlyInstalmentBatches(
+          schedule,
+          instalments,
+          earlyPayments,
+        );
+      }),
       monthlyInstalmentBatches: computed(() =>
         generateMonthlyInstalmentBatches(
           selectedOverviewSchedule(),

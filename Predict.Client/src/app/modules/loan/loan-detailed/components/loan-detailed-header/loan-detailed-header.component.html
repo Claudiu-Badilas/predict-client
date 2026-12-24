@@ -102,10 +102,10 @@
             }
           </span>
           <span class="stat-item__value">
-            {{ dateDiffYMD() ?? '-' }}
+            {{ duration() ?? '-' }}
             @if (hasSimulatedPayments()) {
               <span class="stat-item__simulation">
-                [{{ simulatedDateDiffYMD() ?? '-' }}]
+                [{{ simulatedDuration() ?? '-' }}]
               </span>
             }
           </span>
@@ -219,10 +219,10 @@
             }
           </span>
           <span class="stat-item__value">
-            {{ dateDiffYMD() ?? '-' }}
+            {{ duration() ?? '-' }}
             @if (hasSimulatedPayments()) {
               <span class="stat-item__simulation">
-                [{{ simulatedDateDiffYMD() ?? '-' }}]
+                [{{ simulatedDuration() ?? '-' }}]
               </span>
             }
           </span>

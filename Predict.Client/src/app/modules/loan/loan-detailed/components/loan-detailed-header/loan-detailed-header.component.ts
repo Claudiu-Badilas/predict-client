@@ -8,8 +8,8 @@ import {
 import { LoanStore } from 'src/app/modules/loan/stores/loan.store';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import { Calculator } from 'src/app/shared/utils/calculator.utils';
-import { JsDateUtils } from 'src/app/shared/utils/js-date.utils';
 import { MathUtil } from 'src/app/shared/utils/math.utils';
+import { formatInstalmentPeriod } from '../../../loan-simulator/utils/instalment-period.utils';
 
 @Component({
   selector: 'p-loan-detailed-header',
@@ -26,8 +26,9 @@ export class LoanDetailedHeaderComponent {
   readonly historicalInstalmentPaymentBatches =
     this.store.historicalInstalmentPaymentBatches;
   readonly simulationMonthlyInstalmentBatches =
-    this.store.simulationMonthlyInstalmentBatches;
+    this.store.detailedSimulationMonthlyInstalmentBatches;
   readonly baseRepaymentSchedule = this.store.baseRepaymentSchedule;
+  readonly detailedSelectedSchedule = this.store.detailedSelectedSchedule;
   readonly includeSimulation = this.store.includeDetailedSimulation;
 
   readonly simulatedPayments = computed(() =>
@@ -96,41 +97,11 @@ export class LoanDetailedHeaderComponent {
   readonly simulatedLastInstalmentPaymentDate = computed(
     () => this.simulatedPayments().at(-1)?.newPaymentDate ?? null,
   );
-  readonly simulatedDateDiffYMD = computed(() => {
-    const durationStartDate = this.firstInstalmentPaymentDate();
-    const durationEndDate = this.lastInstalmentPaymentDate();
-    const simulationStartDate = this.simulatedFirstInstalmentPaymentDate();
-    const simulationEndDate = this.simulatedLastInstalmentPaymentDate();
-
-    if (
-      !JsDateUtils.isValidDate(durationStartDate) ||
-      !JsDateUtils.isValidDate(durationEndDate) ||
-      !JsDateUtils.isValidDate(simulationStartDate) ||
-      !JsDateUtils.isValidDate(simulationEndDate)
-    ) {
-      return null;
-    }
-
-    const simulatedPeriodMonths =
-      (simulationEndDate.getFullYear() - simulationStartDate.getFullYear()) *
-        12 +
-      simulationEndDate.getMonth() -
-      simulationStartDate.getMonth();
-    const extraPaymentMonths = this.simulatedPayments().filter(
-      (payment) => payment.earlyPayment,
-    ).length;
-    const reducedEndDate = JsDateUtils.addMonths(
-      durationEndDate,
-      -(simulatedPeriodMonths + extraPaymentMonths),
-    );
-    const adjustedEndDate = JsDateUtils.isBefore(
-      reducedEndDate,
-      durationStartDate,
-    )
-      ? durationStartDate
-      : reducedEndDate;
-
-    return JsDateUtils.dateDiffYMD(durationStartDate, adjustedEndDate);
+  readonly simulatedDuration = computed(() => {
+    const count = this.simulationMonthlyInstalmentBatches().length;
+    return this.hasSimulatedPayments() && count > 0
+      ? formatInstalmentPeriod(count)
+      : null;
   });
 
   readonly paidPrincipal = computed(() =>
@@ -203,9 +174,10 @@ export class LoanDetailedHeaderComponent {
         ?.instalments?.at(0)?.paymentDate ?? null,
   );
 
-  readonly dateDiffYMD = computed(() => {
-    const d1 = this.firstInstalmentPaymentDate();
-    const d2 = this.lastInstalmentPaymentDate();
-    return JsDateUtils.dateDiffYMD(d1, d2);
+  readonly duration = computed(() => {
+    const instalments = this.detailedSelectedSchedule()?.monthlyInstalments;
+    return instalments?.length
+      ? formatInstalmentPeriod(instalments.length)
+      : null;
   });
 }

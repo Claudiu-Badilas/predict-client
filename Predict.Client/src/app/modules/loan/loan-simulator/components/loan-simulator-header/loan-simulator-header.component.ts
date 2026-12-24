@@ -10,6 +10,7 @@ import { Calculator } from 'src/app/shared/utils/calculator.utils';
 import { DateUtils } from 'src/app/shared/utils/date.utils';
 import { JsDateUtils } from 'src/app/shared/utils/js-date.utils';
 import { MonthlyInstalmentManager } from '../../models/loan-simulator.model';
+import { formatInstalmentPeriod } from '../../utils/instalment-period.utils';
 
 @Component({
   selector: 'p-loan-simulator-header',
@@ -28,15 +29,9 @@ export class LoanSimulatorHeaderComponent {
     this.monthlyInstalmentGroups().filter((r) => !r.completed),
   );
 
-  simulatedPeriod = computed(() => {
-    const completedPayments = Math.floor(this.completedPayments().length);
-    const incompletedPayments = Math.floor(this.incompletedPayments().length);
-    const totalPyments = completedPayments + incompletedPayments;
-    const years = Math.floor(totalPyments / 12);
-    const months = totalPyments % 12;
-    if (years <= 0) return `${months}m`;
-    return `${years}y ${months}m`;
-  });
+  simulatedPeriod = computed(() =>
+    formatInstalmentPeriod(this.monthlyInstalmentGroups().length),
+  );
 
   payments = computed(() =>
     this.completedPayments()

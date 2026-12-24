@@ -135,7 +135,7 @@ describe('LoanDetailedBodyComponent', () => {
       store['historicalInstalments'].set(rates);
       store['historicalCompareInstalments'].set([rates[0]]);
       store['historicalInstalmentPaymentBatches'].set([]);
-      store['simulationMonthlyInstalmentBatches'].set([
+      store['detailedSimulationMonthlyInstalmentBatches'].set([
         { instalments: [{ ...rates[1], instalmentPayment: true }] },
       ]);
       store['baseRepaymentSchedule'].set(schedule);

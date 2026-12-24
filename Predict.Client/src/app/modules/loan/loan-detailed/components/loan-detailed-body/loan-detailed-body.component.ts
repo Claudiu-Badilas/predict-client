@@ -48,7 +48,7 @@ export class LoanDetailedBodyComponent {
   historicalInstalmentPaymentBatches =
     this.loanStore.historicalInstalmentPaymentBatches;
   simulationMonthlyInstalmentBatches =
-    this.loanStore.simulationMonthlyInstalmentBatches;
+    this.loanStore.detailedSimulationMonthlyInstalmentBatches;
   includeSimulation = this.loanStore.includeDetailedSimulation;
   visibleSimulationMonthlyInstalmentBatches = computed(() =>
     this.includeSimulation() ? this.simulationMonthlyInstalmentBatches() : [],

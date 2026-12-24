@@ -9,6 +9,40 @@ describe('LoanDetailedHeaderComponent', () => {
     expectComponentCreation(LoanDetailedHeaderComponent);
   });
 
+  it('uses the selected schedule and simulated groups for duration', () => {
+    expectComponentCreation(LoanDetailedHeaderComponent, (fixture) => {
+      const store = TestBed.inject(LoanStore) as unknown as Record<
+        string,
+        { set: (value: unknown) => void }
+      >;
+      const paid = { instalmentPayment: true, earlyPayment: false };
+      const unpaid = { instalmentPayment: false, earlyPayment: false };
+      const batch = (payment: typeof paid) => ({ instalments: [payment] });
+      store['historicalInstalmentPaymentBatches'].set([
+        batch(paid),
+        ...Array.from({ length: 11 }, () => batch(unpaid)),
+      ]);
+      store['detailedSelectedSchedule'].set({
+        monthlyInstalments: Array.from({ length: 12 }, () => unpaid),
+      });
+      store['detailedSimulationMonthlyInstalmentBatches'].set([
+        batch(paid),
+        ...Array.from({ length: 12 }, () => batch(unpaid)),
+      ]);
+      store['includeDetailedSimulation'].set(true);
+
+      expect(fixture.componentInstance.duration()).toBe('1y 0m');
+      expect(fixture.componentInstance.simulatedDuration()).toBe('1y 1m');
+
+      store['includeDetailedSimulation'].set(false);
+      expect(fixture.componentInstance.simulatedDuration()).toBeNull();
+      store['detailedSelectedSchedule'].set({ monthlyInstalments: [unpaid] });
+      expect(fixture.componentInstance.duration()).toBe('1m');
+      store['detailedSelectedSchedule'].set(null);
+      expect(fixture.componentInstance.duration()).toBeNull();
+    });
+  });
+
   it('calculates paid, remaining, and simulated loan summary values', () => {
     expectComponentCreation(LoanDetailedHeaderComponent, (fixture) => {
       const component = fixture.componentInstance;
@@ -51,8 +85,8 @@ describe('LoanDetailedHeaderComponent', () => {
       const completedBatch = {
         completed: true,
         instalments: [
-          { paymentDate: date(2025, 0) },
-          { paymentDate: date(2025, 1) },
+          { paymentDate: date(2025, 0), instalmentPayment: true },
+          { paymentDate: date(2025, 1), earlyPayment: true },
         ],
       };
       const pendingBatch = {
@@ -64,7 +98,7 @@ describe('LoanDetailedHeaderComponent', () => {
         completedBatch,
         pendingBatch,
       ]);
-      store['simulationMonthlyInstalmentBatches'].set([
+      store['detailedSimulationMonthlyInstalmentBatches'].set([
         {
           instalments: [
             row(10, date(2025, 0), {
@@ -91,6 +125,9 @@ describe('LoanDetailedHeaderComponent', () => {
           row(index + 1, date(2030, index)),
         ),
       });
+      store['detailedSelectedSchedule'].set({
+        monthlyInstalments: historical.slice(0, 2),
+      });
       fixture.detectChanges();
 
       expect(component.paidPrincipal()).toBe(300);
@@ -102,7 +139,7 @@ describe('LoanDetailedHeaderComponent', () => {
       expect(component.unpaidInstalments()).toBe(3);
       expect(component.firstInstalmentPaymentDate()).toEqual(date(2025, 0));
       expect(component.lastInstalmentPaymentDate()).toEqual(date(2025, 2));
-      expect(component.dateDiffYMD()).toBeTruthy();
+      expect(component.duration()).toBe('2m');
 
       expect(component.simulatedPayments()).toHaveLength(2);
       expect(component.hasSimulatedPayments()).toBe(true);
@@ -119,7 +156,7 @@ describe('LoanDetailedHeaderComponent', () => {
       expect(component.simulatedLastInstalmentPaymentDate()).toEqual(
         date(2025, 11),
       );
-      expect(component.simulatedDateDiffYMD()).toBeTruthy();
+      expect(component.simulatedDuration()).toBe('1m');
       expect(fixture.nativeElement.textContent).toContain('401');
 
       store['historicalInstalments'].set([
@@ -132,9 +169,9 @@ describe('LoanDetailedHeaderComponent', () => {
         ...historical.slice(0, 2),
         row(3, date(2030, 0)),
       ]);
-      expect(component.simulatedDateDiffYMD()).toBeTruthy();
+      expect(component.simulatedDuration()).toBe('1m');
 
-      store['simulationMonthlyInstalmentBatches'].set([
+      store['detailedSimulationMonthlyInstalmentBatches'].set([
         {
           instalments: [
             row(13, date(2025, 5), {
@@ -152,7 +189,7 @@ describe('LoanDetailedHeaderComponent', () => {
 
       store['includeDetailedSimulation'].set(false);
       expect(component.hasSimulatedPayments()).toBe(false);
-      store['simulationMonthlyInstalmentBatches'].set([
+      store['detailedSimulationMonthlyInstalmentBatches'].set([
         {
           instalments: [
             row(13, null, { earlyPayment: true, newPaymentDate: null }),
@@ -161,12 +198,13 @@ describe('LoanDetailedHeaderComponent', () => {
       ]);
       store['includeDetailedSimulation'].set(true);
       expect(component.simulatedLastInstalmentPaymentDate()).toBeNull();
-      expect(component.simulatedDateDiffYMD()).toBeNull();
+      expect(component.simulatedDuration()).toBe('1m');
 
       store['historicalInstalments'].set([]);
       store['historicalInstalmentPaymentBatches'].set([]);
-      store['simulationMonthlyInstalmentBatches'].set([]);
+      store['detailedSimulationMonthlyInstalmentBatches'].set([]);
       store['baseRepaymentSchedule'].set(null);
+      store['detailedSelectedSchedule'].set(null);
       expect(component.paidPrincipal()).toBeNull();
       expect(Number.isNaN(component.paidPrincipalPercent())).toBe(true);
       expect(Number.isNaN(component.simulatedPaidPrincipalPercent())).toBe(
@@ -180,7 +218,7 @@ describe('LoanDetailedHeaderComponent', () => {
       expect(component.simulatedTotalInstalments()).toBe(0);
       expect(component.firstInstalmentPaymentDate()).toBeNull();
       expect(component.lastInstalmentPaymentDate()).toBeNull();
-      expect(component.simulatedDateDiffYMD()).toBeNull();
+      expect(component.simulatedDuration()).toBeNull();
     });
   });
 });
