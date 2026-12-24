@@ -63,10 +63,7 @@ export class LoanDetailedBodyComponent {
   );
   simulatedRemainingPaymentDetails = computed(() =>
     this.includeSimulation()
-      ? SimulatedPaymentProjectionUtils.getRemainingPaymentDetails(
-          this.historicalInstalments(),
-          this.combinationsStore.rows(),
-        )
+      ? this.loanStore.detailedSimulatedPaymentDetails()
       : [],
   );
 

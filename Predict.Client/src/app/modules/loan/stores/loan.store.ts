@@ -32,6 +32,7 @@ import { RepaymentSchedule } from '../models/loan.model';
 import { LoanEncryptionKeyBase64, LoanService } from '../services/loan.service';
 import { SimulationCombinationsStore } from '../components/simulation-combinations/simulation-combinations.store';
 import { mapInstalmentSimulations } from '../loan-simulator/utils/instalment-simulation.utils';
+import { SimulatedPaymentProjectionUtils } from '../loan-detailed/utils/charts/simulated-payment-projection.utils';
 
 interface OverviewLoanState {
   repaymentSchedules: LoanSimulatorRepaymentSchedule[];
@@ -219,6 +220,12 @@ export const LoanStore = signalStore(
       detailedCompareSchedules,
       historicalInstalments,
       historicalCompareInstalments,
+      detailedSimulatedPaymentDetails: computed(() =>
+        SimulatedPaymentProjectionUtils.getRemainingPaymentDetails(
+          historicalInstalments(),
+          combinationsStore.rows(),
+        ),
+      ),
       historicalInstalmentPaymentBatches: computed(() =>
         HistoricalInstalmentPaymentBatchesUtils.getHistoricalInstalmentPaymentBatches(
           historicalInstalments(),

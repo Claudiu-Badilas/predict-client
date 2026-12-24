@@ -1,9 +1,5 @@
-import type {
-  HistoricalInstalmentPayment,
-} from '../../models/base-loan-rate.model';
-import type {
-  InstalmentSimulationRow,
-} from 'src/app/modules/loan/loan-simulator/utils/instalment-simulation.utils';
+import type { HistoricalInstalmentPayment } from '../../models/base-loan-rate.model';
+import type { InstalmentSimulationRow } from 'src/app/modules/loan/loan-simulator/utils/instalment-simulation.utils';
 import { DateStateManager } from 'src/app/modules/loan/loan-simulator/utils/date-state-manager.service';
 
 export interface SimulatedPaymentProjection {
@@ -12,17 +8,14 @@ export interface SimulatedPaymentProjection {
   extraPaymentAmount: number;
 }
 
-export type SimulatedPaymentChartProjection =
-  | { paymentDate: Date; type: 'planned-installment'; amount: number }
-  | { paymentDate: Date; type: 'planned-extra'; amount: number }
-  | {
-      paymentDate: Date;
-      type: 'estimate';
-      amount: number;
-      principalAmount: number;
-      interestAmount: number;
-      insuranceAmount: number;
-    };
+export type SimulatedPaymentChartProjection = {
+  paymentDate: Date;
+  type: 'planned-installment' | 'planned-extra' | 'estimate';
+  amount: number;
+  principalAmount: number;
+  interestAmount: number;
+  insuranceAmount: number;
+};
 
 /** Rebuilds the unpaid payment timeline for chart display without changing loan state. */
 export namespace SimulatedPaymentProjectionUtils {
@@ -94,7 +87,8 @@ export namespace SimulatedPaymentProjectionUtils {
       previousWasNormal = isNormal;
       if (!paymentDate) return;
 
-      const baseOpeningBalance = source.principalAmount + source.remainingBalance;
+      const baseOpeningBalance =
+        source.principalAmount + source.remainingBalance;
       const interestRate =
         baseOpeningBalance > 0 ? source.interestAmount / baseOpeningBalance : 0;
       const insuranceRate =
@@ -110,6 +104,9 @@ export namespace SimulatedPaymentProjectionUtils {
           paymentDate,
           type: 'planned-extra',
           amount: extraPaymentAmount,
+          principalAmount: extraPaymentAmount,
+          interestAmount: 0,
+          insuranceAmount: 0,
         });
         return;
       }
@@ -131,6 +128,9 @@ export namespace SimulatedPaymentProjectionUtils {
           paymentDate,
           type: 'planned-installment',
           amount: normalPaymentAmount,
+          principalAmount,
+          interestAmount,
+          insuranceAmount: insuranceCost,
         });
       } else {
         projection.push({
@@ -165,7 +165,8 @@ export namespace SimulatedPaymentProjectionUtils {
 
       for (let i = cursor; i < remaining.length; i++) {
         const payment = remaining[i];
-        const tempAccumulatedAmount = accumulatedAmount + payment.principalAmount;
+        const tempAccumulatedAmount =
+          accumulatedAmount + payment.principalAmount;
 
         if (i === cursor) {
           normalIndexes.add(i);

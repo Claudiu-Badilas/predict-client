@@ -25,18 +25,14 @@ export class LoanDetailedHeaderComponent {
     this.store.historicalInstalments;
   readonly historicalInstalmentPaymentBatches =
     this.store.historicalInstalmentPaymentBatches;
-  readonly simulationMonthlyInstalmentBatches =
-    this.store.detailedSimulationMonthlyInstalmentBatches;
-  readonly baseRepaymentSchedule = this.store.baseRepaymentSchedule;
+  readonly simulatedPaymentDetails = this.store.detailedSimulatedPaymentDetails;
   readonly detailedSelectedSchedule = this.store.detailedSelectedSchedule;
   readonly includeSimulation = this.store.includeDetailedSimulation;
 
   readonly simulatedPayments = computed(() =>
-    this.simulationMonthlyInstalmentBatches()
-      .flatMap((batch) => batch.instalments)
-      .filter(
-        (instalment) => instalment.instalmentPayment || instalment.earlyPayment,
-      ),
+    this.simulatedPaymentDetails().filter(
+      (payment) => payment.type !== 'estimate',
+    ),
   );
   readonly hasSimulatedPayments = computed(
     () => this.includeSimulation() && this.simulatedPayments().length > 0,
@@ -57,14 +53,14 @@ export class LoanDetailedHeaderComponent {
       ),
     );
 
-    return MathUtil.percent(this.simulatedPaidPrincipal(), total);
+    return MathUtil.percent(this.simulatedPaidPrincipal(), total ?? 0);
   });
   readonly simulatedPaidInterest = computed(
     () =>
       (this.paidIntrest() ?? 0) +
       (Calculator.sum(
         this.simulatedPayments()
-          .filter((instalment) => instalment.instalmentPayment)
+          .filter((instalment) => instalment.type === 'planned-installment')
           .map((instalment) => instalment.interestAmount ?? 0),
       ) ?? 0),
   );
@@ -73,8 +69,8 @@ export class LoanDetailedHeaderComponent {
       (this.paidInsurance() ?? 0) +
       (Calculator.sum(
         this.simulatedPayments()
-          .filter((instalment) => instalment.instalmentPayment)
-          .map((instalment) => instalment.insuranceCost ?? 0),
+          .filter((instalment) => instalment.type === 'planned-installment')
+          .map((instalment) => instalment.insuranceAmount ?? 0),
       ) ?? 0),
   );
   readonly simulatedTotalPaid = computed(
@@ -87,18 +83,18 @@ export class LoanDetailedHeaderComponent {
     () => (this.paidInstalments() ?? 0) + this.simulatedPayments().length,
   );
   readonly simulatedTotalInstalments = computed(
-    () => this.baseRepaymentSchedule()?.monthlyInstalments.length ?? 0,
+    () => (this.paidInstalments() ?? 0) + this.simulatedPaymentDetails().length,
   );
   readonly simulatedFirstInstalmentPaymentDate = computed(
-    () =>
-      this.simulatedPayments().find((payment) => payment.newPaymentDate)
-        ?.newPaymentDate ?? null,
+    () => this.simulatedPayments()[0]?.paymentDate ?? null,
   );
   readonly simulatedLastInstalmentPaymentDate = computed(
-    () => this.simulatedPayments().at(-1)?.newPaymentDate ?? null,
+    () => this.simulatedPaymentDetails().at(-1)?.paymentDate ?? null,
   );
   readonly simulatedDuration = computed(() => {
-    const count = this.simulationMonthlyInstalmentBatches().length;
+    const count = this.simulatedPaymentDetails().filter(
+      (payment) => payment.type !== 'planned-extra',
+    ).length;
     return this.hasSimulatedPayments() && count > 0
       ? formatInstalmentPeriod(count)
       : null;
@@ -118,7 +114,7 @@ export class LoanDetailedHeaderComponent {
       ),
     );
 
-    return MathUtil.percent(this.paidPrincipal(), total);
+    return MathUtil.percent(this.paidPrincipal() ?? 0, total ?? 0);
   });
 
   readonly paidIntrest = computed(() =>
@@ -145,12 +141,11 @@ export class LoanDetailedHeaderComponent {
     ]),
   );
 
-  readonly paidInstalments = computed(() =>
-    Calculator.sum(
-      this.historicalInstalmentPaymentBatches()
-        .filter((s) => s.completed)
-        .map((s) => s.instalments.length),
-    ),
+  readonly paidInstalments = computed(
+    () =>
+      this.updatedBaseRepaymentScheduleBasedOnLatestStates().filter(
+        (payment) => payment.instalmentPayment || payment.earlyPayment,
+      ).length,
   );
 
   readonly unpaidInstalments = computed(() =>

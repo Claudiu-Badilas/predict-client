@@ -76,5 +76,13 @@ describe('LoanStore detailed simulation', () => {
           batch.instalments.map((payment) => payment.instalmentId),
         ),
     ).toEqual([1, 2, 3, 4]);
+    expect(
+      store.detailedSimulatedPaymentDetails().map((payment) => payment.type),
+    ).toEqual(['planned-installment', 'planned-extra', 'planned-extra']);
+    expect(
+      store
+        .detailedSimulatedPaymentDetails()
+        .reduce((total, payment) => total + payment.principalAmount, 0),
+    ).toBe(270);
   });
 });

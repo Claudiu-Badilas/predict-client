@@ -181,6 +181,7 @@ function createProviders(): Provider[] {
     historicalInstalmentPaymentBatches: signal([]),
     simulationMonthlyInstalmentBatches: signal([]),
     detailedSimulationMonthlyInstalmentBatches: signal([]),
+    detailedSimulatedPaymentDetails: signal([]),
     baseRepaymentSchedule: signal(null),
     detailedSelectedSchedule: signal(null),
     loadRepaymentSchedules: vi.fn(),

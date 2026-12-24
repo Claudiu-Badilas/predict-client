@@ -25,9 +25,9 @@ describe('LoanDetailedHeaderComponent', () => {
       store['detailedSelectedSchedule'].set({
         monthlyInstalments: Array.from({ length: 12 }, () => unpaid),
       });
-      store['detailedSimulationMonthlyInstalmentBatches'].set([
-        batch(paid),
-        ...Array.from({ length: 12 }, () => batch(unpaid)),
+      store['detailedSimulatedPaymentDetails'].set([
+        { type: 'planned-installment' },
+        ...Array.from({ length: 12 }, () => ({ type: 'estimate' })),
       ]);
       store['includeDetailedSimulation'].set(true);
 
@@ -98,25 +98,27 @@ describe('LoanDetailedHeaderComponent', () => {
         completedBatch,
         pendingBatch,
       ]);
-      store['detailedSimulationMonthlyInstalmentBatches'].set([
+      store['detailedSimulatedPaymentDetails'].set([
         {
-          instalments: [
-            row(10, date(2025, 0), {
-              principalAmount: 30,
-              earlyPayment: true,
-            }),
-            row(11, date(2025, 11), {
-              principalAmount: 40,
-              interestAmount: 4,
-              insuranceCost: 2,
-              instalmentPayment: true,
-            }),
-            row(12, date(2025, 11), {
-              principalAmount: 500,
-              earlyPayment: false,
-              instalmentPayment: false,
-            }),
-          ],
+          type: 'planned-extra',
+          paymentDate: date(2025, 3),
+          principalAmount: 30,
+          interestAmount: 0,
+          insuranceAmount: 0,
+        },
+        {
+          type: 'planned-installment',
+          paymentDate: date(2025, 4),
+          principalAmount: 40,
+          interestAmount: 4,
+          insuranceAmount: 2,
+        },
+        {
+          type: 'estimate',
+          paymentDate: date(2025, 11),
+          principalAmount: 500,
+          interestAmount: 10,
+          insuranceAmount: 1,
         },
       ]);
       store['includeDetailedSimulation'].set(true);
@@ -149,14 +151,14 @@ describe('LoanDetailedHeaderComponent', () => {
       expect(component.simulatedPaidInsurance()).toBe(7);
       expect(component.simulatedTotalPaid()).toBe(401);
       expect(component.simulatedPaidInstalments()).toBe(4);
-      expect(component.simulatedTotalInstalments()).toBe(12);
+      expect(component.simulatedTotalInstalments()).toBe(5);
       expect(component.simulatedFirstInstalmentPaymentDate()).toEqual(
-        date(2025, 0),
+        date(2025, 3),
       );
       expect(component.simulatedLastInstalmentPaymentDate()).toEqual(
         date(2025, 11),
       );
-      expect(component.simulatedDuration()).toBe('1m');
+      expect(component.simulatedDuration()).toBe('2m');
       expect(fixture.nativeElement.textContent).toContain('401');
 
       store['historicalInstalments'].set([
@@ -169,18 +171,15 @@ describe('LoanDetailedHeaderComponent', () => {
         ...historical.slice(0, 2),
         row(3, date(2030, 0)),
       ]);
-      expect(component.simulatedDuration()).toBe('1m');
+      expect(component.simulatedDuration()).toBe('2m');
 
-      store['detailedSimulationMonthlyInstalmentBatches'].set([
+      store['detailedSimulatedPaymentDetails'].set([
         {
-          instalments: [
-            row(13, date(2025, 5), {
-              principalAmount: null,
-              interestAmount: null,
-              insuranceCost: null,
-              instalmentPayment: true,
-            }),
-          ],
+          type: 'planned-installment',
+          paymentDate: date(2025, 5),
+          principalAmount: null,
+          interestAmount: null,
+          insuranceAmount: null,
         },
       ]);
       expect(component.simulatedPaidPrincipal()).toBe(300);
@@ -189,27 +188,27 @@ describe('LoanDetailedHeaderComponent', () => {
 
       store['includeDetailedSimulation'].set(false);
       expect(component.hasSimulatedPayments()).toBe(false);
-      store['detailedSimulationMonthlyInstalmentBatches'].set([
+      store['detailedSimulatedPaymentDetails'].set([
         {
-          instalments: [
-            row(13, null, { earlyPayment: true, newPaymentDate: null }),
-          ],
+          type: 'planned-extra',
+          paymentDate: null,
+          principalAmount: 100,
+          interestAmount: 0,
+          insuranceAmount: 0,
         },
       ]);
       store['includeDetailedSimulation'].set(true);
       expect(component.simulatedLastInstalmentPaymentDate()).toBeNull();
-      expect(component.simulatedDuration()).toBe('1m');
+      expect(component.simulatedDuration()).toBeNull();
 
       store['historicalInstalments'].set([]);
       store['historicalInstalmentPaymentBatches'].set([]);
-      store['detailedSimulationMonthlyInstalmentBatches'].set([]);
+      store['detailedSimulatedPaymentDetails'].set([]);
       store['baseRepaymentSchedule'].set(null);
       store['detailedSelectedSchedule'].set(null);
       expect(component.paidPrincipal()).toBeNull();
-      expect(Number.isNaN(component.paidPrincipalPercent())).toBe(true);
-      expect(Number.isNaN(component.simulatedPaidPrincipalPercent())).toBe(
-        true,
-      );
+      expect(component.paidPrincipalPercent()).toBe(0);
+      expect(component.simulatedPaidPrincipalPercent()).toBe(0);
       expect(component.simulatedPaidPrincipal()).toBe(0);
       expect(component.simulatedPaidInterest()).toBe(0);
       expect(component.simulatedPaidInsurance()).toBe(0);
