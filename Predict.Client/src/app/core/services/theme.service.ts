@@ -1,18 +1,24 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable, signal } from '@angular/core';
 
-export type Theme = 'light' | 'dim' | 'dark';
+export type Theme = 'light' | 'comfort' | 'dim' | 'dark';
 
 const THEME_STORAGE_KEY = 'theme';
-const THEMES: readonly Theme[] = ['light', 'dim', 'dark'];
+const THEMES: readonly Theme[] = ['light', 'comfort', 'dim', 'dark'];
 const THEME_LABELS: Record<Theme, string> = {
   light: 'Light',
+  comfort: 'Comfort Light',
   dim: 'GitHub Dark',
   dark: 'Dark',
 };
 
 function isTheme(value: string | null | undefined): value is Theme {
-  return value === 'light' || value === 'dim' || value === 'dark';
+  return (
+    value === 'light' ||
+    value === 'comfort' ||
+    value === 'dim' ||
+    value === 'dark'
+  );
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +32,9 @@ export class ThemeService {
   readonly theme = this.themeSignal.asReadonly();
   readonly themeLabel = computed(() => THEME_LABELS[this.themeSignal()]);
   readonly iconTheme = computed(() =>
-    this.themeSignal() === 'light' ? 'light' : 'dark',
+    this.themeSignal() === 'light' || this.themeSignal() === 'comfort'
+      ? 'light'
+      : 'dark',
   );
 
   private readonly handleSystemPreferenceChange = (

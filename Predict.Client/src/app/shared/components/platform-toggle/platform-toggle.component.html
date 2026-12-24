@@ -37,6 +37,12 @@
         <path
           d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
         />
+      } @else if (themeService.theme() === 'comfort') {
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 8a4 4 0 0 0 0 8Z" fill="currentColor" />
+        <path
+          d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+        />
       } @else if (themeService.theme() === 'dim') {
         <circle cx="12" cy="12" r="8" />
         <path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor" />

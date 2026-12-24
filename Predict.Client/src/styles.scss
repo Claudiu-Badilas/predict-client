@@ -15,11 +15,12 @@
   z-index: 1050 !important;
 }
 
-html[data-theme='light'] {
+html[data-theme='light'],
+html[data-theme='comfort'] {
   --bs-body-color: var(--theme-text-primary);
   --bs-body-color-rgb: 23, 32, 42;
   --bs-body-bg: var(--theme-background);
-  --bs-body-bg-rgb: 248, 250, 252;
+  --bs-body-bg-rgb: 255, 255, 255;
   --bs-emphasis-color: var(--theme-text-primary);
   --bs-emphasis-color-rgb: 23, 32, 42;
   --bs-secondary-color: var(--theme-text-secondary);
@@ -52,6 +53,21 @@ html[data-theme='light'] {
   --bs-table-hover-bg: var(--theme-table-row-hover);
   --bs-table-active-color: var(--theme-text-primary);
   --bs-table-active-bg: var(--theme-table-row-hover);
+}
+
+html[data-theme='comfort'] {
+  --bs-body-color-rgb: 36, 43, 48;
+  --bs-body-bg-rgb: 245, 241, 232;
+  --bs-emphasis-color-rgb: 36, 43, 48;
+  --bs-secondary-color-rgb: 70, 83, 97;
+  --bs-tertiary-color-rgb: 89, 102, 117;
+  --bs-primary-rgb: 7, 91, 128;
+  --bs-link-color-rgb: 7, 91, 128;
+  --bs-link-hover-color-rgb: 6, 71, 99;
+  --bs-success-rgb: 6, 115, 79;
+  --bs-info-rgb: 7, 91, 128;
+  --bs-warning-rgb: 135, 80, 10;
+  --bs-danger-rgb: 180, 35, 40;
 }
 
 html[data-theme='dim'] {

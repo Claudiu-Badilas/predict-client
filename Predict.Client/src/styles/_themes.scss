@@ -1,13 +1,14 @@
 :root,
-[data-theme='light'] {
+[data-theme='light'],
+[data-theme='comfort'] {
   --snow-opacity: 0.9;
   --snow-color: #7894a3;
   color-scheme: light;
 
-  --theme-background: #f8fafc;
+  --theme-background: #ffffff;
   --theme-topbar-background: #ffffff;
   --theme-surface: #ffffff;
-  --theme-surface-muted: #f8fafc;
+  --theme-surface-muted: #ffffff;
   --theme-text-primary: #17202a;
   --theme-text-secondary: #64748b;
   --theme-text-muted: #94a3b8;
@@ -53,6 +54,51 @@
   --theme-shadow-raised: 0 4px 6px -1px rgb(15 23 42 / 0.12);
   --theme-accent-icon-filter: brightness(0) saturate(100%) invert(32%)
     sepia(91%) saturate(1884%) hue-rotate(186deg) brightness(97%) contrast(101%);
+}
+
+[data-theme='comfort'] {
+  --snow-opacity: 0.35;
+  --snow-color: #796c58;
+  color-scheme: light;
+
+  --theme-background: #f5f1e8;
+  --theme-topbar-background: #fbf7ef;
+  --theme-surface: #fbf7ef;
+  --theme-surface-muted: #eee8dc;
+  --theme-text-primary: #242b30;
+  --theme-text-secondary: #465361;
+  --theme-text-muted: #596675;
+  --theme-border: #b9b2a5;
+  --theme-border-strong: #91897b;
+  --theme-control-border: #91897b;
+  --theme-control-background: #eee8dc;
+  --theme-switch-track: #b8afa0;
+  --theme-switch-border: #827a6d;
+  --theme-accent: #075b80;
+  --theme-accent-hover: #064763;
+  --theme-accent-action: #075b80;
+  --theme-accent-action-hover: #064763;
+  --theme-table-header: #e7e0d3;
+  --theme-table-row: #fbf7ef;
+  --theme-table-row-alt: #f0eadf;
+  --theme-table-row-hover: #e1e9e7;
+  --theme-table-divider: #b9b2a5;
+  --theme-search-highlight: #efdc9e;
+  --theme-search-highlight-text: #493508;
+  --theme-accent-gradient: linear-gradient(135deg, #075b80, #176887);
+  --theme-accent-subtle: #d8e9ed;
+  --theme-hover: #e9e2d5;
+  --theme-focus-ring: 0 0 0 3px rgb(7 91 128 / 0.35);
+  --theme-success: #06734f;
+  --theme-success-subtle: #e1efe4;
+  --theme-info: #075b80;
+  --theme-info-subtle: #d8e9ed;
+  --theme-warning: #87500a;
+  --theme-warning-subtle: #f8ebca;
+  --theme-danger: #b42328;
+  --theme-danger-subtle: #f8e2dc;
+  --theme-shadow: 0 1px 3px rgb(52 43 29 / 0.14);
+  --theme-shadow-raised: 0 4px 8px -1px rgb(52 43 29 / 0.2);
 }
 
 [data-theme='dim'] {
