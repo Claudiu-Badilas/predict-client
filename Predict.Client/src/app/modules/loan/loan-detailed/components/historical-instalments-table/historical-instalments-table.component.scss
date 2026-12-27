@@ -107,10 +107,17 @@
 
 .table-shell {
   width: 100%;
+  max-height: min(70vh, 560px);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: auto;
+}
+
+.table-shell:focus-visible,
+.mobile-list:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
 }
 
 .instalment-table {
@@ -120,6 +127,9 @@
 }
 
 .instalment-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   padding: 14px 8px;
   background: var(--surface-soft);
   color: var(--muted);
@@ -291,14 +301,19 @@
   .mobile-list {
     display: block;
     width: 100%;
+    max-height: min(60vh, 440px);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
     --mobile-columns: minmax(0, 1.2fr) repeat(5, minmax(0, 1fr));
   }
 
   .mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: grid;
     grid-template-columns: var(--mobile-columns);
     align-items: stretch;
@@ -334,15 +349,15 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 1px;
     min-width: 0;
-    padding: 8px 3px;
+    padding: 3px 3px;
     text-align: center;
   }
 
   .cell-month {
-    gap: 4px;
-    padding: 8px 6px;
+    gap: 1px;
+    padding: 3px 6px;
     background: transparent;
   }
 
@@ -366,8 +381,8 @@
   }
 
   .cell {
-    padding: 9px 5px;
-    gap: 2px;
+    padding: 3px 5px;
+    gap: 1px;
   }
 
   .cell:not(:last-child) {
@@ -375,8 +390,8 @@
   }
 
   .cell-month {
-    padding: 9px 5px;
-    gap: 3px;
+    padding: 3px 5px;
+    gap: 1px;
     font-size: 11px;
   }
 
@@ -402,11 +417,11 @@
 
 @media (max-width: 380px) {
   .cell {
-    padding: 8px 4px;
+    padding: 2px 4px;
   }
 
   .cell-month {
-    padding: 8px 4px;
+    padding: 2px 4px;
   }
 
   .cell-month .cell-label {

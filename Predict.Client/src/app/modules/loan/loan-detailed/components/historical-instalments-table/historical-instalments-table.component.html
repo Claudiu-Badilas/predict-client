@@ -1,7 +1,12 @@
 <section class="historical-instalments" aria-label="Istoric rate">
   @if (monthlyGroups().length) {
     <div class="desktop-view">
-      <div class="table-shell">
+      <div
+        class="table-shell"
+        tabindex="0"
+        role="region"
+        aria-label="Istoric rate"
+      >
         <table class="instalment-table">
           <thead>
             <tr>
@@ -69,7 +74,7 @@
     </div>
 
     <div class="mobile-view">
-      <div class="mobile-list" role="table" aria-label="Istoric rate lunar">
+      <div class="mobile-list" role="table" aria-label="Istoric rate lunar" tabindex="0">
         <div class="mobile-header" role="row">
           <span class="cell-label" role="columnheader">Lună</span>
           <span class="cell-label" role="columnheader">Total</span>
