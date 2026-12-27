@@ -224,8 +224,14 @@ export namespace InterestProgressChartPieUtils {
         name: 'Credit',
         data: mainChartData,
         showInLegend: false,
-        size: hasComparison ? '85%' : '100%',
-        innerSize: hasComparison ? '55%' : '50%',
+        size: isMobile
+          ? hasComparison
+            ? '85%'
+            : '100%'
+          : hasComparison
+            ? '63.75%'
+            : '75%',
+        innerSize: isMobile ? (hasComparison ? '55%' : '50%') : '65%',
         animation: { duration: 750 },
         dataLabels: {
           enabled: true,
@@ -254,7 +260,7 @@ export namespace InterestProgressChartPieUtils {
         name: 'Referinta',
         data: comparisonChartData,
         showInLegend: false,
-        size: '100%',
+        size: isMobile ? '100%' : '75%',
         innerSize: '85%',
         animation: { duration: 800 },
         dataLabels: { enabled: false },
