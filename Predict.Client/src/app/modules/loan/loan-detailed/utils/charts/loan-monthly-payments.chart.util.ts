@@ -159,9 +159,9 @@ export namespace LoanMonthlyPaymentsChartUtils {
         simulatedExtraPaymentsData[index] > 0;
       const color =
         hasSimulatedPayments && hasPlannedPayment
-          ? 'rgba(199, 48, 124, 0.30)'
+          ? 'rgba(222, 100, 161, 0.14)'
           : paidMonths.has(category)
-            ? 'rgba(37, 120, 208, 0.30)'
+            ? 'rgba(75, 170, 245, 0.14)'
             : undefined;
       return color ? [{ from: index - 0.5, to: index + 0.5, color }] : [];
     });

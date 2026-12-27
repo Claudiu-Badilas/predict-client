@@ -30,7 +30,7 @@ describe('LoanMonthlyPaymentsChartUtils', () => {
       states: { inactive: { opacity: 0.25 } },
     });
     expect(xAxis?.plotBands).toEqual([
-      { from: -0.5, to: 0.5, color: 'rgba(37, 120, 208, 0.30)' },
+      { from: -0.5, to: 0.5, color: 'rgba(75, 170, 245, 0.14)' },
     ]);
     expect(chart?.series).toHaveLength(7);
   });
@@ -121,7 +121,7 @@ describe('LoanMonthlyPaymentsChartUtils', () => {
     const xAxis = Array.isArray(chart?.xAxis) ? chart.xAxis[0] : chart?.xAxis;
 
     expect(xAxis?.plotBands).toEqual([
-      { from: -0.5, to: 0.5, color: 'rgba(199, 48, 124, 0.30)' },
+      { from: -0.5, to: 0.5, color: 'rgba(222, 100, 161, 0.14)' },
     ]);
 
     expect(findSeries('Simulated principal')).toMatchObject({
