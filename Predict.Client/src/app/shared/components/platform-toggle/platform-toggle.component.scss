@@ -13,9 +13,9 @@
   display: inline-block;
   min-width: 0;
   margin: 0;
-  padding: 0 3px 3px;
+  padding: 0 3px 2px;
   border: 1px solid var(--theme-control-border, rgba(148, 163, 184, 0.28));
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--theme-control-background, rgba(148, 163, 184, 0.08));
 }
 
@@ -27,7 +27,7 @@
   padding: 0 6px;
   background: transparent;
   color: var(--theme-text-secondary);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -40,7 +40,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px;
+  padding: 2px 3px;
+}
+
+.platform-toggle__field-control .platform-toggle__slider {
+  top: 2px;
+  height: calc(100% - 4px);
+  border-radius: 9px;
+}
+
+.platform-toggle__field-control .platform-toggle__switch-option {
+  min-height: 24px;
+  padding: 3px 8px;
+  line-height: 1.15;
 }
 
 .platform-toggle__field:focus-within {
