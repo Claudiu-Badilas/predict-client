@@ -38,6 +38,43 @@ describe('MostCommonProductsComponent', () => {
     expectComponentCreation(MostCommonProductsComponent);
   });
 
+  it('shows totals in the all, monthly, and yearly headers', () => {
+    expectComponentCreation(MostCommonProductsComponent, (fixture) => {
+      fixture.componentRef.setInput('receipts', [
+        receipt(1, 'Lidl', '2025-03-10', 20, []),
+        receipt(2, 'Carrefour', '2025-02-10', 10, []),
+        receipt(3, 'Lidl', '2024-12-10', 5, []),
+      ]);
+      const totals = () =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll('.period-total'),
+          (element: Element) => element.getAttribute('aria-label'),
+        );
+
+      fixture.componentRef.setInput('viewMode', 'all');
+      fixture.detectChanges();
+      expect(totals()).toEqual(['Total spent: 35 RON']);
+      expect(
+        fixture.nativeElement.querySelector('.period-title').textContent.trim(),
+      ).toBe('All');
+
+      fixture.componentRef.setInput('viewMode', 'monthly');
+      fixture.detectChanges();
+      expect(totals()).toEqual([
+        'Total spent: 20 RON',
+        'Total spent: 10 RON',
+        'Total spent: 5 RON',
+      ]);
+      expect(
+        fixture.nativeElement.querySelector('.period-header--static'),
+      ).toBeNull();
+
+      fixture.componentRef.setInput('viewMode', 'yearly');
+      fixture.detectChanges();
+      expect(totals()).toEqual(['Total spent: 30 RON', 'Total spent: 5 RON']);
+    });
+  });
+
   it('filters and sorts receipt products and builds monthly and yearly groups', () => {
     expectComponentCreation(MostCommonProductsComponent, (fixture) => {
       const component = fixture.componentInstance;

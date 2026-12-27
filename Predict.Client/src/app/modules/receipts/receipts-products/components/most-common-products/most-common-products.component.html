@@ -1,4 +1,25 @@
 <div class="receipt-view">
+  <ng-template
+    #periodStats
+    let-count="count"
+    let-countLabel="countLabel"
+    let-total="total"
+  >
+    <span
+      class="period-count"
+      [attr.aria-label]="count + ' ' + countLabel"
+      [title]="countLabel"
+    >
+      {{ count }}
+    </span>
+    <strong
+      class="period-total"
+      [attr.aria-label]="'Total spent: ' + total + ' RON'"
+      title="Total spent"
+    >
+      {{ total | numberFormat: '0.00' }} RON
+    </strong>
+  </ng-template>
   @if (selectedProvider()) {
     <div class="provider-filter__active" aria-live="polite">
       <span>Showing receipts from {{ selectedProvider() }}</span>
@@ -109,12 +130,16 @@
         <section class="receipt-period">
           <div class="period-header period-header--static">
             <span class="period-title">All</span>
-            <span class="period-count"
-              >{{ matchingProducts().length }} products</span
-            >
-            <strong class="period-total">
-              {{ matchingProductsTotal() | numberFormat: '0.00' }} RON
-            </strong>
+            <ng-container
+              *ngTemplateOutlet="
+                periodStats;
+                context: {
+                  count: matchingProducts().length,
+                  countLabel: 'products',
+                  total: matchingProductsTotal(),
+                }
+              "
+            />
           </div>
           <div class="period-content">
             <div class="receipt-feed receipt-feed--products">
@@ -147,12 +172,16 @@
               [attr.aria-controls]="'period-content-' + period.id"
             >
               <span class="period-title">{{ period.title }}</span>
-              <span class="period-count"
-                >{{ period.products.length }} products</span
-              >
-              <strong class="period-total">
-                {{ period.total | numberFormat: '0.00' }} RON
-              </strong>
+              <ng-container
+                *ngTemplateOutlet="
+                  periodStats;
+                  context: {
+                    count: period.products.length,
+                    countLabel: 'products',
+                    total: period.total,
+                  }
+                "
+              />
             </button>
             @if (isPeriodExpanded(period.id)) {
               <div class="period-content" [id]="'period-content-' + period.id">
@@ -180,21 +209,6 @@
       }
     </div>
   } @else {
-    @if (viewMode() !== 'all') {
-      <div class="receipt-summary" aria-label="Receipt totals">
-        <div class="summary-item">
-          <span class="summary-label">Total</span>
-          <strong class="summary-value">
-            {{ totalRevenue() | numberFormat: '0.00' }} RON
-          </strong>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Receipts</span>
-          <strong class="summary-value">{{ receiptFrequency() }}</strong>
-        </div>
-      </div>
-    }
-
     <ng-template #receiptRow let-receipt="receipt">
       <article
         class="receipt-row"
@@ -353,10 +367,16 @@
       <section class="receipt-period" aria-label="All receipts">
         <div class="period-header period-header--static">
           <span class="period-title">All</span>
-          <span class="period-count">{{ allReceipts().length }} receipts</span>
-          <strong class="period-total">
-            {{ totalRevenue() | numberFormat: '0.00' }} RON
-          </strong>
+          <ng-container
+            *ngTemplateOutlet="
+              periodStats;
+              context: {
+                count: allReceipts().length,
+                countLabel: 'receipts',
+                total: totalRevenue(),
+              }
+            "
+          />
         </div>
         <div class="period-content">
           <div class="receipt-feed">
@@ -383,12 +403,16 @@
               [attr.aria-controls]="'period-content-' + period.id"
             >
               <span class="period-title">{{ period.title }}</span>
-              <span class="period-count"
-                >{{ period.receipts.length }} receipts</span
-              >
-              <strong class="period-total">
-                {{ period.total | numberFormat: '0.00' }} RON
-              </strong>
+              <ng-container
+                *ngTemplateOutlet="
+                  periodStats;
+                  context: {
+                    count: period.receipts.length,
+                    countLabel: 'receipts',
+                    total: period.total,
+                  }
+                "
+              />
             </button>
             @if (isPeriodExpanded(period.id)) {
               <div

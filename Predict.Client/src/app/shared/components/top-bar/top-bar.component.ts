@@ -42,9 +42,9 @@ export class TopBarComponent {
 
   modules = [
     { label: 'Simulator', icon: 'home', url: '/loan/overview' },
-    { label: 'Detailed', icon: 'wallet', url: '/loan/detailed' },
+    { label: 'Detailed', icon: 'trending', url: '/loan/detailed' },
     // { label: 'Goals', icon: 'calendar', url: '/daily-goals' },
-    { label: 'Transac.', icon: 'trending', url: '/transactions' },
+    { label: 'Transac.', icon: 'wallet', url: '/transactions' },
     { label: 'Receipts', icon: 'receipt', url: '/receipts' },
   ];
 

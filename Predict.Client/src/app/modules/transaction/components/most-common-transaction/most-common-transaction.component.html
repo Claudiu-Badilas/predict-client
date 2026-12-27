@@ -176,20 +176,6 @@
                         [ngbTooltip]="'Total income'"
                         container="body"
                       >
-                        <svg
-                          class="stat-icon"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M6 9V3M6 3L3 6M6 3l3 3"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                        </svg>
                         <span class="stat-value">{{
                           totalIncome() | numberFormat: '0.00'
                         }}</span>
@@ -202,20 +188,6 @@
                         [ngbTooltip]="'Total expense'"
                         container="body"
                       >
-                        <svg
-                          class="stat-icon"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M6 3v6M6 9l3-3M6 9L3 6"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                        </svg>
                         <span class="stat-value">{{
                           totalExpense() | numberFormat: '0.00'
                         }}</span>
@@ -307,20 +279,6 @@
                           [ngbTooltip]="'Total income'"
                           container="body"
                         >
-                          <svg
-                            class="stat-icon"
-                            viewBox="0 0 12 12"
-                            fill="none"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="M6 9V3M6 3L3 6M6 3l3 3"
-                              stroke="currentColor"
-                              stroke-width="1.6"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            />
-                          </svg>
                           <span class="stat-value">{{
                             period.totalIncome | numberFormat: '0.00'
                           }}</span>
@@ -333,20 +291,6 @@
                           [ngbTooltip]="'Total expense'"
                           container="body"
                         >
-                          <svg
-                            class="stat-icon"
-                            viewBox="0 0 12 12"
-                            fill="none"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="M6 3v6M6 9l3-3M6 9L3 6"
-                              stroke="currentColor"
-                              stroke-width="1.6"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            />
-                          </svg>
                           <span class="stat-value">{{
                             period.totalExpense | numberFormat: '0.00'
                           }}</span>
@@ -361,30 +305,6 @@
                           [ngbTooltip]="'Net difference'"
                           container="body"
                         >
-                          <svg
-                            class="stat-icon"
-                            viewBox="0 0 12 12"
-                            fill="none"
-                            aria-hidden="true"
-                          >
-                            @if (period.difference > 0) {
-                              <path
-                                d="M6 9V3M6 3L3 6M6 3l3 3"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              />
-                            } @else {
-                              <path
-                                d="M6 3v6M6 9l3-3M6 9L3 6"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              />
-                            }
-                          </svg>
                           <span class="stat-value">{{
                             period.difference | numberFormat: '0.00'
                           }}</span>

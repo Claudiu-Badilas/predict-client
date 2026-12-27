@@ -80,44 +80,6 @@
   cursor: pointer;
 }
 
-.receipt-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--receipt-border);
-  border-radius: 10px;
-  background: var(--receipt-surface);
-}
-
-.summary-item {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 2px 14px;
-}
-
-.summary-item + .summary-item {
-  border-left: 1px solid var(--receipt-border);
-}
-
-.summary-label {
-  color: var(--receipt-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.summary-value {
-  overflow: hidden;
-  color: var(--receipt-text);
-  font-size: 0.96rem;
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .receipt-sort {
   display: flex;
   min-width: 0;
@@ -361,8 +323,7 @@
   white-space: nowrap;
 }
 
-.receipt-count,
-.period-count {
+.receipt-count {
   flex: 0 0 auto;
   padding: 0;
   color: var(--receipt-muted);
@@ -587,8 +548,9 @@
   width: 100%;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 12px;
-  padding: 13px 14px;
+  gap: 8px;
+  min-height: 54px;
+  padding: 11px 14px;
   border: 0;
   border-radius: 10px;
   background: var(--theme-table-header);
@@ -607,16 +569,39 @@ button.period-header:hover {
 }
 
 .period-title {
+  min-width: 0;
+  overflow: hidden;
   color: var(--receipt-text);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.period-count {
+  padding: 3px 8px;
+  border: 1px solid var(--theme-border);
+  border-radius: 999px;
+  background: var(--theme-hover);
+  color: var(--receipt-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .period-total {
-  color: var(--receipt-text);
-  font-size: 0.94rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 7px;
+  border: 1px solid var(--theme-danger);
+  border-radius: 999px;
+  background: var(--theme-danger-subtle);
+  color: var(--theme-danger);
+  font-size: 0.72rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  text-align: right;
   white-space: nowrap;
 }
 
@@ -640,24 +625,6 @@ button.period-header:hover {
     --theme-list-mark-size: 38px;
     --theme-list-row-padding: 10px 12px;
     --theme-list-item-gap: 10px;
-  }
-
-  .receipt-summary {
-    gap: 6px;
-    padding: 9px 10px;
-  }
-
-  .summary-item {
-    gap: 2px;
-    padding: 1px 10px;
-  }
-
-  .summary-label {
-    font-size: 0.68rem;
-  }
-
-  .summary-value {
-    font-size: 0.84rem;
   }
 
   .receipt-sort {
@@ -784,7 +751,8 @@ button.period-header:hover {
   .period-header {
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 6px;
-    padding: 9px 10px;
+    min-height: 48px;
+    padding: 10px 12px;
   }
 
   .period-title {
@@ -799,7 +767,9 @@ button.period-header:hover {
   }
 
   .period-total {
-    font-size: 0.76rem;
+    gap: 3px;
+    padding: 3px 6px;
+    font-size: 0.62rem;
   }
 
   .period-content {
