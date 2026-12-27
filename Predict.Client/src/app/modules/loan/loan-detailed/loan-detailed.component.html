@@ -13,13 +13,12 @@
       (selectionChange)="onDropdownSelected($event)"
     />
     <div class="loan-controls-toggle">
-      <span class="loan-controls-rate-label">Dob 5.79%</span>
       <p-platform-toggle
         [config]="{
           type: 'switch',
           value: calculateRepaymentSchedules(),
-          ariaLabel: 'Calculate repayment schedules',
-          size: 'xsmall',
+          ariaLabel: 'Dob 5.79% - Calculate repayment schedules',
+          label: 'Dob 5.79%',
         }"
         (toggleChange)="onCalculateRepaymentSchedulesChanged($event)"
       />

@@ -19,7 +19,7 @@ export interface PlatformSwitchConfig {
   type: 'switch';
   value: boolean;
   ariaLabel: string;
-  size?: 'default' | 'xsmall';
+  label?: string;
   disabled?: boolean;
 }
 
@@ -86,6 +86,10 @@ export class PlatformToggleComponent {
     const value = !this.checked();
     this.checked.set(value);
     this.toggleChange.emit(value);
+  }
+
+  setSwitch(value: boolean): void {
+    if (this.checked() !== value) this.toggle();
   }
 
   select(option: string | PlatformToggleOption): void {

@@ -8,18 +8,7 @@
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>
-          <div class="simulation-toggle">
-            <span>Simulation</span>
-            <p-platform-toggle
-              [config]="{
-                type: 'sliding',
-                options: ['OFF', 'ON'],
-                selected: includeSimulation() ? 'ON' : 'OFF',
-                ariaLabel: 'Include simulated values in detailed view',
-              }"
-              (selectionChange)="onIncludeSimulationChanged($event === 'ON')"
-            />
-          </div>
+          <ng-container *ngTemplateOutlet="simulationToggle"></ng-container>
         </div> </ng-container
     ></p-highcharts-wrapper>
   } @else if (
@@ -35,18 +24,7 @@
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>
-          <div class="simulation-toggle">
-            <span>Simulation</span>
-            <p-platform-toggle
-              [config]="{
-                type: 'sliding',
-                options: ['OFF', 'ON'],
-                selected: includeSimulation() ? 'ON' : 'OFF',
-                ariaLabel: 'Include simulated values in detailed view',
-              }"
-              (selectionChange)="onIncludeSimulationChanged($event === 'ON')"
-            />
-          </div>
+          <ng-container *ngTemplateOutlet="simulationToggle"></ng-container>
         </div> </ng-container
     ></p-highcharts-wrapper>
   } @else if (chartBasePaymentChange() === 'dot-bar-chart') {
@@ -56,18 +34,7 @@
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>
-          <div class="simulation-toggle">
-            <span>Simulation</span>
-            <p-platform-toggle
-              [config]="{
-                type: 'sliding',
-                options: ['OFF', 'ON'],
-                selected: includeSimulation() ? 'ON' : 'OFF',
-                ariaLabel: 'Include simulated values in detailed view',
-              }"
-              (selectionChange)="onIncludeSimulationChanged($event === 'ON')"
-            />
-          </div>
+          <ng-container *ngTemplateOutlet="simulationToggle"></ng-container>
         </div> </ng-container
     ></p-highcharts-wrapper>
   } @else {
@@ -79,22 +46,23 @@
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>
-          <div class="simulation-toggle">
-            <span>Simulation</span>
-            <p-platform-toggle
-              [config]="{
-                type: 'sliding',
-                options: ['OFF', 'ON'],
-                selected: includeSimulation() ? 'ON' : 'OFF',
-                ariaLabel: 'Include simulated values in detailed view',
-              }"
-              (selectionChange)="onIncludeSimulationChanged($event === 'ON')"
-            />
-          </div>
+          <ng-container *ngTemplateOutlet="simulationToggle"></ng-container>
         </div> </ng-container
     ></p-highcharts-wrapper>
   }
 </div>
+
+<ng-template #simulationToggle>
+  <p-platform-toggle
+    [config]="{
+      type: 'switch',
+      value: includeSimulation(),
+      label: 'Simulation',
+      ariaLabel: 'Include simulated values in detailed view',
+    }"
+    (toggleChange)="onIncludeSimulationChanged($event)"
+  />
+</ng-template>
 
 <ng-template #chartTypeSelector>
   <p-platform-toggle

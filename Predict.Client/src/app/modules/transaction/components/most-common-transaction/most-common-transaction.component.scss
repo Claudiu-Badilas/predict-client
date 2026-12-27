@@ -1622,11 +1622,6 @@
     font-size: 0.68rem;
   }
 
-  .exclude-internal-toggle ::ng-deep .platform-toggle__switch {
-    width: 28px;
-    height: 18px;
-  }
-
   .transactions-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;

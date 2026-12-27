@@ -1,17 +1,37 @@
 @if (switchConfig(); as switch) {
-  <button
-    class="platform-toggle__switch"
-    [class.platform-toggle__switch--active]="checked()"
-    [class.platform-toggle__switch--xsmall]="switch.size === 'xsmall'"
-    [disabled]="switch.disabled"
-    [attr.aria-label]="switch.ariaLabel"
-    [attr.aria-checked]="checked()"
-    (click)="toggle()"
-    role="switch"
-    type="button"
-  >
-    <span class="platform-toggle__switch-thumb"></span>
-  </button>
+  <fieldset class="platform-toggle__field" [attr.aria-label]="switch.ariaLabel">
+    <legend class="platform-toggle__field-label">
+      {{ switch.label ?? switch.ariaLabel }}
+    </legend>
+    <div class="platform-toggle__field-control">
+      <span
+        class="platform-toggle__slider"
+        [style.width]="'calc((100% - 6px) / 2)'"
+        [style.transform]="checked() ? 'translateX(100%)' : 'translateX(0)'"
+        aria-hidden="true"
+      ></span>
+      <button
+        class="platform-toggle__option platform-toggle__switch-option"
+        [class.platform-toggle__option--active]="!checked()"
+        [disabled]="switch.disabled"
+        [attr.aria-pressed]="!checked()"
+        (click)="setSwitch(false)"
+        type="button"
+      >
+        Off
+      </button>
+      <button
+        class="platform-toggle__option platform-toggle__switch-option"
+        [class.platform-toggle__option--active]="checked()"
+        [disabled]="switch.disabled"
+        [attr.aria-pressed]="checked()"
+        (click)="setSwitch(true)"
+        type="button"
+      >
+        On
+      </button>
+    </div>
+  </fieldset>
 } @else if (config().type === 'theme') {
   <button
     type="button"

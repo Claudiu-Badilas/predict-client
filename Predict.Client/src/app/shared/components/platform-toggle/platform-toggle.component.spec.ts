@@ -107,7 +107,22 @@ describe('PlatformToggleComponent', () => {
         ariaLabel: 'toggle',
       });
       fixture.detectChanges();
-      component.toggle();
+      expect(
+        fixture.nativeElement
+          .querySelector('.platform-toggle__field-label')
+          .textContent.trim(),
+      ).toBe('toggle');
+      const buttons = fixture.nativeElement.querySelectorAll(
+        '.platform-toggle__switch-option',
+      ) as NodeListOf<HTMLButtonElement>;
+      expect(buttons[0].textContent?.trim()).toBe('Off');
+      expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+      buttons[0].click();
+      expect(toggled).toEqual([]);
+      buttons[1].click();
+      fixture.detectChanges();
+      expect(buttons[1].textContent?.trim()).toBe('On');
+      expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
       expect(component.checked()).toBe(true);
       expect(toggled).toEqual([true]);
 
