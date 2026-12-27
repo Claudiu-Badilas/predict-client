@@ -1,4 +1,4 @@
-import { SeriesOptionsType } from 'highcharts';
+import { color, SeriesOptionsType } from 'highcharts';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import { Colors } from 'src/app/shared/styles/colors';
 import { Calculator } from 'src/app/shared/utils/calculator.utils';
@@ -214,10 +214,14 @@ export namespace InterestProgressChartBarUtils {
       simulatedAmountCompact: NumberFormatPipe.numberFormat(d.simulatedValue),
     }));
 
+    // Keep each category's hue while giving projected bars a lighter fill.
+    const projectedColor = (categoryColor: string) =>
+      color(categoryColor).brighten(0.3).get();
+
     const simulationData = barChartData.map((d) => ({
       ...d,
       y: d.simulatedAmount,
-      color: d.color,
+      color: projectedColor(d.color),
       amount: d.simulatedAmount,
       amountCompact: d.simulatedAmountCompact,
     }));
@@ -225,7 +229,7 @@ export namespace InterestProgressChartBarUtils {
     const compareData = barChartData.map((d) => ({
       ...d,
       y: d.compareAmount || 0,
-      color: d.color,
+      color: projectedColor(d.color),
       amountCompact:
         d.compareAmount !== undefined && d.compareAmount > 0
           ? NumberFormatPipe.numberFormat(d.compareAmount)
@@ -321,7 +325,6 @@ export namespace InterestProgressChartBarUtils {
                 colors: simulationData.map((d) => d.color),
                 pointWidth: 8,
                 grouping: true,
-                opacity: 0.45,
                 zIndex: 1,
                 borderWidth: 0,
                 showInLegend: false,
@@ -361,7 +364,6 @@ export namespace InterestProgressChartBarUtils {
                 colors: compareData.map((d) => d.color),
                 pointWidth: 8,
                 grouping: true,
-                opacity: 0.35,
                 zIndex: 1,
                 borderWidth: 0,
                 showInLegend: false,

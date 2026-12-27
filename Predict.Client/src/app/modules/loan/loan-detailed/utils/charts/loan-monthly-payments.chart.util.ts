@@ -1,14 +1,11 @@
+import type * as Highcharts from 'highcharts';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import { Colors } from 'src/app/shared/styles/colors';
 import { Calculator } from 'src/app/shared/utils/calculator.utils';
 import { MathUtil } from 'src/app/shared/utils/math.utils';
 import { ObjectUtil } from 'src/app/shared/utils/object.utils';
-import type {
-  HistoricalInstalmentPayment,
-} from '../../models/base-loan-rate.model';
-import type {
-  SimulatedPaymentChartProjection,
-} from './simulated-payment-projection.utils';
+import type { HistoricalInstalmentPayment } from '../../models/base-loan-rate.model';
+import type { SimulatedPaymentChartProjection } from './simulated-payment-projection.utils';
 
 export namespace LoanMonthlyPaymentsChartUtils {
   export function getChart(
@@ -20,9 +17,7 @@ export namespace LoanMonthlyPaymentsChartUtils {
 
     const scheduledPayments = instalments.filter((r) => r.instalmentPayment);
     const earlyPayments = instalments.filter((r) => r.earlyPayment);
-    const simulatedMonthlyTotals = getSimulatedMonthlyTotals(
-      simulatedPayments,
-    );
+    const simulatedMonthlyTotals = getSimulatedMonthlyTotals(simulatedPayments);
     const hasSimulatedPayments = simulatedPayments.some(
       (payment) => payment.type !== 'estimate' && payment.amount > 0,
     );
@@ -63,6 +58,11 @@ export namespace LoanMonthlyPaymentsChartUtils {
             : undefined,
         )
       : getAvailableMonths(allDates);
+
+    const paidMonths = new Set([
+      ...Object.keys(groupedscheduledPaymentsByMonth),
+      ...Object.keys(groupedEarlyPaymentsByMonth),
+    ]);
 
     const scheduledPaymentsIntrestsData = categories.map((cat) =>
       Calculator.sum(
@@ -124,6 +124,15 @@ export namespace LoanMonthlyPaymentsChartUtils {
     const simulatedPlannedInstallmentsData = categories.map(
       (category) => simulatedMonthlyTotals[category]?.plannedInstallment ?? 0,
     );
+    const simulatedPlannedPrincipalData = categories.map(
+      (category) => simulatedMonthlyTotals[category]?.plannedPrincipal ?? 0,
+    );
+    const simulatedPlannedInterestData = categories.map(
+      (category) => simulatedMonthlyTotals[category]?.plannedInterest ?? 0,
+    );
+    const simulatedPlannedInsuranceData = categories.map(
+      (category) => simulatedMonthlyTotals[category]?.plannedInsurance ?? 0,
+    );
     const simulatedExtraPaymentsData = categories.map(
       (category) => simulatedMonthlyTotals[category]?.plannedExtra ?? 0,
     );
@@ -144,10 +153,23 @@ export namespace LoanMonthlyPaymentsChartUtils {
         estimatedInterestData[index] +
         estimatedInsuranceData[index],
     );
+    const paymentBackgrounds = categories.flatMap((category, index) => {
+      const hasPlannedPayment =
+        simulatedPlannedInstallmentsData[index] > 0 ||
+        simulatedExtraPaymentsData[index] > 0;
+      const color =
+        hasSimulatedPayments && hasPlannedPayment
+          ? 'rgba(199, 48, 124, 0.30)'
+          : paidMonths.has(category)
+            ? 'rgba(37, 120, 208, 0.30)'
+            : undefined;
+      return color ? [{ from: index - 0.5, to: index + 0.5, color }] : [];
+    });
     const maxTotalsPerCategory = totalsPerCategory.map((total, index) =>
       Math.max(total, simulatedPaymentsData[index] ?? 0),
     );
-    const yAxisMax = MathUtil.calculatePercentile(maxTotalsPerCategory, 90) * 1.1;
+    const yAxisMax =
+      MathUtil.calculatePercentile(maxTotalsPerCategory, 90) * 1.1;
     const xAxisLabelStep =
       categories.length > 60 ? 3 : categories.length > 36 ? 2 : 1;
     const mobileXAxisLabelStep = Math.max(
@@ -160,6 +182,7 @@ export namespace LoanMonthlyPaymentsChartUtils {
       title: { text: null, align: 'left' },
       xAxis: {
         categories,
+        plotBands: paymentBackgrounds,
         labels: {
           enabled: true,
           step: xAxisLabelStep,
@@ -173,6 +196,13 @@ export namespace LoanMonthlyPaymentsChartUtils {
         endOnTick: false,
       },
       plotOptions: {
+        series: {
+          inactiveOtherPoints: true,
+          states: {
+            inactive: { opacity: 0.25 },
+            hover: { brightness: 0 },
+          },
+        },
         column: {
           stacking: 'normal',
           borderWidth: 0,
@@ -196,31 +226,37 @@ export namespace LoanMonthlyPaymentsChartUtils {
         ],
       },
       tooltip: {
-        shared: true,
+        shared: false,
         useHTML: true,
         formatter: function () {
           let total = 0;
           let simulatedTotal = 0;
-          let category;
+          const category = this.category;
+          const points = this.series.chart.series
+            .filter((series) => series.visible)
+            .flatMap((series) => {
+              const point = series.points.find((point) => point.x === this.x);
+              return point ? [point] : [];
+            });
 
-          const lines = this.points!.map((p) => {
-            if (
-              p.series.name.startsWith('Simulated ') ||
-              p.series.name.startsWith('Estimated ')
-            ) {
-              simulatedTotal += p.y as number;
-            } else {
-              total += p.y as number;
-            }
-            category = p.category;
-
-            return `
+          const lines = points
+            .filter((p) => p.y != null && p.y !== 0)
+            .map((p) => {
+              if (
+                p.series.name.startsWith('Simulated ') ||
+                p.series.name.startsWith('Estimated ')
+              ) {
+                simulatedTotal += p.y as number;
+              } else {
+                total += p.y as number;
+              }
+              return `
               <span style="color:${p.color}">●</span>
               ${p.series.name}: <b>${NumberFormatPipe.numberFormat(
                 p.y as number,
               )}</b> RON
             `;
-          });
+            });
 
           return `
             <b>${category}</b><br/>
@@ -266,7 +302,7 @@ export namespace LoanMonthlyPaymentsChartUtils {
           type: 'column',
           stack: 'historical',
           name: 'Scheduled interest',
-          color: Colors.BLUE_300,
+          color: Colors.BS_ORANGE,
           data: scheduledPaymentsIntrestsData,
           showInLegend: false,
         },
@@ -274,7 +310,7 @@ export namespace LoanMonthlyPaymentsChartUtils {
           type: 'column',
           stack: 'historical',
           name: 'Unpaid principal',
-          color: Colors.BS_TEAL,
+          color: Colors.GREEN_300,
           data: unpaidPrincipalData,
           showInLegend: false,
         },
@@ -299,11 +335,9 @@ export namespace LoanMonthlyPaymentsChartUtils {
               {
                 type: 'column' as const,
                 stack: 'simulation',
-                name: 'Simulated planned installment',
-                color: Colors.BS_INDIGO,
-                borderColor: Colors.BS_INDIGO,
-                borderWidth: 1,
-                data: simulatedPlannedInstallmentsData,
+                name: 'Simulated principal',
+                color: Colors.GREEN_300,
+                data: simulatedPlannedPrincipalData,
                 showInLegend: false,
               },
               {
@@ -311,16 +345,30 @@ export namespace LoanMonthlyPaymentsChartUtils {
                 stack: 'simulation',
                 name: 'Simulated extra payment',
                 color: Colors.GREEN_300,
-                borderColor: Colors.GREEN_300,
-                borderWidth: 1,
                 data: simulatedExtraPaymentsData,
                 showInLegend: false,
               },
               {
                 type: 'column' as const,
                 stack: 'simulation',
+                name: 'Simulated insurance',
+                color: Colors.YELLOW_400,
+                data: simulatedPlannedInsuranceData,
+                showInLegend: false,
+              },
+              {
+                type: 'column' as const,
+                stack: 'simulation',
+                name: 'Simulated interest',
+                color: Colors.BS_ORANGE,
+                data: simulatedPlannedInterestData,
+                showInLegend: false,
+              },
+              {
+                type: 'column' as const,
+                stack: 'simulation',
                 name: 'Estimated principal',
-                color: Colors.BS_TEAL,
+                color: Colors.GREEN_300,
                 data: estimatedPrincipalData,
                 showInLegend: false,
               },
@@ -352,6 +400,9 @@ export namespace LoanMonthlyPaymentsChartUtils {
     string,
     {
       plannedInstallment: number;
+      plannedPrincipal: number;
+      plannedInterest: number;
+      plannedInsurance: number;
       plannedExtra: number;
       estimatedPrincipal: number;
       estimatedInterest: number;
@@ -362,6 +413,9 @@ export namespace LoanMonthlyPaymentsChartUtils {
       string,
       {
         plannedInstallment: number;
+        plannedPrincipal: number;
+        plannedInterest: number;
+        plannedInsurance: number;
         plannedExtra: number;
         estimatedPrincipal: number;
         estimatedInterest: number;
@@ -376,6 +430,9 @@ export namespace LoanMonthlyPaymentsChartUtils {
       });
       const monthTotal = (totals[month] ??= {
         plannedInstallment: 0,
+        plannedPrincipal: 0,
+        plannedInterest: 0,
+        plannedInsurance: 0,
         plannedExtra: 0,
         estimatedPrincipal: 0,
         estimatedInterest: 0,
@@ -384,6 +441,9 @@ export namespace LoanMonthlyPaymentsChartUtils {
       switch (payment.type) {
         case 'planned-installment':
           monthTotal.plannedInstallment += payment.amount;
+          monthTotal.plannedPrincipal += payment.principalAmount;
+          monthTotal.plannedInterest += payment.interestAmount;
+          monthTotal.plannedInsurance += payment.insuranceAmount;
           break;
         case 'planned-extra':
           monthTotal.plannedExtra += payment.amount;
@@ -455,7 +515,11 @@ export namespace LoanMonthlyPaymentsChartUtils {
       ? new Date(
           Math.min(
             fixedPeriodEnd.getTime(),
-            new Date(latestDate.getFullYear(), latestDate.getMonth(), 1).getTime(),
+            new Date(
+              latestDate.getFullYear(),
+              latestDate.getMonth(),
+              1,
+            ).getTime(),
           ),
         )
       : fixedPeriodEnd;
