@@ -546,7 +546,7 @@
 .period-header {
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) 3.25rem 7.5rem;
   align-items: center;
   gap: 8px;
   min-height: 54px;
@@ -579,6 +579,7 @@ button.period-header:hover {
 }
 
 .period-count {
+  text-align: center;
   padding: 3px 8px;
   border: 1px solid var(--theme-border);
   border-radius: 999px;
@@ -593,6 +594,7 @@ button.period-header:hover {
 .period-total {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 4px 9px 4px 7px;
   border: 1px solid var(--theme-danger);
@@ -749,7 +751,7 @@ button.period-header:hover {
   }
 
   .period-header {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) 2.5rem 6.5rem;
     gap: 6px;
     min-height: 48px;
     padding: 10px 12px;

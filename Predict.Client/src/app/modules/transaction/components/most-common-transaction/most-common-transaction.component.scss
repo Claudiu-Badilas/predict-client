@@ -1147,10 +1147,9 @@
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: minmax(140px, 0.8fr) minmax(165px, 0.8fr) minmax(
-      150px,
-      0.8fr
-    ) minmax(200px, 1fr) 210px 44px;
+  grid-template-columns:
+    minmax(140px, 0.8fr) minmax(165px, 0.8fr) minmax(150px, 0.8fr)
+    minmax(200px, 1fr) 210px 44px;
   grid-template-areas: 'account exclude period search sort upload';
   align-items: center;
   gap: 10px;
@@ -1746,5 +1745,106 @@
     width: 100%;
     padding-top: 7px;
     border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* Keep each total in the same column across period headers. */
+.header-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.25rem repeat(3, 6.5rem) 24px;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-row-main .header-title {
+  grid-column: 1;
+  grid-row: 1;
+  margin-right: 0;
+}
+
+.header-row-main .header-count {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+}
+
+.header-row-main .stat-tag {
+  grid-row: 1;
+  justify-content: center;
+  min-width: 0;
+}
+
+.header-row-main .stat-income {
+  grid-column: 3;
+}
+
+.header-row-main .stat-expense {
+  grid-column: 4;
+}
+
+.header-row-main .stat-diff {
+  grid-column: 5;
+}
+
+.header-row-main .stat-economii-total {
+  grid-column: 3 / 6;
+  justify-self: end;
+}
+
+.header-row-main .expand-chevron {
+  grid-column: 6;
+  grid-row: 1;
+  margin-left: 0;
+}
+
+@media (max-width: 768px) {
+  .header-row-main {
+    grid-template-columns: minmax(3.25rem, 1.2fr) 1.75rem repeat(
+        3,
+        minmax(0, 1fr)
+      ) 18px;
+    gap: 3px;
+  }
+
+  .header-row-main .header-title {
+    grid-column: 1;
+  }
+
+  .header-row-main .header-count {
+    grid-column: 2;
+    margin-right: 0;
+    padding-inline: 2px;
+  }
+
+  .header-row-main .stat-tag {
+    grid-row: 1;
+    padding-inline: 2px;
+    font-size: clamp(0.5rem, 1.55vw, 0.65rem);
+  }
+
+  .header-row-main .stat-income {
+    grid-column: 3;
+  }
+
+  .header-row-main .stat-expense {
+    grid-column: 4;
+  }
+
+  .header-row-main .stat-diff {
+    grid-column: 5;
+  }
+
+  .header-row-main .stat-economii-total {
+    grid-column: 3 / 6;
+  }
+
+  .header-row-main .expand-chevron {
+    width: 18px;
+    height: 18px;
+  }
+
+  .header-row-main .expand-chevron svg {
+    width: 10px;
+    height: 10px;
   }
 }
