@@ -19,7 +19,7 @@
   --selected-border: var(--theme-accent);
   --early-bg: var(--theme-success-subtle);
   --early-border: var(--theme-success);
-  --disabled-bg: var(--theme-surface-muted);
+  --disabled-bg: var(--theme-disabled-bg, var(--theme-surface-muted));
   --disabled-border: var(--theme-border-strong);
   --group-bg: var(--theme-table-header);
   --group-bg-hover: var(--theme-table-row-hover);
