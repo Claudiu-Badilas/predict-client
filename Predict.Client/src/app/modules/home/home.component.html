@@ -1,40 +1,394 @@
-<p-top-bar />
+@if (hasAccess()) {
+  <p-top-bar />
+} @else {
+  <p-top-bar />
+}
 
-<main class="home-page">
-  <section class="home-intro" aria-labelledby="home-title">
-    <p class="home-intro__eyebrow">PREDICT / PERSONAL FINANCE</p>
-    <h1 id="home-title">Your finance workspace</h1>
-    <p class="home-intro__summary">
-      A clear view of your loans, everyday spending, and purchases.
-    </p>
-  </section>
+<main class="dashboard">
+  <header class="hero">
+    <div class="hero__content">
+      <div class="hero__eyebrow">
+        <span class="hero__dot"></span> PREDICT WORKSPACE
+      </div>
+      <h1>Master dashboard</h1>
+      <p>Your transactions, purchases and loan plans in one view.</p>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <span class="hero__orbit hero__orbit--one"></span>
+      <span class="hero__orbit hero__orbit--two"></span>
+      <span class="hero__orbit hero__orbit--three"></span>
+      <span class="hero__symbol"><p-dashboard-icon name="chart" /></span>
+    </div>
+  </header>
 
-  <section class="module-grid" aria-label="Finance modules">
-    @for (module of modules; track module.route; let index = $index) {
-      <article class="module-card" [attr.data-index]="index">
-        <p class="module-card__category">{{ module.category }}</p>
-        <h2>{{ module.title }}</h2>
-        <p class="module-card__description">{{ module.description }}</p>
-        <a class="module-card__link" [routerLink]="module.route">
-          {{ module.action }}
-        </a>
-      </article>
+  @if (!hasAccess()) {
+    <section class="panel unlock" aria-labelledby="unlock-title">
+      <span class="icon-box"><p-dashboard-icon name="lock" /></span>
+      <h2 id="unlock-title">Unlock your dashboard</h2>
+      <p>
+        Enter your existing access key to view your financial data on this
+        device.
+      </p>
+      <form (submit)="unlock($event, keyField)">
+        <label for="access-key">Access key</label>
+        <div class="unlock__controls">
+          <input
+            #keyField
+            id="access-key"
+            type="password"
+            autocomplete="off"
+            required
+            [attr.aria-invalid]="keyError()"
+          />
+          <button class="primary-button" type="submit">Unlock</button>
+        </div>
+        @if (keyError()) {
+          <p class="error" role="alert">Enter a valid Base64 AES key.</p>
+        }
+      </form>
+    </section>
+  } @else {
+    <div class="toolbar">
+      <div class="toolbar__title">
+        <h2>Financial summary</h2>
+        <p>Activity is grouped by month and currency.</p>
+      </div>
+      <div class="toolbar__controls">
+        <label class="select-control">
+          <p-dashboard-icon name="calendar" />
+          <span class="visually-hidden">Activity period</span>
+          <select [value]="period()" (change)="selectPeriod($event)">
+            <option value="all">All time</option>
+            @for (month of periods(); track month) {
+              <option [value]="month">{{ periodLabel(month) }}</option>
+            }
+          </select>
+        </label>
+        <label class="select-control">
+          <span class="visually-hidden">Currency</span>
+          <select
+            [value]="currency()"
+            (change)="selectCurrency($event)"
+            [disabled]="!currencies().length"
+          >
+            @if (!currencies().length) {
+              <option value="Unspecified">Currency</option>
+            }
+            @for (code of currencies(); track code) {
+              <option [value]="code">{{ code }}</option>
+            }
+          </select>
+        </label>
+        <button
+          class="refresh-button"
+          type="button"
+          (click)="refresh()"
+          [disabled]="loading()"
+          aria-label="Refresh dashboard"
+          title="Refresh dashboard"
+        >
+          <p-dashboard-icon name="refresh" />
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p class="notice" role="status">Loading dashboard data…</p>
     }
-  </section>
+    @if (hasErrors()) {
+      <p class="notice error" role="alert">
+        Some data could not be loaded. Use refresh to try again.
+      </p>
+    }
 
-  <section class="explore-section" aria-labelledby="explore-title">
-    <div class="explore-section__intro">
-      <p class="home-intro__eyebrow">A DIFFERENT WAY TO EXPLORE</p>
-      <h2 id="explore-title">Start with a question</h2>
+    <section class="metrics" aria-label="Financial metrics">
+      <article class="metric">
+        <span class="icon-box icon-box--green"
+          ><p-dashboard-icon name="income"
+        /></span>
+        <p class="metric__label">Income</p>
+        <strong>{{
+          status().transactions === 'ready'
+            ? money(summary().income, currency())
+            : '—'
+        }}</strong>
+        <span class="metric__hint">Incoming transactions</span>
+      </article>
+      <article class="metric">
+        <span class="icon-box icon-box--orange"
+          ><p-dashboard-icon name="spending"
+        /></span>
+        <p class="metric__label">Spending</p>
+        <strong>{{
+          status().transactions === 'ready'
+            ? money(summary().spending, currency())
+            : '—'
+        }}</strong>
+        <span class="metric__hint">Outgoing transactions</span>
+      </article>
+      <article class="metric">
+        <span class="icon-box icon-box--blue"
+          ><p-dashboard-icon name="wallet"
+        /></span>
+        <p class="metric__label">Net cash flow</p>
+        <strong>{{
+          status().transactions === 'ready'
+            ? money(summary().net, currency())
+            : '—'
+        }}</strong>
+        <span class="metric__hint">Income less spending</span>
+      </article>
+      <article class="metric">
+        <span class="icon-box icon-box--purple"
+          ><p-dashboard-icon name="receipt"
+        /></span>
+        <p class="metric__label">Receipt total</p>
+        <strong>{{
+          status().receipts === 'ready'
+            ? money(summary().receiptTotal, currency())
+            : '—'
+        }}</strong>
+        <span class="metric__hint">{{
+          status().receipts === 'ready'
+            ? summary().receiptCount + ' receipts'
+            : 'Purchase records'
+        }}</span>
+      </article>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel categories" aria-labelledby="categories-title">
+        <div class="panel__heading">
+          <div>
+            <p class="eyebrow">TRANSACTIONS</p>
+            <h2 id="categories-title">Spending by category</h2>
+          </div>
+          <a class="text-link" routerLink="/transactions"
+            >View <p-dashboard-icon name="arrow"
+          /></a>
+        </div>
+        @if (summary().topCategories.length) {
+          <div class="category-list">
+            @for (
+              category of summary().topCategories;
+              track category.name;
+              let index = $index
+            ) {
+              <div class="category">
+                <div class="category__labels">
+                  <span>{{ category.name }}</span><strong>{{
+                    money(category.amount, currency())
+                  }}</strong>
+                </div>
+                <div class="bar" aria-hidden="true">
+                  <span
+                    [style.width.%]="category.share"
+                    [attr.data-color]="index"
+                  ></span>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty">
+            {{
+              status().transactions === 'loading'
+                ? 'Loading transactions…'
+                : status().transactions === 'error'
+                  ? 'Transactions are unavailable.'
+                  : 'No spending in this selection.'
+            }}
+          </p>
+        }
+        <div class="panel__footer">
+          <p-dashboard-icon name="savings" />
+          <span>Savings account net</span>
+          <strong>{{
+            status().transactions === 'ready'
+              ? money(summary().savingsNet, currency())
+              : '—'
+          }}</strong>
+        </div>
+      </section>
+
+      <section class="panel loan" aria-labelledby="loan-title">
+        <div class="panel__heading">
+          <div>
+            <p class="eyebrow">LOANS</p>
+            <h2 id="loan-title">Repayment overview</h2>
+          </div>
+          <span class="icon-box icon-box--blue"
+            ><p-dashboard-icon name="loan"
+          /></span>
+        </div>
+        @if (latestLoan(); as loan) {
+          <p class="loan__name">{{ loan.name }}</p>
+          <p class="loan__date">
+            Schedule dated {{ dateLabel(loan.date) }} ·
+            {{ loanCount() }} schedules
+          </p>
+          @if (loanPayment(); as item) {
+            <div class="loan__payment">
+              <span>{{
+                item.upcoming
+                  ? 'Next scheduled payment'
+                  : 'Last scheduled payment'
+              }}</span>
+              <strong>{{ money(item.payment.totalInstalment) }}</strong>
+              <small>{{ dateLabel(item.payment.paymentDate) }}</small>
+            </div>
+            <div class="loan__balance">
+              <span>Balance after payment</span
+              ><strong>{{ money(item.payment.remainingBalance) }}</strong>
+            </div>
+          }
+        } @else {
+          <p class="empty">
+            {{
+              status().loans === 'loading'
+                ? 'Loading loan schedules…'
+                : status().loans === 'error'
+                  ? 'Loan schedules are unavailable.'
+                  : 'No loan schedules found.'
+            }}
+          </p>
+        }
+        @if (recentSchedules().length > 1) {
+          <details class="schedule-list">
+            <summary>Compare recent schedules</summary>
+            @for (schedule of recentSchedules(); track $index) {
+              <div class="schedule-row">
+                <span>{{ schedule.name }}</span>
+                <small>
+                  {{ dateLabel(schedule.date) }}
+                  @if (schedule.monthlyInstalments[0]; as first) {
+                    · First payment {{ money(first.totalInstalment) }}
+                  }
+                </small>
+              </div>
+            }
+          </details>
+        }
+        <div class="loan__links">
+          <a class="text-link" routerLink="/loan/detailed"
+            >Loan details <p-dashboard-icon name="arrow"
+          /></a>
+          <a class="text-link" routerLink="/loan/overview"
+            >Simulator <p-dashboard-icon name="arrow"
+          /></a>
+        </div>
+        <p class="loan__note">
+          Loan amounts use the schedule’s original units.
+        </p>
+      </section>
+
+      <section class="panel activity" aria-labelledby="activity-title">
+        <div class="panel__heading">
+          <div>
+            <p class="eyebrow">ACCOUNT ACTIVITY</p>
+            <h2 id="activity-title">Recent transactions</h2>
+          </div>
+          <a class="text-link" routerLink="/transactions"
+            >View all <p-dashboard-icon name="arrow"
+          /></a>
+        </div>
+        @for (item of summary().recentTransactions; track $index) {
+          <div class="list-row">
+            <span class="row-mark"><p-dashboard-icon name="wallet" /></span>
+            <div class="row-copy">
+              <strong>{{
+                item.merchantName ||
+                  item.serviceProvider ||
+                  item.provider ||
+                  item.description ||
+                  'Transaction'
+              }}</strong>
+              <small
+                >{{ item.categoryLabel }} ·
+                {{ dateLabel(transactionDate(item)) }}</small
+              >
+            </div>
+            <strong class="row-amount">{{
+              item.amount == null ? '—' : money(item.amount, currency())
+            }}</strong>
+          </div>
+        } @empty {
+          <p class="empty">
+            {{
+              status().transactions === 'error'
+                ? 'Transactions are unavailable.'
+                : status().transactions === 'loading'
+                  ? 'Loading transactions…'
+                  : 'No transactions in this selection.'
+            }}
+          </p>
+        }
+      </section>
+
+      <section class="panel purchases" aria-labelledby="purchases-title">
+        <div class="panel__heading">
+          <div>
+            <p class="eyebrow">PURCHASES</p>
+            <h2 id="purchases-title">Recent receipts</h2>
+          </div>
+          <a class="text-link" routerLink="/receipts"
+            >View all <p-dashboard-icon name="arrow"
+          /></a>
+        </div>
+        @for (item of summary().recentReceipts; track $index) {
+          <div class="list-row">
+            <span class="row-mark row-mark--purple"
+              ><p-dashboard-icon name="receipt"
+            /></span>
+            <div class="row-copy">
+              <strong>{{ item.provider || 'Receipt' }}</strong>
+              <small
+                >{{ dateLabel(item.date) }} ·
+                {{ item.products.length }} products</small
+              >
+            </div>
+            <strong class="row-amount">{{
+              item.totalPrice == null ? '—' : money(item.totalPrice, currency())
+            }}</strong>
+          </div>
+        } @empty {
+          <p class="empty">
+            {{
+              status().receipts === 'error'
+                ? 'Receipts are unavailable.'
+                : status().receipts === 'loading'
+                  ? 'Loading receipts…'
+                  : 'No receipts in this selection.'
+            }}
+          </p>
+        }
+        <div class="panel__footer">
+          <span>Recorded discounts</span
+          ><strong>{{
+            status().receipts === 'ready'
+              ? money(summary().discounts, currency())
+              : '—'
+          }}</strong>
+        </div>
+      </section>
     </div>
-    <div class="explore-grid">
-      @for (prompt of explorationPrompts; track prompt.route) {
-        <article class="explore-item">
-          <h3>{{ prompt.question }}</h3>
-          <p>{{ prompt.detail }}</p>
-          <a [routerLink]="prompt.route">{{ prompt.action }}</a>
-        </article>
-      }
-    </div>
-  </section>
+
+    <section class="modules" aria-labelledby="modules-title">
+      <h2 id="modules-title">Explore modules</h2>
+      <div class="module-grid">
+        @for (module of modules; track module.route) {
+          <a class="module-link" [routerLink]="module.route">
+            <span class="icon-box"
+              ><p-dashboard-icon [name]="module.icon"
+            /></span>
+            <span class="row-copy"
+              ><strong>{{ module.title }}</strong
+              ><small>{{ module.detail }}</small></span
+            >
+            <p-dashboard-icon name="arrow" />
+          </a>
+        }
+      </div>
+    </section>
+  }
 </main>
