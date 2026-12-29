@@ -173,8 +173,6 @@
                     @if (totalIncome() > 0) {
                       <span
                         class="stat-tag stat-income"
-                        [ngbTooltip]="'Total income'"
-                        container="body"
                       >
                         <span class="stat-value">{{
                           totalIncome() | numberFormat: '0.00'
@@ -185,8 +183,6 @@
                     @if (totalExpense() > 0) {
                       <span
                         class="stat-tag stat-expense"
-                        [ngbTooltip]="'Total expense'"
-                        container="body"
                       >
                         <span class="stat-value">{{
                           totalExpense() | numberFormat: '0.00'
@@ -199,8 +195,6 @@
                         class="stat-tag stat-diff"
                         [class.is-positive]="totalIncome() - totalExpense() > 0"
                         [class.is-negative]="totalIncome() - totalExpense() < 0"
-                        [ngbTooltip]="'Net difference'"
-                        container="body"
                       >
                         <span class="stat-value">
                           {{
@@ -276,8 +270,6 @@
                       @if (period.totalIncome > 0) {
                         <span
                           class="stat-tag stat-income"
-                          [ngbTooltip]="'Total income'"
-                          container="body"
                         >
                           <span class="stat-value">{{
                             period.totalIncome | numberFormat: '0.00'
@@ -288,8 +280,6 @@
                       @if (period.totalExpense > 0) {
                         <span
                           class="stat-tag stat-expense"
-                          [ngbTooltip]="'Total expense'"
-                          container="body"
                         >
                           <span class="stat-value">{{
                             period.totalExpense | numberFormat: '0.00'
@@ -302,8 +292,6 @@
                           class="stat-tag stat-diff"
                           [class.is-positive]="period.difference > 0"
                           [class.is-negative]="period.difference < 0"
-                          [ngbTooltip]="'Net difference'"
-                          container="body"
                         >
                           <span class="stat-value">{{
                             period.difference | numberFormat: '0.00'

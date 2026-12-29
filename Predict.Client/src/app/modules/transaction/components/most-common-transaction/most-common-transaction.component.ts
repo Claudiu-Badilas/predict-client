@@ -9,7 +9,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { ScrollableDirective } from 'src/app/shared/directives/scrollable.directive';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import {
@@ -49,7 +48,6 @@ interface AccountOption {
     CommonModule,
     NumberFormatPipe,
     ScrollableDirective,
-    NgbTooltip,
     TransactionFeedComponent,
     PlatformToggleComponent,
   ],
