@@ -1,43 +1,47 @@
 <p-top-bar />
 
 <main class="loan-page" tabindex="0">
-  <header class="page-heading">
-    <h1>Loan details</h1>
-    <p>Review your repayment schedule and loan history.</p>
-    <p-module-insights-trigger
-      label="Open loan insights"
-      (activated)="insights.openInsights()"
-    />
-  </header>
+  <div class="module-header">
+    <header class="page-heading">
+      <h1>Loan details</h1>
+      <p>Review your repayment schedule and loan history.</p>
+      <p-module-insights-trigger
+        label="Open loan insights"
+        (activated)="insights.openInsights()"
+      />
+    </header>
+  </div>
   <p-loan-insights #insights />
 
-  <div class="loan-controls-card" measureStickyControls>
-    <div class="loan-controls-top-row">
-      <p-dropdown-select
-        class="loan-controls-select"
-        label="Loan selection"
-        [items]="dropDownSelectOptions()"
-        [selectedItem]="selectedRepaymentScheduleName()"
-        placeholder="No Selection"
-        (selectionChange)="onDropdownSelected($event)"
-      />
-      <div class="loan-controls-toggle">
-        <p-platform-toggle
-          [config]="{
-            type: 'switch',
-            value: calculateRepaymentSchedules(),
-            ariaLabel: 'Dob 5.79% - Calculate repayment schedules',
-            label: 'Dob 5.79%',
-          }"
-          (toggleChange)="onCalculateRepaymentSchedulesChanged($event)"
+  <div class="sticky-controls" measureStickyControls>
+    <div class="loan-controls-card">
+      <div class="loan-controls-top-row">
+        <p-dropdown-select
+          class="loan-controls-select"
+          label="Loan selection"
+          [items]="dropDownSelectOptions()"
+          [selectedItem]="selectedRepaymentScheduleName()"
+          placeholder="No Selection"
+          (selectionChange)="onDropdownSelected($event)"
         />
+        <div class="loan-controls-toggle">
+          <p-platform-toggle
+            [config]="{
+              type: 'switch',
+              value: calculateRepaymentSchedules(),
+              ariaLabel: 'Dob 5.79% - Calculate repayment schedules',
+              label: 'Dob 5.79%',
+            }"
+            (toggleChange)="onCalculateRepaymentSchedulesChanged($event)"
+          />
+        </div>
       </div>
+      <p-simulation-combinations
+        [maxPayments]="selectedOverviewSchedule()?.monthlyInstalments?.length"
+        [showCombinations]="includeSimulation()"
+      >
+      </p-simulation-combinations>
     </div>
-    <p-simulation-combinations
-      [maxPayments]="selectedOverviewSchedule()?.monthlyInstalments?.length"
-      [showCombinations]="includeSimulation()"
-    >
-    </p-simulation-combinations>
   </div>
 
   <div class="loan-content">

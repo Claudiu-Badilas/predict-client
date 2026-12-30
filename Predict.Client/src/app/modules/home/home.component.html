@@ -1,18 +1,20 @@
 <p-top-bar />
 
 <main class="dashboard" tabindex="0">
-  <header class="hero">
-    <div class="hero__content">
-      <h1>Master dashboard</h1>
-      <p>Transactions, receipts and loans.</p>
-    </div>
-    <div class="hero__art" aria-hidden="true">
-      <span class="hero__orbit hero__orbit--one"></span>
-      <span class="hero__orbit hero__orbit--two"></span>
-      <span class="hero__orbit hero__orbit--three"></span>
-      <span class="hero__symbol"><p-dashboard-icon name="chart" /></span>
-    </div>
-  </header>
+  <div class="module-header">
+    <header class="hero">
+      <div class="hero__content">
+        <h1>Master dashboard</h1>
+        <p>Transactions, receipts and loans.</p>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <span class="hero__orbit hero__orbit--one"></span>
+        <span class="hero__orbit hero__orbit--two"></span>
+        <span class="hero__orbit hero__orbit--three"></span>
+        <span class="hero__symbol"><p-dashboard-icon name="chart" /></span>
+      </div>
+    </header>
+  </div>
 
   @if (!hasAccess()) {
     <div class="module-scroll">

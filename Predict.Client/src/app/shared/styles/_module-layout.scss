@@ -19,50 +19,28 @@
     overscroll-behavior-y: contain;
   }
 
+  main > .module-header {
+    padding-top: 12px;
+  }
+
+  @media (max-width: 768px) {
+    main > .module-header {
+      padding-top: 8px;
+    }
+  }
+
   main:focus-visible {
     outline: 2px solid var(--theme-accent);
     outline-offset: -2px;
   }
 
   main > .toolbar,
-  main > .receipts-toolbar,
-  main > .loan-controls-card {
+  main > .sticky-controls {
     position: sticky;
     top: 0;
     z-index: 100;
-    background-color: var(--theme-background);
-  }
-
-  main > .receipts-toolbar,
-  main > .loan-controls-card {
-    background-color: var(--theme-surface);
-  }
-
-  main > .toolbar {
-    --sticky-controls-gap: 16px;
-  }
-
-  main > .receipts-toolbar {
-    --sticky-controls-gap: 18px;
-  }
-
-  @media (max-width: 768px) {
-    main > .toolbar,
-    main > .receipts-toolbar {
-      --sticky-controls-gap: 10px;
-    }
-  }
-
-  main > .toolbar::after,
-  main > .receipts-toolbar::after {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    height: var(--sticky-controls-gap);
+    padding-block: 8px 6px;
     background: var(--theme-background);
-    pointer-events: none;
-    content: '';
   }
 
   .module-scroll {

@@ -11,7 +11,7 @@
   box-sizing: border-box;
   width: min(100%, 1440px);
   margin-inline: auto;
-  padding-block: 20px 32px;
+  padding-block: 0 16px;
   padding-inline: var(--module-padding-inline, 24px);
   color: var(--theme-text-primary);
 }
@@ -19,7 +19,7 @@
 .page-heading {
   position: relative;
   overflow: hidden;
-  margin-bottom: 18px;
+  margin-bottom: 0;
   padding: 20px 26px;
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 18px;
@@ -64,16 +64,16 @@
 .loan-content {
   display: flow-root;
   min-width: 0;
-  margin-top: 16px;
+  margin-top: 0;
 }
 
 @media (max-width: 768px) {
   .loan-page {
-    padding-block: 10px 20px;
+    padding-block: 0 12px;
   }
 
   .page-heading {
-    margin-bottom: 12px;
+    margin-bottom: 0;
     padding: 12px 16px;
   }
 }

@@ -1,14 +1,16 @@
 <p-top-bar />
 
 <main class="transaction-page" tabindex="0">
-  <header class="page-heading">
-    <h1>Transactions</h1>
-    <p>Review and filter your account activity.</p>
-    <p-module-insights-trigger
-      label="Open transaction insights"
-      (activated)="insights.openInsights()"
-    />
-  </header>
+  <div class="module-header">
+    <header class="page-heading">
+      <h1>Transactions</h1>
+      <p>Review and filter your account activity.</p>
+      <p-module-insights-trigger
+        label="Open transaction insights"
+        (activated)="insights.openInsights()"
+      />
+    </header>
+  </div>
   <p-transaction-insights #insights
     [transactions]="insightTransactions()"
     [economiiTransactions]="insightEconomii()"
