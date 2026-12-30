@@ -8,7 +8,7 @@
   <header class="hero">
     <div class="hero__content">
       <h1>Master dashboard</h1>
-      <p>Your transactions, purchases and loan plans in one view.</p>
+      <p>Transactions, receipts and loans.</p>
     </div>
     <div class="hero__art" aria-hidden="true">
       <span class="hero__orbit hero__orbit--one"></span>
@@ -56,6 +56,7 @@
           (selectionChange)="selectPeriod($event)"
         />
       </div>
+      <p class="period-caption">{{ rangeLabel() }} · {{ currency() }}</p>
     </div>
 
     @if (loading()) {
@@ -130,7 +131,7 @@
             ? money(summary().receiptTotal, currency())
             : '—'
         }}</strong>
-        <span class="metric__hint">{{
+        <span class="metric__hint metric__hint--count">{{
           status().receipts === 'ready'
             ? summary().receiptCount + ' receipts'
             : 'Purchase records'
@@ -150,21 +151,39 @@
             }}
           </h2>
         </div>
-        <div class="chart-toggle" role="group" aria-label="Chart type">
-          <button
-            type="button"
-            [attr.aria-pressed]="chartMode() === 'cash-flow'"
-            (click)="chartMode.set('cash-flow')"
-          >
-            Cash flow
-          </button>
-          <button
-            type="button"
-            [attr.aria-pressed]="chartMode() === 'receipts'"
-            (click)="chartMode.set('receipts')"
-          >
-            Receipts
-          </button>
+        <div class="trend-controls">
+          <div class="chart-toggle" role="group" aria-label="Data series">
+            <button
+              type="button"
+              [attr.aria-pressed]="chartMode() === 'cash-flow'"
+              (click)="chartMode.set('cash-flow')"
+            >
+              Cash flow
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="chartMode() === 'receipts'"
+              (click)="chartMode.set('receipts')"
+            >
+              Receipts
+            </button>
+          </div>
+          <div class="chart-toggle" role="group" aria-label="Chart display">
+            <button
+              type="button"
+              [attr.aria-pressed]="chartDisplay() === 'bars'"
+              (click)="chartDisplay.set('bars')"
+            >
+              Bars
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="chartDisplay() === 'lines'"
+              (click)="chartDisplay.set('lines')"
+            >
+              Lines
+            </button>
+          </div>
         </div>
       </div>
       <div class="chart-legend">
@@ -184,34 +203,10 @@
           ? status().transactions === 'ready'
           : status().receipts === 'ready')
       ) {
-        <p class="chart-scale">
-          Scale maximum {{ money(chartMax(), currency()) }}
-        </p>
-        <div class="chart-scroll">
-          <div
-            class="chart"
-            [style.--bucket-count]="chart().length"
-            aria-hidden="true"
-          >
-            @for (bucket of chart(); track bucket.label) {
-              <div class="chart-column">
-                <div class="chart-bars">
-                  <span
-                    class="chart-bar chart-bar--first"
-                    [style.height.%]="bucket.firstHeight"
-                    [attr.title]="money(bucket.first, currency())"
-                  ></span>
-                  <span
-                    class="chart-bar chart-bar--second"
-                    [style.height.%]="bucket.secondHeight"
-                    [attr.title]="money(bucket.second, currency())"
-                  ></span>
-                </div>
-                <span class="chart-label">{{ bucket.label }}</span>
-              </div>
-            }
-          </div>
-        </div>
+        <p-highcharts-wrapper
+          class="dashboard-chart"
+          [chartOptions]="trendOptions()"
+        />
         <p class="chart-note">
           {{
             rangeChoice() === 'last-month'
@@ -220,7 +215,6 @@
                 ? 'Monthly totals for the 12 months ending with the latest record.'
                 : 'Monthly totals.'
           }}
-          Bar heights are relative to the largest value shown.
         </p>
         <details class="chart-data">
           <summary>View chart data</summary>
@@ -322,26 +316,29 @@
           /></a>
         </div>
         @if (summary().topCategories.length) {
-          <div class="category-list">
-            @for (
-              category of summary().topCategories;
-              track category.name;
-              let index = $index
-            ) {
-              <div class="category">
-                <div class="category__labels">
-                  <span>{{ category.name }}</span><strong>{{
-                    money(category.amount, currency())
-                  }}</strong>
+          <div class="donut-layout">
+            <p-highcharts-wrapper
+              class="dashboard-chart donut-chart"
+              [chartOptions]="donutOptions()"
+            />
+            <div class="category-list">
+              @for (category of donut().segments; track $index) {
+                <div class="category">
+                  <div class="category__labels">
+                    <span class="category-name"
+                      ><i
+                        class="legend-dot"
+                        [style.background]="category.color"
+                      ></i
+                      >{{ category.name }}</span
+                    ><strong>{{ money(category.amount, currency()) }}</strong>
+                  </div>
+                  <small class="category-share"
+                    >{{ category.share.toFixed(1) }}%</small
+                  >
                 </div>
-                <div class="bar" aria-hidden="true">
-                  <span
-                    [style.width.%]="category.share"
-                    [attr.data-color]="index"
-                  ></span>
-                </div>
-              </div>
-            }
+              }
+            </div>
           </div>
         } @else {
           <p class="empty">
@@ -434,6 +431,65 @@
         <p class="loan__note">
           Loan amounts use the schedule’s original units.
         </p>
+      </section>
+
+      <section class="panel scatter" aria-labelledby="scatter-title">
+        <div class="panel__heading">
+          <div>
+            <p class="eyebrow">TRANSACTIONS</p>
+            <h2 id="scatter-title">Spending over time</h2>
+          </div>
+          <span class="chart-currency">{{ currency() }}</span>
+        </div>
+        @if (scatter(); as plot) {
+          <p class="chart-note">
+            Each dot represents an outgoing transaction. Higher dots indicate
+            larger amounts.
+          </p>
+          <p-highcharts-wrapper
+            class="dashboard-chart"
+            [chartOptions]="scatterOptions()"
+          />
+          @if (plot.points.length < plot.count) {
+            <p class="chart-note">
+              Showing {{ plot.points.length }} sampled points from
+              {{ plot.count }} transactions, including the largest.
+            </p>
+          }
+          <details class="chart-data">
+            <summary>View largest transactions</summary>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Transaction</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (point of plot.largest; track $index) {
+                    <tr>
+                      <th scope="row">{{ point.name }}</th>
+                      <td>{{ dateLabel(point.date) }}</td>
+                      <td>{{ money(point.amount, currency()) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        } @else {
+          <p class="empty">
+            {{
+              status().transactions === 'loading'
+                ? 'Loading transactions…'
+                : status().transactions === 'error'
+                  ? 'Transactions are unavailable.'
+                  : 'No spending in this selection.'
+            }}
+          </p>
+        }
       </section>
 
       <section class="panel activity" aria-labelledby="activity-title">
@@ -544,6 +600,5 @@
         </div>
       </section>
     </div>
-
   }
 </main>

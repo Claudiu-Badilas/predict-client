@@ -12,6 +12,7 @@ import { Observable, Subscription } from 'rxjs';
 import { AccessService } from '../../core/access/access.service';
 import { TopBarComponent } from '../../shared/components/top-bar/top-bar.component';
 import { DropdownSelectComponent } from '../../shared/components/dropdown-select/dropdown-select.component';
+import { HighchartWrapperComponent } from '../../shared/components/highcharts-wrapper/highcharts-wrapper.component';
 import { LoanService } from '../loan/services/loan.service';
 import { RepaymentSchedule } from '../loan/models/loan.model';
 import {
@@ -36,6 +37,12 @@ import {
   inRange,
   previousRange,
 } from './dashboard-range.utils';
+import { donutSegments, spendingScatter } from './dashboard-visuals.utils';
+import {
+  donutChartOptions,
+  scatterChartOptions,
+  trendChartOptions,
+} from './dashboard-chart-options';
 
 type Source = 'transactions' | 'receipts' | 'loans';
 type Status = 'idle' | 'loading' | 'ready' | 'error';
@@ -47,6 +54,7 @@ type Status = 'idle' | 'loading' | 'ready' | 'error';
     TopBarComponent,
     DashboardIconComponent,
     DropdownSelectComponent,
+    HighchartWrapperComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
@@ -71,11 +79,13 @@ export class HomeComponent {
   private readonly loans = signal<RepaymentSchedule[]>([]);
   readonly rangeChoice = signal<DashboardRange>('three-months');
   readonly chartMode = signal<ChartMode>('cash-flow');
+  readonly chartDisplay = signal<'bars' | 'lines'>('bars');
   private readonly today = signal(new Date());
   readonly rangeOptions: { value: DashboardRange; label: string }[] = [
     { value: 'last-month', label: 'Last month' },
     { value: 'three-months', label: 'Last 3 months' },
     { value: 'six-months', label: 'Last 6 months' },
+    { value: 'twelve-months', label: 'Last 12 months' },
     { value: 'last-year', label: 'Last year' },
     { value: 'all', label: 'All time' },
   ];
@@ -185,12 +195,32 @@ export class HomeComponent {
     );
     return summary.transactionCount || summary.receiptCount ? summary : null;
   });
-  readonly chartMax = computed(() =>
-    Math.max(
-      0,
-      ...this.chart().flatMap((bucket) => [bucket.first, bucket.second]),
+  readonly donut = computed(() =>
+    donutSegments(this.summary().topCategories, this.summary().spending),
+  );
+  readonly scatter = computed(() =>
+    spendingScatter(
+      this.filteredData().transactions.filter(
+        (item) => currencyKey(item.currency) === this.currency(),
+      ),
+      this.range(),
     ),
   );
+  readonly trendOptions = computed(() =>
+    trendChartOptions(
+      this.chart(),
+      this.chartMode(),
+      this.chartDisplay(),
+      this.currency(),
+    ),
+  );
+  readonly donutOptions = computed(() =>
+    donutChartOptions(this.donut(), this.currency()),
+  );
+  readonly scatterOptions = computed(() => {
+    const plot = this.scatter();
+    return plot ? scatterChartOptions(plot, this.currency()) : null;
+  });
 
   changeLabel(current: number, previous: number | undefined): string | null {
     if (previous == null || previous === 0) return null;

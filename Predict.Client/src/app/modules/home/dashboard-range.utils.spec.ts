@@ -40,6 +40,10 @@ describe('dashboard date ranges', () => {
     expect(dashboardRange('six-months', now).start).toEqual(
       new Date(2025, 7, 1),
     );
+    expect(dashboardRange('twelve-months', now)).toEqual({
+      start: new Date(2025, 1, 1),
+      end: new Date(2026, 0, 16),
+    });
     expect(dashboardRange('three-months', now).end).toEqual(
       new Date(2026, 0, 16),
     );

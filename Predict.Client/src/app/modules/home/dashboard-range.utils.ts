@@ -6,7 +6,12 @@ import { ReceiptDomain } from '../receipts/models/receipts-domain.model';
 import { monthKey, transactionDate } from './dashboard.utils';
 
 export type DashboardRange =
-  'last-month' | 'three-months' | 'six-months' | 'last-year' | 'all';
+  | 'last-month'
+  | 'three-months'
+  | 'six-months'
+  | 'twelve-months'
+  | 'last-year'
+  | 'all';
 export type ChartMode = 'cash-flow' | 'receipts';
 
 export interface DateRange {
@@ -30,6 +35,8 @@ export function dashboardRange(range: DashboardRange, now: Date): DateRange {
       return { start: new Date(year, month - 2, 1), end: tomorrow };
     case 'six-months':
       return { start: new Date(year, month - 5, 1), end: tomorrow };
+    case 'twelve-months':
+      return { start: new Date(year, month - 11, 1), end: tomorrow };
     case 'all':
       return { start: null, end: tomorrow };
   }

@@ -127,6 +127,12 @@
   align-items: center;
   gap: 8px;
 }
+.period-caption {
+  margin: 0;
+  color: var(--theme-text-secondary);
+  font-size: 0.85rem;
+  text-align: right;
+}
 .unlock input {
   border: 1px solid var(--theme-border-strong);
   border-radius: 10px;
@@ -226,6 +232,11 @@
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
+.trend-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .chart-toggle {
   display: inline-flex;
   gap: 3px;
@@ -266,12 +277,10 @@
   height: 10px;
   border-radius: 3px;
 }
-.legend-dot--first,
-.chart-bar--first {
+.legend-dot--first {
   background: #238a83;
 }
-.legend-dot--second,
-.chart-bar--second {
+.legend-dot--second {
   background: #d58c40;
 }
 .chart-currency {
@@ -286,44 +295,21 @@
 .chart-scale {
   margin: 14px 0 4px;
 }
-.chart-scroll,
 .table-scroll {
   overflow-x: auto;
 }
-.chart {
-  display: grid;
-  grid-template-columns: repeat(var(--bucket-count), minmax(52px, 1fr));
-  gap: 4px;
-  min-width: calc(var(--bucket-count) * 56px);
-}
-.chart-column {
-  min-width: 0;
-  text-align: center;
-}
-.chart-bars {
-  display: flex;
-  height: 180px;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--theme-border-strong);
-  background: repeating-linear-gradient(
-    to top,
-    var(--theme-border) 0 1px,
-    transparent 1px 25%
-  );
-}
-.chart-bar {
+.dashboard-chart {
   display: block;
-  width: min(20px, 34%);
-  border-radius: 4px 4px 0 0;
+  width: 100%;
 }
-.chart-label {
-  display: block;
-  padding: 7px 0 0;
-  color: var(--theme-text-secondary);
-  font-size: 0.72rem;
-  white-space: nowrap;
+:host ::ng-deep .dashboard-chart .card {
+  width: 100%;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+}
+:host ::ng-deep .dashboard-chart .chart-container {
+  height: auto !important;
 }
 .chart-note {
   margin: 10px 0;
@@ -413,6 +399,40 @@
   display: grid;
   gap: 15px;
 }
+.donut-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.donut-chart {
+  width: 210px;
+  flex: 0 0 210px;
+}
+.category-share {
+  color: var(--theme-text-secondary);
+  font-size: 0.75rem;
+  padding-left: 17px;
+}
+.donut-layout .category-list {
+  min-width: 0;
+  flex: 1 1 190px;
+  gap: 8px;
+}
+.category-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.category-share {
+  padding-left: 17px;
+}
+.scatter {
+  grid-column: 1 / -1;
+}
+.scatter .panel__heading {
+  margin-bottom: 4px;
+}
 .category__labels,
 .panel__footer,
 .loan__balance {
@@ -428,35 +448,6 @@
   font-variant-numeric: tabular-nums;
   font-weight: 650;
 }
-.bar {
-  height: 8px;
-  overflow: hidden;
-  margin-top: 6px;
-  border-radius: 10px;
-  background: color-mix(
-    in srgb,
-    var(--theme-border-strong) 55%,
-    var(--theme-surface)
-  );
-}
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #238a83;
-}
-.bar span[data-color='1'] {
-  background: #388ac2;
-}
-.bar span[data-color='2'] {
-  background: #8d72c5;
-}
-.bar span[data-color='3'] {
-  background: #d58c40;
-}
-.bar span[data-color='4'] {
-  background: #6a9c62;
-}
 .panel__footer {
   justify-content: flex-start;
   margin-top: auto;
@@ -464,7 +455,7 @@
   border-top: 1px solid var(--theme-border);
   color: var(--theme-text-secondary);
 }
-.category-list + .panel__footer,
+.donut-layout + .panel__footer,
 .empty + .panel__footer,
 .list-row + .panel__footer {
   margin-top: 18px;
@@ -641,52 +632,77 @@ input:focus-visible {
     padding: 17px;
   }
 }
+@media (max-width: 800px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 640px) {
   .dashboard {
-    padding-block: 12px 32px;
+    padding: 12px 12px 28px;
   }
   .hero {
-    min-height: 140px;
-    padding: 20px;
-    border-radius: 16px;
+    min-height: 0;
+    padding: 14px 16px;
+    border-radius: 14px;
   }
   .hero__art {
-    width: 29%;
-    opacity: 0.45;
-  }
-  .hero__symbol {
     display: none;
   }
+  .hero h1 {
+    margin: 0 0 3px;
+    font-size: 1.65rem;
+  }
   .hero p {
-    max-width: 260px;
-    font-size: 0.87rem;
+    font-size: 0.85rem;
   }
   .toolbar {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 10px;
-    margin: 20px 0 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 12px 0 10px;
   }
   .toolbar__controls {
     flex-wrap: wrap;
   }
   .period-select {
-    width: min(100%, 220px);
+    width: 165px;
+  }
+  .period-caption {
+    flex: 1 1 130px;
+    padding-bottom: 4px;
+    font-size: 0.75rem;
+    text-align: left;
   }
   .metrics {
     gap: 8px;
   }
   .metric {
-    padding: 12px;
-    border-radius: 13px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .metric .icon-box {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 0.9rem;
   }
   .metric__label {
-    margin-top: 9px;
+    margin: 6px 0 2px;
+    font-size: 0.8rem;
   }
   .metric strong {
-    font-size: clamp(1rem, 4.5vw, 1.4rem);
+    font-size: clamp(1rem, 4.3vw, 1.3rem);
   }
   .metric__hint {
+    display: none;
+  }
+  .metric__hint--count {
+    display: block;
+    font-size: 0.72rem;
+  }
+  .metric__comparison {
+    margin-top: 3px;
     font-size: 0.72rem;
   }
   .dashboard-grid {
@@ -697,14 +713,50 @@ input:focus-visible {
     margin-top: 10px;
   }
   .panel {
-    padding: 15px;
-    border-radius: 14px;
+    padding: 12px;
+    border-radius: 13px;
+  }
+  .panel__heading {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .panel h2 {
+    font-size: 1.1rem;
+  }
+  .trend,
+  .currency-breakdown {
+    margin-top: 10px;
+  }
+  .trend-controls {
+    gap: 6px;
+  }
+  .chart-toggle button {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+  .chart-legend {
+    gap: 4px 10px;
+    font-size: 0.75rem;
+  }
+  .chart-note {
+    margin: 6px 0;
+    font-size: 0.75rem;
+  }
+  .donut-layout {
+    gap: 4px;
+  }
+  .donut-chart {
+    width: min(100%, 220px);
+    flex: 0 0 min(100%, 220px);
+    margin: 0 auto;
+  }
+  .donut-layout .category-list {
+    flex-basis: 100%;
+    gap: 6px;
   }
   .row-amount {
     font-size: 0.75rem;
-  }
-  .chart-bars {
-    height: 145px;
   }
   .chart-currency {
     margin-left: 0;
