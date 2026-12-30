@@ -1,6 +1,6 @@
 <p-top-bar />
 
-<main class="loan-page">
+<main class="loan-page" tabindex="0">
   <header class="page-heading">
     <h1>Loan simulator</h1>
     <p>Explore repayment schedules and simulate payments.</p>
@@ -11,7 +11,7 @@
   </header>
   <p-loan-insights #insights />
 
-  <div class="loan-controls-card">
+  <div class="loan-controls-card" measureStickyControls>
     <div class="loan-controls-top-row">
       <p-dropdown-select
         class="loan-controls-select"

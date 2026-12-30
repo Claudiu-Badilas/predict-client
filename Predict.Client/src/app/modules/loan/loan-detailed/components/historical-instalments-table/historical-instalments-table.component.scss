@@ -107,11 +107,10 @@
 
 .table-shell {
   width: 100%;
-  max-height: min(70vh, 560px);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  overflow: auto;
+  overflow: visible;
 }
 
 .table-shell:focus-visible,
@@ -128,7 +127,7 @@
 
 .instalment-table thead th {
   position: sticky;
-  top: 0;
+  top: var(--global--loan-controls-height, 0px);
   z-index: 1;
   padding: 14px 8px;
   background: var(--surface-soft);
@@ -301,18 +300,16 @@
   .mobile-list {
     display: block;
     width: 100%;
-    max-height: min(60vh, 440px);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: visible;
     --mobile-columns: minmax(0, 1.2fr) repeat(5, minmax(0, 1fr));
   }
 
   .mobile-header {
     position: sticky;
-    top: 0;
+    top: var(--global--loan-controls-height, 0px);
     z-index: 1;
     display: grid;
     grid-template-columns: var(--mobile-columns);

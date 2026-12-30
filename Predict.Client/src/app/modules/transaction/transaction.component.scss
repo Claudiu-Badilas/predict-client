@@ -1,16 +1,15 @@
+@use '../../shared/styles/module-layout';
+
+@include module-layout.viewport;
+
 :host {
-  display: block;
-  min-height: 100dvh;
   background: var(--theme-background);
   color: var(--theme-text-primary);
 }
 
 .transaction-page {
-  display: flex;
-  flex-direction: column;
   box-sizing: border-box;
   width: min(100%, 1440px);
-  height: calc(100dvh - 50px);
   min-height: 0;
   margin-inline: auto;
   padding-block: 20px;
@@ -72,13 +71,10 @@
 
 p-most-common-transaction {
   display: block;
-  flex: 1;
-  min-height: 0;
 }
 
 @media (max-width: 480px) {
   .transaction-page {
-    height: calc(100dvh - 56px);
     padding-block: 8px;
   }
   .page-heading { margin: 4px 0 12px; padding: 12px 16px; }

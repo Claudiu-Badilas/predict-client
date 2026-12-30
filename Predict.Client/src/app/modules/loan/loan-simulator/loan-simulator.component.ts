@@ -1,3 +1,4 @@
+import { MeasureStickyControlsDirective } from 'src/app/shared/directives/measure-sticky-controls.directive';
 import { ModuleInsightsTriggerComponent } from 'src/app/shared/components/module-insights-trigger/module-insights-trigger.component';
 import { CommonModule } from '@angular/common';
 import {
@@ -18,6 +19,7 @@ import { SimulationCombinationsComponent } from '../components/simulation-combin
 @Component({
   selector: 'p-loan-simulator',
   imports: [
+    MeasureStickyControlsDirective,
     ModuleInsightsTriggerComponent,
     CommonModule,
     DropdownSelectComponent,

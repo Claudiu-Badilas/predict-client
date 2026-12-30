@@ -9,7 +9,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ScrollableDirective } from 'src/app/shared/directives/scrollable.directive';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import {
   TransactionCategory,
@@ -48,7 +47,6 @@ interface AccountOption {
   imports: [
     CommonModule,
     NumberFormatPipe,
-    ScrollableDirective,
     TransactionFeedComponent,
     DropdownSelectComponent,
   ],
@@ -466,10 +464,17 @@ export class MostCommonTransactionComponent {
 
   private scrollTransactionsToTop(): void {
     requestAnimationFrame(() => {
-      this.transactionsScroll()?.nativeElement.scrollTo({
-        top: 0,
-        behavior: 'smooth',
-      });
+      const results = this.transactionsScroll()?.nativeElement;
+      const page = results?.closest('main');
+      const controls = results?.previousElementSibling;
+      if (!results || !page || !controls) return;
+
+      const top =
+        page.scrollTop +
+        results.getBoundingClientRect().top -
+        page.getBoundingClientRect().top -
+        controls.getBoundingClientRect().height;
+      page.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     });
   }
 }

@@ -37,8 +37,7 @@
   border-radius: 12px;
   margin: 10px 0;
   background: var(--surface);
-  height: calc(100vh - 185px);
-  overflow: auto;
+  overflow: visible;
   border: 1px solid var(--border);
 }
 
@@ -75,7 +74,7 @@ th {
 
 thead th {
   position: sticky;
-  top: 0;
+  top: var(--global--loan-controls-height, 0px);
   z-index: 25;
   background: var(--surface-soft);
 }
@@ -391,8 +390,7 @@ tbody
   .mobile-view {
     display: block;
     padding: 12px;
-    overflow-y: auto;
-    height: calc(100vh - 200px);
+    overflow: visible;
   }
 
   .mobile-group-card {
@@ -661,7 +659,7 @@ tbody
 @media (max-width: 480px) {
   .mobile-view {
     padding: 8px 0 0 0;
-    height: calc(100vh - 180px);
+    overflow: visible;
   }
 
   .mobile-group-header {

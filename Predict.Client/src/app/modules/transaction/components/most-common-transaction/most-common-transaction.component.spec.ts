@@ -87,7 +87,9 @@ describe('MostCommonTransactionComponent', () => {
       const scrollContainer = fixture.nativeElement.querySelector(
         '.transactions-scroll',
       ) as HTMLElement;
-      scrollContainer.scrollTo = vi.fn();
+      const page = document.createElement('main');
+      page.scrollTo = vi.fn();
+      vi.spyOn(scrollContainer, 'closest').mockReturnValue(page);
       const mainTransactions = [
         transaction(1, '2025-03-20', -50, {
           category: TransactionCategory.SUPERMARKET,
@@ -279,7 +281,10 @@ describe('MostCommonTransactionComponent', () => {
       fixture.componentRef.setInput('viewMode', 'monthly');
       fixture.detectChanges();
       expect(component.currentPeriods()).toEqual([]);
-      expect(scrollContainer.scrollTo).toHaveBeenCalled();
+      expect(page.scrollTo).toHaveBeenCalledWith({
+        top: 0,
+        behavior: 'smooth',
+      });
     });
   });
 });

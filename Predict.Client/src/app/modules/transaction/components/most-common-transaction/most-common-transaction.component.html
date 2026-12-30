@@ -2,126 +2,129 @@
   <!-- Main Content -->
   <div class="content-area">
     <div class="scroll-container">
-      <div class="insights-toolbar" aria-label="Transaction view controls">
-        <div class="filter-select dataset-toggle">
-          <p-dropdown-select
-            label="Account"
-            [searchable]="false"
-            [items]="accountLabels()"
-            [selectedItem]="activeAccount()?.label ?? ''"
-            [disabled]="!accountLabels().length"
-            placeholder="Select account"
-            ariaLabel="Account"
-            (selectionChange)="setDataset($event)"
-          />
-        </div>
-
-        <div class="filter-select period-control">
-          <p-dropdown-select
-            label="Group by"
-            [searchable]="false"
-            [items]="['All activity', 'Month', 'Year']"
-            [selectedItem]="
-              viewMode() === 'all'
-                ? 'All activity'
-                : viewMode() === 'monthly'
-                  ? 'Month'
-                  : 'Year'
-            "
-            ariaLabel="Group by"
-            (selectionChange)="
-              setViewModeFromToggle(
-                $event === 'All activity'
-                  ? 'all'
-                  : $event === 'Month'
-                    ? 'monthly'
-                    : 'yearly'
-              )
-            "
-          />
-        </div>
-
-        <div class="search-control">
-          <label for="transaction-search">Search</label>
-          <div class="search-field">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle
-                cx="8.8"
-                cy="8.8"
-                r="5.8"
-                stroke="currentColor"
-                stroke-width="1.7"
-              />
-              <path
-                d="m13.2 13.2 4 4"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-            </svg>
-            <input
-              id="transaction-search"
-              type="search"
-              placeholder="Search merchants, details, or categories"
-              [value]="searchTerm()"
-              (input)="onSearchInput($event)"
+      <div class="transaction-sticky-controls">
+        <div class="insights-toolbar" aria-label="Transaction view controls">
+          <div class="filter-select dataset-toggle">
+            <p-dropdown-select
+              label="Account"
+              [searchable]="false"
+              [items]="accountLabels()"
+              [selectedItem]="activeAccount()?.label ?? ''"
+              [disabled]="!accountLabels().length"
+              placeholder="Select account"
+              ariaLabel="Account"
+              (selectionChange)="setDataset($event)"
             />
-            @if (searchTerm()) {
-              <button
-                type="button"
-                class="clear-search"
-                aria-label="Clear search"
-                (click)="clearSearch()"
-              >
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="m4 4 8 8m0-8-8 8"
-                    stroke="currentColor"
-                    stroke-width="1.7"
-                    stroke-linecap="round"
-                  />
-                </svg>
-              </button>
-            }
           </div>
-        </div>
 
-        <div class="sort-select">
-          <p-dropdown-select
-            label="Sort by"
-            [searchable]="false"
-            [items]="sortOptions"
-            [selectedItem]="selectedSortOption()"
-            ariaLabel="Sort transactions"
-            (selectionChange)="setSortOption($event)"
-          />
-        </div>
+          <div class="filter-select period-control">
+            <p-dropdown-select
+              label="Group by"
+              [searchable]="false"
+              [items]="['All activity', 'Month', 'Year']"
+              [selectedItem]="
+                viewMode() === 'all'
+                  ? 'All activity'
+                  : viewMode() === 'monthly'
+                    ? 'Month'
+                    : 'Year'
+              "
+              ariaLabel="Group by"
+              (selectionChange)="
+                setViewModeFromToggle(
+                  $event === 'All activity'
+                    ? 'all'
+                    : $event === 'Month'
+                      ? 'monthly'
+                      : 'yearly'
+                )
+              "
+            />
+          </div>
 
-        <button
-          type="button"
-          class="transaction-upload-button"
-          aria-label="Open transaction storage to upload JSON"
-          title="Upload transactions"
-          (click)="storageSettingsRequested.emit()"
-        >
-          <img src="assets/icons/light/upload.svg" alt="" />
-        </button>
-      </div>
+          <div class="search-control">
+            <label for="transaction-search">Search</label>
+            <div class="search-field">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle
+                  cx="8.8"
+                  cy="8.8"
+                  r="5.8"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                />
+                <path
+                  d="m13.2 13.2 4 4"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <input
+                id="transaction-search"
+                type="search"
+                placeholder="Search merchants, details, or categories"
+                [value]="searchTerm()"
+                (input)="onSearchInput($event)"
+              />
+              @if (searchTerm()) {
+                <button
+                  type="button"
+                  class="clear-search"
+                  aria-label="Clear search"
+                  (click)="clearSearch()"
+                >
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="m4 4 8 8m0-8-8 8"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              }
+            </div>
+          </div>
 
-      @if (selectedCategory() || selectedProvider()) {
-        <div class="active-transaction-filter">
-          <span>
-            {{
-              selectedCategory() ? selectedCategoryLabel() : selectedProvider()
-            }}</span
+          <div class="sort-select">
+            <p-dropdown-select
+              label="Sort by"
+              [searchable]="false"
+              [items]="sortOptions"
+              [selectedItem]="selectedSortOption()"
+              ariaLabel="Sort transactions"
+              (selectionChange)="setSortOption($event)"
+            />
+          </div>
+
+          <button
+            type="button"
+            class="transaction-upload-button"
+            aria-label="Open transaction storage to upload JSON"
+            title="Upload transactions"
+            (click)="storageSettingsRequested.emit()"
           >
-          <button type="button" (click)="clearTransactionFilter()">
-            Clear filter
+            <img src="assets/icons/light/upload.svg" alt="" />
           </button>
         </div>
-      }
 
-      <div #transactionsScroll scrollable class="transactions-scroll">
+        @if (selectedCategory() || selectedProvider()) {
+          <div class="active-transaction-filter">
+            <span>
+              {{
+                selectedCategory() ? selectedCategoryLabel() : selectedProvider()
+              }}</span
+            >
+            <button type="button" (click)="clearTransactionFilter()">
+              Clear filter
+            </button>
+          </div>
+        }
+
+      </div>
+
+      <div #transactionsScroll class="transactions-scroll">
         @if (viewMode() === 'all') {
           <div class="view-all">
             <div class="period-container all-period-container expanded">

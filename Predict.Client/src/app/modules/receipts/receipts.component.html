@@ -1,6 +1,6 @@
 <p-top-bar />
 
-<main class="receipts-page">
+<main class="receipts-page" tabindex="0">
   <header class="page-heading">
     <h1>Receipts</h1>
     <p>Browse purchases and search for products.</p>
@@ -46,12 +46,16 @@
     />
   </div>
 
-  <p-most-common-products
-    [receipts]="receipts()"
-    [transactions]="transactions()"
-    [viewMode]="viewMode()"
-    [sortMode]="receiptSortMode()"
-    [searchTerm]="searchTerm()"
-    (productSelected)="onSearch($event)"
-  />
+  <div
+    class="module-scroll"
+  >
+    <p-most-common-products
+      [receipts]="receipts()"
+      [transactions]="transactions()"
+      [viewMode]="viewMode()"
+      [sortMode]="receiptSortMode()"
+      [searchTerm]="searchTerm()"
+      (productSelected)="onSearch($event)"
+    />
+  </div>
 </main>

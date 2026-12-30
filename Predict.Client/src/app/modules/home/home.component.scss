@@ -1,6 +1,8 @@
+@use '../../shared/styles/module-layout';
+
+@include module-layout.viewport;
+
 :host {
-  display: block;
-  min-height: 100vh;
   color: var(--theme-text-primary);
   background: var(--theme-background);
 }

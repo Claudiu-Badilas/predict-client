@@ -1,7 +1,19 @@
 :host {
-  display: block;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
   --module-padding-inline: clamp(14px, 2.5vw, 36px);
   --module-header-gradient: linear-gradient(115deg, #123b46 0%, #145c65 60%, #237d77 100%);
+}
+
+.route-area {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+
+  router-outlet {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
