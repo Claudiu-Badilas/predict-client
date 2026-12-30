@@ -1,3 +1,4 @@
+import { ModuleInsightsTriggerComponent } from 'src/app/shared/components/module-insights-trigger/module-insights-trigger.component';
 import {
   ChangeDetectionStrategy,
   computed,
@@ -20,6 +21,7 @@ import { ReceiptInsightsComponent } from './components/receipt-insights/receipt-
 @Component({
   selector: 'p-receipts',
   imports: [
+    ModuleInsightsTriggerComponent,
     CommonModule,
     SearchInputComponent,
     DropdownSelectComponent,

@@ -1,7 +1,15 @@
-<p-top-bar>
-  <ng-container module-navigation> </ng-container>
-  <p-transaction-insights
-    topbar-actions
+<p-top-bar />
+
+<main class="transaction-page">
+  <header class="page-heading">
+    <h1>Transactions</h1>
+    <p>Review and filter your account activity.</p>
+    <p-module-insights-trigger
+      label="Open transaction insights"
+      (activated)="insights.openInsights()"
+    />
+  </header>
+  <p-transaction-insights #insights
     [transactions]="insightTransactions()"
     [economiiTransactions]="insightEconomii()"
     [startDate]="startDate()"
@@ -9,13 +17,6 @@
     [showEconomii]="showEconomiiInsights()"
     [ignoreInternalTransfers]="activeAccount() === 'main'"
   />
-</p-top-bar>
-
-<main class="transaction-page">
-  <header class="page-heading">
-    <h1>Transactions</h1>
-    <p>Review and filter your account activity.</p>
-  </header>
   <p-most-common-transaction
     [viewMode]="viewMode()"
     [transactions]="transactions()"

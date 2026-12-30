@@ -2,61 +2,9 @@
   display: contents;
 }
 
-.receipts-insights-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: var(--topbar-action-padding, 10px);
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--theme-text-secondary);
-  cursor: pointer;
-  font-size: var(--topbar-action-font-size, 0.875rem);
-  font-weight: 500;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.receipts-insights-trigger:hover {
-  background: var(--theme-hover);
-  color: var(--theme-text-primary);
-}
-
-.receipts-insights-trigger:active {
-  transform: scale(0.98);
-}
-
-.receipts-insights-trigger:focus-visible {
-  outline: 2px solid var(--theme-info);
-  outline-offset: 3px;
-}
-
 .insights-story button:focus-visible {
   outline: 2px solid var(--story-accent);
   outline-offset: 3px;
-}
-
-.receipts-insights-trigger svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-@media (max-width: 768px) {
-  .receipts-insights-trigger {
-    flex-direction: column;
-    gap: 4px;
-    min-width: 50px;
-    padding: var(--topbar-action-padding, 4px 8px);
-    font-size: var(--topbar-action-font-size, 0.625rem);
-    line-height: 1;
-  }
 }
 
 .insights-backdrop {

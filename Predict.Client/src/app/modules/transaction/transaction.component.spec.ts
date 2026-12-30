@@ -3,11 +3,33 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TransactionsStore } from 'src/app/modules/transaction/stores/transactions.store';
 import { describe, expect, it, vi } from 'vitest';
 import { TransactionComponent } from './transaction.component';
+import { TransactionInsightsComponent } from './components/transaction-insights/transaction-insights.component';
+import { By } from '@angular/platform-browser';
 import { expectComponentCreation } from 'src/app/testing/component-test-setup';
 
 describe('TransactionComponent', () => {
   it('should create', () => {
     expectComponentCreation(TransactionComponent);
+  });
+
+  it('opens insights from the module heading', () => {
+    expectComponentCreation(TransactionComponent, (fixture) => {
+      fixture.detectChanges();
+      const insights = fixture.debugElement.query(
+        By.directive(TransactionInsightsComponent),
+      ).componentInstance as TransactionInsightsComponent;
+      const open = vi
+        .spyOn(insights, 'openInsights')
+        .mockImplementation(() => {});
+      const trigger = fixture.nativeElement.querySelector(
+        '.page-heading button[aria-label="Open transaction insights"]',
+      ) as HTMLButtonElement;
+      trigger.click();
+      expect(open).toHaveBeenCalledOnce();
+      expect(
+        fixture.nativeElement.querySelector('p-top-bar p-transaction-insights'),
+      ).toBeNull();
+    });
   });
 
   it('filters transaction insights by the selected account and forwards actions', () => {

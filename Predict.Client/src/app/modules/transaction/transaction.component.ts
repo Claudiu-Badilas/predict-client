@@ -1,3 +1,4 @@
+import { ModuleInsightsTriggerComponent } from 'src/app/shared/components/module-insights-trigger/module-insights-trigger.component';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -19,6 +20,7 @@ import { TransactionInsightsComponent } from './components/transaction-insights/
 @Component({
   selector: 'p-transaction',
   imports: [
+    ModuleInsightsTriggerComponent,
     CommonModule,
     TopBarComponent,
     MostCommonTransactionComponent,

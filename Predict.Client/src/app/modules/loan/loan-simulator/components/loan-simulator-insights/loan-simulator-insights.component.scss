@@ -2,46 +2,9 @@
   display: contents;
 }
 
-.simulator-insights-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: var(--topbar-action-padding, 10px);
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--theme-text-secondary);
-  cursor: pointer;
-  font-size: var(--topbar-action-font-size, 0.875rem);
-  font-weight: 500;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.simulator-insights-trigger:hover {
-  background: var(--theme-hover);
-  color: var(--theme-text-primary);
-}
-
-.simulator-insights-trigger:active {
-  transform: scale(0.98);
-}
-
-.simulator-insights-trigger:focus-visible,
 .simulator-insights-story button:focus-visible {
   outline: 2px solid var(--simulator-story-accent);
   outline-offset: 3px;
-}
-
-.simulator-insights-trigger svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
 }
 
 .simulator-insights-backdrop {

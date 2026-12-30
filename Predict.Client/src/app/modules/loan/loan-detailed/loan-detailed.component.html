@@ -1,12 +1,15 @@
-<p-top-bar>
-  <p-loan-insights topbar-actions />
-</p-top-bar>
+<p-top-bar />
 
 <main class="loan-page">
   <header class="page-heading">
     <h1>Loan details</h1>
     <p>Review your repayment schedule and loan history.</p>
+    <p-module-insights-trigger
+      label="Open loan insights"
+      (activated)="insights.openInsights()"
+    />
   </header>
+  <p-loan-insights #insights />
 
   <div class="loan-controls-card">
     <div class="loan-controls-top-row">

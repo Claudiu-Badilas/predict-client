@@ -2,57 +2,9 @@
   display: contents;
 }
 
-.transactions-insights-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: var(--topbar-action-padding, 10px);
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--theme-text-secondary);
-  cursor: pointer;
-  font-size: var(--topbar-action-font-size, 0.875rem);
-  font-weight: 500;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.transactions-insights-trigger:hover {
-  background: var(--theme-hover);
-  color: var(--theme-text-primary);
-}
-
-.transactions-insights-trigger:active {
-  transform: scale(0.98);
-}
-
-.transactions-insights-trigger:focus-visible,
 .transactions-insights-story button:focus-visible {
   outline: 2px solid var(--theme-info);
   outline-offset: 3px;
-}
-
-.transactions-insights-trigger svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-@media (max-width: 768px) {
-  .transactions-insights-trigger {
-    flex-direction: column;
-    gap: 4px;
-    min-width: 50px;
-    padding: var(--topbar-action-padding, 4px 8px);
-    font-size: var(--topbar-action-font-size, 0.625rem);
-    line-height: 1;
-  }
 }
 
 .transactions-insights-backdrop {

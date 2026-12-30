@@ -21,10 +21,7 @@ import {
 import { ReceiptsService } from '../receipts/services/receipts.service';
 import { ReceiptDomain } from '../receipts/models/receipts-domain.model';
 import { TransactionDomain } from '../transaction/models/transactions.model';
-import {
-  DashboardIconComponent,
-  DashboardIcon,
-} from './dashboard-icon.component';
+import { DashboardIconComponent } from './dashboard-icon.component';
 import {
   currencyKey,
   formatMoney,
@@ -223,37 +220,6 @@ export class HomeComponent {
         ? { payment: payments[payments.length - 1], upcoming: false }
         : null;
   });
-  readonly modules: {
-    title: string;
-    detail: string;
-    route: string;
-    icon: DashboardIcon;
-  }[] = [
-    {
-      title: 'Transactions',
-      detail: 'Explore account activity',
-      route: '/transactions',
-      icon: 'wallet',
-    },
-    {
-      title: 'Receipts',
-      detail: 'Browse purchases and products',
-      route: '/receipts',
-      icon: 'receipt',
-    },
-    {
-      title: 'Loan details',
-      detail: 'Inspect repayment history',
-      route: '/loan/detailed',
-      icon: 'loan',
-    },
-    {
-      title: 'Loan simulator',
-      detail: 'Compare payment scenarios',
-      route: '/loan/overview',
-      icon: 'chart',
-    },
-  ];
   readonly money = formatMoney;
   readonly transactionDate = transactionDate;
 

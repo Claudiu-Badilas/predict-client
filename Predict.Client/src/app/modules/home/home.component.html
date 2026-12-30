@@ -545,22 +545,5 @@
       </section>
     </div>
 
-    <section class="modules" aria-labelledby="modules-title">
-      <h2 id="modules-title">Explore modules</h2>
-      <div class="module-grid">
-        @for (module of modules; track module.route) {
-          <a class="module-link" [routerLink]="module.route">
-            <span class="icon-box"
-              ><p-dashboard-icon [name]="module.icon"
-            /></span>
-            <span class="row-copy"
-              ><strong>{{ module.title }}</strong
-              ><small>{{ module.detail }}</small></span
-            >
-            <p-dashboard-icon name="arrow" />
-          </a>
-        }
-      </div>
-    </section>
   }
 </main>
