@@ -30,15 +30,39 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    // Cover the rounded corners and spacing around the sticky controls.
-    box-shadow:
-      0 0 0 8px var(--theme-background),
-      0 16px 0 8px var(--theme-background),
-      var(--theme-shadow);
+    background-color: var(--theme-background);
+  }
+
+  main > .receipts-toolbar,
+  main > .loan-controls-card {
+    background-color: var(--theme-surface);
   }
 
   main > .toolbar {
+    --sticky-controls-gap: 16px;
+  }
+
+  main > .receipts-toolbar {
+    --sticky-controls-gap: 18px;
+  }
+
+  @media (max-width: 768px) {
+    main > .toolbar,
+    main > .receipts-toolbar {
+      --sticky-controls-gap: 10px;
+    }
+  }
+
+  main > .toolbar::after,
+  main > .receipts-toolbar::after {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: var(--sticky-controls-gap);
     background: var(--theme-background);
+    pointer-events: none;
+    content: '';
   }
 
   .module-scroll {
