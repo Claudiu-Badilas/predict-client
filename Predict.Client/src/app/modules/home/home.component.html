@@ -7,9 +7,6 @@
 <main class="dashboard">
   <header class="hero">
     <div class="hero__content">
-      <div class="hero__eyebrow">
-        <span class="hero__dot"></span> PREDICT WORKSPACE
-      </div>
       <h1>Master dashboard</h1>
       <p>Your transactions, purchases and loan plans in one view.</p>
     </div>
@@ -49,46 +46,15 @@
     </section>
   } @else {
     <div class="toolbar">
-      <div class="toolbar__title">
-        <h2>Financial summary</h2>
-        <p>Activity is grouped by month and currency.</p>
-      </div>
       <div class="toolbar__controls">
-        <label class="select-control">
-          <p-dashboard-icon name="calendar" />
-          <span class="visually-hidden">Activity period</span>
-          <select [value]="period()" (change)="selectPeriod($event)">
-            <option value="all">All time</option>
-            @for (month of periods(); track month) {
-              <option [value]="month">{{ periodLabel(month) }}</option>
-            }
-          </select>
-        </label>
-        <label class="select-control">
-          <span class="visually-hidden">Currency</span>
-          <select
-            [value]="currency()"
-            (change)="selectCurrency($event)"
-            [disabled]="!currencies().length"
-          >
-            @if (!currencies().length) {
-              <option value="Unspecified">Currency</option>
-            }
-            @for (code of currencies(); track code) {
-              <option [value]="code">{{ code }}</option>
-            }
-          </select>
-        </label>
-        <button
-          class="refresh-button"
-          type="button"
-          (click)="refresh()"
-          [disabled]="loading()"
-          aria-label="Refresh dashboard"
-          title="Refresh dashboard"
-        >
-          <p-dashboard-icon name="refresh" />
-        </button>
+        <p-dropdown-select
+          class="period-select"
+          label="Activity period"
+          [items]="rangeLabels"
+          [selectedItem]="selectedRangeLabel()"
+          [searchable]="false"
+          (selectionChange)="selectPeriod($event)"
+        />
       </div>
     </div>
 
@@ -97,7 +63,7 @@
     }
     @if (hasErrors()) {
       <p class="notice error" role="alert">
-        Some data could not be loaded. Use refresh to try again.
+        Some data could not be loaded. Reopen the dashboard to try again.
       </p>
     }
 
@@ -113,6 +79,14 @@
             : '—'
         }}</strong>
         <span class="metric__hint">Incoming transactions</span>
+        @if (
+          status().transactions === 'ready' && previousSummary();
+          as previous
+        ) {
+          @if (changeLabel(summary().income, previous.income); as change) {
+            <span class="metric__comparison">{{ change }}</span>
+          }
+        }
       </article>
       <article class="metric">
         <span class="icon-box icon-box--orange"
@@ -125,6 +99,14 @@
             : '—'
         }}</strong>
         <span class="metric__hint">Outgoing transactions</span>
+        @if (
+          status().transactions === 'ready' && previousSummary();
+          as previous
+        ) {
+          @if (changeLabel(summary().spending, previous.spending); as change) {
+            <span class="metric__comparison">{{ change }}</span>
+          }
+        }
       </article>
       <article class="metric">
         <span class="icon-box icon-box--blue"
@@ -155,6 +137,178 @@
         }}</span>
       </article>
     </section>
+
+    <section class="panel trend" aria-labelledby="trend-title">
+      <div class="panel__heading trend__heading">
+        <div>
+          <p class="eyebrow">TRENDS</p>
+          <h2 id="trend-title">
+            {{
+              chartMode() === 'cash-flow'
+                ? 'Income and spending'
+                : 'Receipts and discounts'
+            }}
+          </h2>
+        </div>
+        <div class="chart-toggle" role="group" aria-label="Chart type">
+          <button
+            type="button"
+            [attr.aria-pressed]="chartMode() === 'cash-flow'"
+            (click)="chartMode.set('cash-flow')"
+          >
+            Cash flow
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="chartMode() === 'receipts'"
+            (click)="chartMode.set('receipts')"
+          >
+            Receipts
+          </button>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span
+          ><i class="legend-dot legend-dot--first"></i
+          >{{ chartMode() === 'cash-flow' ? 'Income' : 'Receipt total' }}</span
+        >
+        <span
+          ><i class="legend-dot legend-dot--second"></i
+          >{{ chartMode() === 'cash-flow' ? 'Spending' : 'Discounts' }}</span
+        >
+        <span class="chart-currency">{{ currency() }}</span>
+      </div>
+      @if (
+        chart().length &&
+        (chartMode() === 'cash-flow'
+          ? status().transactions === 'ready'
+          : status().receipts === 'ready')
+      ) {
+        <p class="chart-scale">
+          Scale maximum {{ money(chartMax(), currency()) }}
+        </p>
+        <div class="chart-scroll">
+          <div
+            class="chart"
+            [style.--bucket-count]="chart().length"
+            aria-hidden="true"
+          >
+            @for (bucket of chart(); track bucket.label) {
+              <div class="chart-column">
+                <div class="chart-bars">
+                  <span
+                    class="chart-bar chart-bar--first"
+                    [style.height.%]="bucket.firstHeight"
+                    [attr.title]="money(bucket.first, currency())"
+                  ></span>
+                  <span
+                    class="chart-bar chart-bar--second"
+                    [style.height.%]="bucket.secondHeight"
+                    [attr.title]="money(bucket.second, currency())"
+                  ></span>
+                </div>
+                <span class="chart-label">{{ bucket.label }}</span>
+              </div>
+            }
+          </div>
+        </div>
+        <p class="chart-note">
+          {{
+            rangeChoice() === 'last-month'
+              ? 'Grouped into 7-day periods.'
+              : rangeChoice() === 'all'
+                ? 'Monthly totals for the 12 months ending with the latest record.'
+                : 'Monthly totals.'
+          }}
+          Bar heights are relative to the largest value shown.
+        </p>
+        <details class="chart-data">
+          <summary>View chart data</summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>
+                    {{
+                      chartMode() === 'cash-flow' ? 'Income' : 'Receipt total'
+                    }}
+                  </th>
+                  <th>
+                    {{ chartMode() === 'cash-flow' ? 'Spending' : 'Discounts' }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (bucket of chart(); track bucket.label) {
+                  <tr>
+                    <th scope="row">{{ bucket.label }}</th>
+                    <td>{{ money(bucket.first, currency()) }}</td>
+                    <td>{{ money(bucket.second, currency()) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      } @else {
+        <p class="empty">
+          {{
+            loading()
+              ? 'Loading chart data…'
+              : 'No chart data available for this period.'
+          }}
+        </p>
+      }
+    </section>
+
+    @if (currencySummaries().length > 1) {
+      <section
+        class="panel currency-breakdown"
+        aria-labelledby="currency-title"
+      >
+        <div class="panel__heading">
+          <div>
+            <p class="eyebrow">CURRENCIES</p>
+            <h2 id="currency-title">Separate currency totals</h2>
+          </div>
+        </div>
+        <p class="chart-note">
+          The main dashboard uses {{ currency() }}, the most frequently recorded
+          currency in this period. Amounts are never converted or combined
+          across currencies.
+        </p>
+        @for (entry of currencySummaries(); track entry.currency) {
+          <div class="currency-row">
+            <strong>{{ entry.currency }}</strong>
+            <span
+              >Income
+              {{
+                status().transactions === 'ready'
+                  ? money(entry.summary.income, entry.currency)
+                  : '—'
+              }}</span
+            >
+            <span
+              >Spending
+              {{
+                status().transactions === 'ready'
+                  ? money(entry.summary.spending, entry.currency)
+                  : '—'
+              }}</span
+            >
+            <span
+              >Receipts
+              {{
+                status().receipts === 'ready'
+                  ? money(entry.summary.receiptTotal, entry.currency)
+                  : '—'
+              }}</span
+            >
+          </div>
+        }
+      </section>
+    }
 
     <div class="dashboard-grid">
       <section class="panel categories" aria-labelledby="categories-title">
@@ -360,6 +514,25 @@
                   : 'No receipts in this selection.'
             }}
           </p>
+        }
+        @if (status().receipts === 'ready' && summary().topStores.length) {
+          <details class="store-summary">
+            <summary>Top stores by receipt total</summary>
+            @for (store of summary().topStores; track store.name) {
+              <div class="currency-row">
+                <span>{{ store.name }} · {{ store.count }} receipts</span>
+                <strong>{{ money(store.total, currency()) }}</strong>
+              </div>
+            }
+          </details>
+          <div class="panel__footer">
+            <span>Average receipt</span>
+            <strong>{{
+              summary().averageReceipt == null
+                ? '—'
+                : money(summary().averageReceipt!, currency())
+            }}</strong>
+          </div>
         }
         <div class="panel__footer">
           <span>Recorded discounts</span

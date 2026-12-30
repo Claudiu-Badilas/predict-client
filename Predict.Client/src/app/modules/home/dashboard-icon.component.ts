@@ -7,7 +7,6 @@ export type DashboardIcon =
   | 'receipt'
   | 'loan'
   | 'chart'
-  | 'refresh'
   | 'arrow'
   | 'lock'
   | 'calendar'
@@ -60,10 +59,6 @@ export class DashboardIconComponent {
     ],
     loan: ['m3 9 9-6 9 6H3z', 'M5 19h14M3 22h18M7 10v7m5-7v7m5-7v7'],
     chart: ['M4 20h16M7 16v-4m5 4V8m5 8V4'],
-    refresh: [
-      'M20 7v5h-5M4 17v-5h5',
-      'M5 9a8 8 0 0 1 13-3l2 6M4 12l2 6a8 8 0 0 0 13-3',
-    ],
     arrow: ['M5 12h14m-6-6 6 6-6 6'],
     lock: ['M6 10h12v11H6z', 'M8 10V7a4 4 0 0 1 8 0v3'],
     calendar: ['M4 6h16v15H4z', 'M8 3v6m8-6v6M4 11h16'],

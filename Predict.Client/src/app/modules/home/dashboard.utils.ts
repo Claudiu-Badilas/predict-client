@@ -74,6 +74,21 @@ export function summarizeActivity(
       amount,
       share: spending ? (amount / spending) * 100 : 0,
     }));
+  const stores = new Map<string, { total: number; count: number }>();
+  for (const receipt of purchases) {
+    const name = receipt.provider?.trim() || 'Unknown store';
+    const entry = stores.get(name) ?? { total: 0, count: 0 };
+    entry.total += receipt.totalPrice ?? 0;
+    entry.count++;
+    stores.set(name, entry);
+  }
+  const receiptTotal = purchases.reduce(
+    (sum, item) => sum + (item.totalPrice ?? 0),
+    0,
+  );
+  const pricedReceipts = purchases.filter(
+    (item) => item.totalPrice != null,
+  ).length;
   const newest = (a: Date | null, b: Date | null) =>
     (b?.getTime() ?? 0) - (a?.getTime() ?? 0);
   return {
@@ -84,10 +99,12 @@ export function summarizeActivity(
       (sum, item) => sum + (item.amount ?? 0),
       0,
     ),
-    receiptTotal: purchases.reduce(
-      (sum, item) => sum + (item.totalPrice ?? 0),
-      0,
-    ),
+    receiptTotal,
+    averageReceipt: pricedReceipts ? receiptTotal / pricedReceipts : null,
+    topStores: [...stores.entries()]
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 3)
+      .map(([name, entry]) => ({ name, ...entry })),
     discounts: purchases.reduce(
       (sum, item) => sum + (item.totalDiscount ?? 0),
       0,

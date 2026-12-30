@@ -126,40 +126,14 @@
   align-items: center;
   gap: 8px;
 }
-.select-control,
-.refresh-button,
 .unlock input {
   border: 1px solid var(--theme-border-strong);
   border-radius: 10px;
   background: var(--theme-surface);
   color: var(--theme-text-primary);
 }
-.select-control {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 10px;
-}
-.select-control select {
-  min-height: 40px;
-  max-width: 190px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.refresh-button {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  cursor: pointer;
-}
-.refresh-button:disabled {
-  opacity: 0.55;
-  cursor: wait;
+.period-select {
+  width: 200px;
 }
 .notice {
   margin: 0 0 12px;
@@ -237,6 +211,157 @@
   margin-top: 5px;
   color: var(--theme-text-secondary);
   font-size: 0.78rem;
+}
+.metric__comparison {
+  margin-top: 6px;
+  color: var(--theme-text-secondary);
+  font-size: 0.72rem;
+}
+
+.trend,
+.currency-breakdown {
+  margin-top: 18px;
+}
+.trend__heading {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.chart-toggle {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  background: var(--theme-surface-muted);
+}
+.chart-toggle button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--theme-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.chart-toggle button[aria-pressed='true'] {
+  background: var(--theme-accent-subtle);
+  color: var(--theme-accent);
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  color: var(--theme-text-secondary);
+  font-size: 0.82rem;
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.legend-dot--first,
+.chart-bar--first {
+  background: #238a83;
+}
+.legend-dot--second,
+.chart-bar--second {
+  background: #d58c40;
+}
+.chart-currency {
+  margin-left: auto;
+  font-weight: 700;
+}
+.chart-scale,
+.chart-note {
+  color: var(--theme-text-secondary);
+  font-size: 0.78rem;
+}
+.chart-scale {
+  margin: 14px 0 4px;
+}
+.chart-scroll,
+.table-scroll {
+  overflow-x: auto;
+}
+.chart {
+  display: grid;
+  grid-template-columns: repeat(var(--bucket-count), minmax(52px, 1fr));
+  gap: 4px;
+  min-width: calc(var(--bucket-count) * 56px);
+}
+.chart-column {
+  min-width: 0;
+  text-align: center;
+}
+.chart-bars {
+  display: flex;
+  height: 180px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--theme-border-strong);
+  background: repeating-linear-gradient(
+    to top,
+    var(--theme-border) 0 1px,
+    transparent 1px 25%
+  );
+}
+.chart-bar {
+  display: block;
+  width: min(20px, 34%);
+  border-radius: 4px 4px 0 0;
+}
+.chart-label {
+  display: block;
+  padding: 7px 0 0;
+  color: var(--theme-text-secondary);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.chart-note {
+  margin: 10px 0;
+}
+.chart-data,
+.store-summary {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+.chart-data summary,
+.store-summary summary {
+  color: var(--theme-accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.chart-data table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.chart-data th,
+.chart-data td {
+  padding: 8px;
+  border-bottom: 1px solid var(--theme-border);
+  text-align: left;
+}
+.currency-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--theme-border);
+  font-size: 0.85rem;
+}
+.currency-row:last-child {
+  border-bottom: 0;
 }
 
 .dashboard-grid {
@@ -574,11 +699,8 @@ input:focus-visible {
   .toolbar__controls {
     flex-wrap: wrap;
   }
-  .select-control {
-    min-width: 0;
-  }
-  .select-control select {
-    max-width: 155px;
+  .period-select {
+    width: min(100%, 220px);
   }
   .metrics {
     gap: 8px;
@@ -613,5 +735,11 @@ input:focus-visible {
   }
   .modules {
     margin-top: 20px;
+  }
+  .chart-bars {
+    height: 145px;
+  }
+  .chart-currency {
+    margin-left: 0;
   }
 }

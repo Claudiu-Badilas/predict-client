@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { AccessService } from '../../core/access/access.service';
 import { TopBarComponent } from '../../shared/components/top-bar/top-bar.component';
+import { DropdownSelectComponent } from '../../shared/components/dropdown-select/dropdown-select.component';
 import { LoanService } from '../loan/services/loan.service';
 import { RepaymentSchedule } from '../loan/models/loan.model';
 import {
@@ -27,17 +28,29 @@ import {
 import {
   currencyKey,
   formatMoney,
-  monthKey,
   summarizeActivity,
   transactionDate,
 } from './dashboard.utils';
+import {
+  buildChart,
+  ChartMode,
+  dashboardRange,
+  DashboardRange,
+  inRange,
+  previousRange,
+} from './dashboard-range.utils';
 
 type Source = 'transactions' | 'receipts' | 'loans';
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'p-home',
-  imports: [RouterLink, TopBarComponent, DashboardIconComponent],
+  imports: [
+    RouterLink,
+    TopBarComponent,
+    DashboardIconComponent,
+    DropdownSelectComponent,
+  ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,30 +72,64 @@ export class HomeComponent {
   });
   private readonly receipts = signal<ReceiptDomain[]>([]);
   private readonly loans = signal<RepaymentSchedule[]>([]);
-  private readonly periodChoice = signal<string | null>(null);
-  private readonly currencyChoice = signal<string | null>(null);
+  readonly rangeChoice = signal<DashboardRange>('three-months');
+  readonly chartMode = signal<ChartMode>('cash-flow');
+  private readonly today = signal(new Date());
+  readonly rangeOptions: { value: DashboardRange; label: string }[] = [
+    { value: 'last-month', label: 'Last month' },
+    { value: 'three-months', label: 'Last 3 months' },
+    { value: 'six-months', label: 'Last 6 months' },
+    { value: 'last-year', label: 'Last year' },
+    { value: 'all', label: 'All time' },
+  ];
+  readonly rangeLabels = this.rangeOptions.map((option) => option.label);
+  readonly selectedRangeLabel = computed(
+    () =>
+      this.rangeOptions.find((option) => option.value === this.rangeChoice())
+        ?.label ?? '',
+  );
   readonly loading = computed(() =>
     Object.values(this.status()).includes('loading'),
   );
   readonly hasErrors = computed(() =>
     Object.values(this.status()).includes('error'),
   );
-  readonly periods = computed(() => {
+  readonly range = computed(() =>
+    dashboardRange(this.rangeChoice(), this.today()),
+  );
+  readonly rangeLabel = computed(() => {
+    const { start, end } = this.range();
+    const last = new Date(end.getTime() - 1);
+    const label = (date: Date) =>
+      date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    return start
+      ? `${label(start)} – ${label(last)}`
+      : `Through ${label(last)}`;
+  });
+  readonly filteredData = computed(() => {
     const data = this.transactionData();
-    const months = [
-      ...data.transactions.map((item) => monthKey(transactionDate(item))),
-      ...data.economii.map((item) => monthKey(transactionDate(item))),
-      ...this.receipts().map((item) => monthKey(item.date)),
-    ].filter((value): value is string => value !== null);
-    return [...new Set(months)].sort().reverse();
+    const range = this.range();
+    return {
+      transactions: data.transactions.filter((item) =>
+        inRange(transactionDate(item), range),
+      ),
+      economii: data.economii.filter((item) =>
+        inRange(transactionDate(item), range),
+      ),
+      receipts: this.receipts().filter((item) => inRange(item.date, range)),
+    };
   });
   readonly currencies = computed(() => {
-    const data = this.transactionData();
+    const data = this.filteredData();
     const counts = new Map<string, number>();
     for (const item of [
       ...data.transactions,
       ...data.economii,
-      ...this.receipts(),
+      ...data.receipts,
     ]) {
       const code = currencyKey(item.currency);
       counts.set(code, (counts.get(code) ?? 0) + 1);
@@ -91,28 +138,68 @@ export class HomeComponent {
       (a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0),
     );
   });
-  readonly period = computed(() => {
-    const choice = this.periodChoice();
-    return choice && (choice === 'all' || this.periods().includes(choice))
-      ? choice
-      : (this.periods()[0] ?? 'all');
-  });
-  readonly currency = computed(() => {
-    const choice = this.currencyChoice();
-    return choice && this.currencies().includes(choice)
-      ? choice
-      : (this.currencies()[0] ?? 'Unspecified');
+  readonly currency = computed(() => this.currencies()[0] ?? 'Unspecified');
+  readonly currencySummaries = computed(() => {
+    const data = this.filteredData();
+    return this.currencies().map((currency) => ({
+      currency,
+      summary: summarizeActivity(
+        data.transactions,
+        data.economii,
+        data.receipts,
+        'all',
+        currency,
+      ),
+    }));
   });
   readonly summary = computed(() => {
-    const data = this.transactionData();
+    const data = this.filteredData();
     return summarizeActivity(
       data.transactions,
       data.economii,
-      this.receipts(),
-      this.period(),
+      data.receipts,
+      'all',
       this.currency(),
     );
   });
+  readonly chart = computed(() => {
+    const data = this.filteredData();
+    const currency = this.currency();
+    return buildChart(
+      data.transactions.filter(
+        (item) => currencyKey(item.currency) === currency,
+      ),
+      data.receipts.filter((item) => currencyKey(item.currency) === currency),
+      this.range(),
+      this.chartMode(),
+      this.today(),
+    );
+  });
+  readonly previousSummary = computed(() => {
+    const range = previousRange(this.range());
+    if (!range) return null;
+    const data = this.transactionData();
+    const summary = summarizeActivity(
+      data.transactions.filter((item) => inRange(transactionDate(item), range)),
+      [],
+      this.receipts().filter((item) => inRange(item.date, range)),
+      'all',
+      this.currency(),
+    );
+    return summary.transactionCount || summary.receiptCount ? summary : null;
+  });
+  readonly chartMax = computed(() =>
+    Math.max(
+      0,
+      ...this.chart().flatMap((bucket) => [bucket.first, bucket.second]),
+    ),
+  );
+
+  changeLabel(current: number, previous: number | undefined): string | null {
+    if (previous == null || previous === 0) return null;
+    const change = ((current - previous) / Math.abs(previous)) * 100;
+    return `${change > 0 ? '+' : ''}${change.toFixed(1)}% vs previous equal-length period`;
+  }
   readonly latestLoan = computed(
     () =>
       [...this.loans()].sort(
@@ -187,21 +274,9 @@ export class HomeComponent {
     this.refresh();
   }
 
-  selectPeriod(event: Event): void {
-    this.periodChoice.set((event.target as HTMLSelectElement).value);
-  }
-
-  selectCurrency(event: Event): void {
-    this.currencyChoice.set((event.target as HTMLSelectElement).value);
-  }
-
-  periodLabel(period: string): string {
-    if (period === 'all') return 'All time';
-    const [year, month] = period.split('-').map(Number);
-    return new Date(year, month - 1, 1).toLocaleDateString('en-GB', {
-      month: 'long',
-      year: 'numeric',
-    });
+  selectPeriod(label: string): void {
+    const option = this.rangeOptions.find((item) => item.label === label);
+    if (option) this.rangeChoice.set(option.value);
   }
 
   dateLabel(date: Date | null | undefined): string {
@@ -216,6 +291,7 @@ export class HomeComponent {
 
   refresh(): void {
     if (!this.hasAccess() || !this.access.hasValidAccessKey()) return;
+    this.today.set(new Date());
     this.requests.unsubscribe();
     this.requests = new Subscription();
     this.status.set({
