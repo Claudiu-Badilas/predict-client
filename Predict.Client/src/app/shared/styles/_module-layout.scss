@@ -30,6 +30,11 @@
     position: sticky;
     top: 0;
     z-index: 100;
+    // Cover the rounded corners and spacing around the sticky controls.
+    box-shadow:
+      0 0 0 8px var(--theme-background),
+      0 16px 0 8px var(--theme-background),
+      var(--theme-shadow);
   }
 
   main > .toolbar {
