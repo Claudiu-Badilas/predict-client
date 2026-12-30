@@ -1,3 +1,6 @@
+import { TestBed } from '@angular/core/testing';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { ReceiptDetailsModalComponent } from '../../../components/receipt-details-modal/receipt-details-modal.component';
 import { describe, expect, it, vi } from 'vitest';
 import { ReceiptDomain } from '../../../models/receipts-domain.model';
 import { expectComponentCreation } from 'src/app/testing/component-test-setup';
@@ -36,6 +39,25 @@ describe('MostCommonProductsComponent', () => {
 
   it('creates', () => {
     expectComponentCreation(MostCommonProductsComponent);
+  });
+
+  it('opens receipt details in a responsive modal', () => {
+    expectComponentCreation(MostCommonProductsComponent, (fixture) => {
+      const modal = TestBed.inject(NgbModal);
+      const instance = { receipt: undefined as ReceiptDomain | undefined, allowProductSelection: false };
+      const open = vi.spyOn(modal, 'open').mockReturnValue({
+        componentInstance: instance,
+        result: Promise.resolve(undefined),
+      } as unknown as NgbModalRef);
+      const selectedReceipt = receipt(1, 'Lidl', '2025-03-10', 20, []);
+      fixture.componentInstance.openReceipt(selectedReceipt);
+      expect(open).toHaveBeenCalledWith(
+        ReceiptDetailsModalComponent,
+        expect.objectContaining({ centered: true, scrollable: true }),
+      );
+      expect(instance.receipt).toBe(selectedReceipt);
+      expect(instance.allowProductSelection).toBe(true);
+    });
   });
 
   it('shows totals in the all, monthly, and yearly headers', () => {
@@ -197,9 +219,7 @@ describe('MostCommonProductsComponent', () => {
       component.selectProvider('  ');
       expect(component.selectedProvider()).toBeNull();
       component.selectProvider('Carrefour');
-      component.expandedReceiptId.set(2);
       component.selectProvider('Kaufland');
-      expect(component.expandedReceiptId()).toBeNull();
       component.clearProviderSelection();
       expect(component.filteredReceipts()).toHaveLength(4);
 
@@ -224,10 +244,6 @@ describe('MostCommonProductsComponent', () => {
       expect(component.formatDay(null)).toBe('');
       expect(component.formatDay(new Date(2025, 2, 10))).toContain('2025');
 
-      component.toggleReceipt(1);
-      expect(component.expandedReceiptId()).toBe(1);
-      component.toggleReceipt(1);
-      expect(component.expandedReceiptId()).toBeNull();
       const selectedProducts: string[] = [];
       component.productSelected.subscribe((name) =>
         selectedProducts.push(name),
@@ -267,16 +283,14 @@ describe('MostCommonProductsComponent', () => {
         .dispatchEvent(new Event('click'));
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain('Lidl');
+      const openReceipt = vi.spyOn(component, 'openReceipt').mockImplementation(() => {});
       fixture.nativeElement
         .querySelector('.receipt-row__toggle')
         .dispatchEvent(new Event('click'));
-      fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('Milk');
-      fixture.nativeElement
-        .querySelector('.receipt-product__select')
-        .dispatchEvent(new Event('click'));
-      fixture.detectChanges();
-      expect(component.expandedReceiptId()).toBe(10);
+      expect(openReceipt).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 10, provider: 'Lidl' }),
+      );
+      expect(fixture.nativeElement.querySelector('.receipt-details')).toBeNull();
       fixture.nativeElement
         .querySelector('.provider-logo-button')
         .dispatchEvent(new Event('click'));
@@ -292,9 +306,7 @@ describe('MostCommonProductsComponent', () => {
         .querySelector('.receipt-row__toggle')
         .dispatchEvent(new Event('click'));
       fixture.detectChanges();
-      expect(
-        fixture.nativeElement.querySelector('.receipt-details'),
-      ).toBeTruthy();
+      expect(openReceipt).toHaveBeenCalledTimes(2);
 
       fixture.componentRef.setInput('searchTerm', 'milk');
       fixture.detectChanges();

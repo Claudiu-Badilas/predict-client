@@ -1,9 +1,15 @@
 :host {
-  display: block;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
   color: var(--theme-text-primary);
 }
 
 .receipt-modal__header {
+  flex: 0 0 auto;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -47,6 +53,9 @@
 }
 
 .receipt-modal__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px 24px 24px;
 }
 
@@ -73,6 +82,35 @@
   min-height: 46px;
   border-top: 1px solid var(--theme-border);
   font-size: 0.8rem;
+}
+
+.receipt-modal__product-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+button.receipt-modal__product-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--theme-accent);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.receipt-modal__product-name:hover {
+  text-decoration: underline;
+}
+
+.receipt-modal__label {
+  display: none;
+}
+
+.receipt-modal__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .receipt-modal__product > :first-child {
@@ -128,21 +166,59 @@
   }
 
   .receipt-modal__body {
-    padding: 8px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 18px;
+  }
+
+  .receipt-modal__body > * {
+    flex: 0 0 auto;
+  }
+
+  .receipt-modal__total {
+    order: -1;
+    margin: 0;
+    padding: 0 0 16px;
+    border-top: 0;
+    border-bottom: 1px solid var(--theme-border);
+    font-size: 0.9rem;
   }
 
   .receipt-modal__columns,
   .receipt-modal__product {
-    grid-template-columns: minmax(0, 1fr) minmax(52px, auto) minmax(80px, auto);
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) 2rem 4.25rem 4.25rem;
+    gap: 6px;
   }
 
-  .receipt-modal__columns > :nth-child(3),
-  .receipt-modal__product > :nth-child(3) {
-    display: none;
+  .receipt-modal__columns {
+    font-size: 0.6rem;
   }
 
   .receipt-modal__product {
+    min-height: 36px;
+    padding: 6px 0;
     font-size: 0.74rem;
+  }
+
+  .receipt-modal__product-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  .receipt-modal__label,
+  .receipt-modal__currency,
+  .receipt-modal__unit {
+    display: none;
+  }
+
+  .receipt-modal__value {
+    white-space: nowrap;
+  }
+
+  .receipt-modal__adjustment {
+    padding-bottom: 4px;
   }
 }

@@ -14,6 +14,11 @@ import { ReceiptDomain } from '../../models/receipts-domain.model';
 export class ReceiptDetailsModalComponent {
   readonly activeModal = inject(NgbActiveModal);
   receipt!: ReceiptDomain;
+  allowProductSelection = false;
+
+  selectProduct(name: string): void {
+    this.activeModal.close({ productName: name });
+  }
 
   receiptTotal(): number {
     if (this.receipt.totalPrice !== null) return this.receipt.totalPrice;

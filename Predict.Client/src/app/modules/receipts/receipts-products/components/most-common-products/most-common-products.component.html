@@ -225,10 +225,7 @@
     </div>
   } @else {
     <ng-template #receiptRow let-receipt="receipt">
-      <article
-        class="receipt-row"
-        [class.receipt-row--expanded]="expandedReceiptId() === receipt.id"
-      >
+      <article class="receipt-row">
         <div class="receipt-row__main">
           <button
             type="button"
@@ -263,9 +260,8 @@
           <button
             type="button"
             class="receipt-row__toggle"
-            (click)="toggleReceipt(receipt.id)"
-            [attr.aria-expanded]="expandedReceiptId() === receipt.id"
-            [attr.aria-controls]="'receipt-details-' + receipt.id"
+            (click)="openReceipt(receipt)"
+            [attr.aria-label]="'View receipt details for ' + (receipt.provider || 'receipt')"
           >
             <span class="receipt-copy">
               <span class="receipt-heading">
@@ -309,73 +305,6 @@
           }
         </div>
 
-        @if (expandedReceiptId() === receipt.id) {
-          <div
-            class="receipt-details"
-            [id]="'receipt-details-' + receipt.id"
-            role="region"
-            [attr.aria-label]="receipt.provider + ' receipt details'"
-          >
-            <div class="receipt-details__heading">
-              <span>Product</span>
-              <span>Quantity</span>
-              <span>Unit price</span>
-              <span>Line total</span>
-            </div>
-            @for (product of receipt.products; track product.id) {
-              <div class="receipt-product">
-                <button
-                  type="button"
-                  class="receipt-product__name receipt-product__select"
-                  (click)="selectProduct(product.name)"
-                  [attr.aria-label]="'Search for products like ' + product.name"
-                  [title]="product.name"
-                >
-                  {{ product.name }}
-                </button>
-                <div class="receipt-product__meta">
-                  <span class="receipt-product__quantity">
-                    <span class="receipt-product__mobile-label">Quantity</span>
-                    <span class="receipt-product__value">
-                      {{ product.quantity }} {{ product.quantityType }}
-                    </span>
-                  </span>
-                  <span class="receipt-product__price">
-                    <span class="receipt-product__mobile-label"
-                      >Unit price</span
-                    >
-                    <span class="receipt-product__value">
-                      {{ product.price ?? 0 | numberFormat: '0.00' }}
-                      {{ receipt.currency || 'RON' }}
-                    </span>
-                  </span>
-                </div>
-                <strong class="receipt-product__total">
-                  <span class="receipt-product__mobile-label">Line total</span>
-                  <span class="receipt-product__value">
-                    {{
-                      (product.price ?? 0) * (product.quantity ?? 0)
-                        | numberFormat: '0.00'
-                    }}
-                    {{ receipt.currency || 'RON' }}
-                  </span>
-                </strong>
-              </div>
-            }
-            @if (!receipt.products.length) {
-              <div class="receipt-empty">No product details available.</div>
-            }
-            @if (receipt.totalDiscount > 0) {
-              <div class="receipt-adjustment">
-                <span>Discount</span>
-                <strong>
-                  -{{ receipt.totalDiscount | numberFormat: '0.00' }}
-                  {{ receipt.currency || 'RON' }}
-                </strong>
-              </div>
-            }
-          </div>
-        }
       </article>
     </ng-template>
 

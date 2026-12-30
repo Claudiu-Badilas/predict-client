@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ThemeService } from 'src/app/core/services/theme.service';
+import { ReceiptDetailsModalComponent } from '../../../components/receipt-details-modal/receipt-details-modal.component';
 import { TransactionDetailsModalComponent } from 'src/app/modules/transaction/components/transaction-details-modal/transaction-details-modal.component';
 import { TransactionDomain } from 'src/app/modules/transaction/models/transactions.model';
 import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
@@ -58,7 +59,6 @@ export class MostCommonProductsComponent {
   productSelected = output<string>();
   selectedProvider = signal<string | null>(null);
   expandedPeriods = signal<Record<string, boolean>>({});
-  expandedReceiptId = signal<number | null>(null);
   transactionIconPath = computed(
     () => `assets/icons/${this.themeService.iconTheme()}/wallet.svg`,
   );
@@ -273,12 +273,10 @@ export class MostCommonProductsComponent {
         ? null
         : provider.trim(),
     );
-    this.expandedReceiptId.set(null);
   }
 
   clearProviderSelection(): void {
     this.selectedProvider.set(null);
-    this.expandedReceiptId.set(null);
   }
 
   isProviderSelected(provider: string | null | undefined): boolean {
@@ -380,9 +378,20 @@ export class MostCommonProductsComponent {
       );
   });
 
-  toggleReceipt(receiptId: number): void {
-    this.expandedReceiptId.update((current) =>
-      current === receiptId ? null : receiptId,
+  openReceipt(receipt: ReceiptDomain): void {
+    const modal = this.modalService.open(ReceiptDetailsModalComponent, {
+      centered: true,
+      size: 'lg',
+      scrollable: true,
+      ariaLabelledBy: 'receipt-details-title',
+    });
+    modal.componentInstance.receipt = receipt;
+    modal.componentInstance.allowProductSelection = true;
+    void modal.result.then(
+      (result: { productName?: string } | undefined) => {
+        if (result?.productName) this.selectProduct(result.productName);
+      },
+      (): void => {},
     );
   }
 
