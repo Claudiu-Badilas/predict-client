@@ -1,14 +1,20 @@
-<div class="search-container">
-  <input
-    type="text"
-    class="search-box"
-    [value]="query()"
-    (input)="onInput($event)"
-    placeholder="Search..."
-  />
-  @if (query()) {
-    <button class="clear-btn" (click)="clear()" aria-label="Clear search">
-      ✕
-    </button>
+<div class="search-control" [class.search-control--labelled]="!!label()">
+  @if (label()) {
+    <label class="search-label" [for]="inputId()">{{ label() }}</label>
   }
+  <div class="search-container">
+    <input
+      [id]="inputId()"
+      type="text"
+      class="search-box"
+      [value]="query()"
+      (input)="onInput($event)"
+      placeholder="Search..."
+    />
+    @if (query()) {
+      <button class="clear-btn" (click)="clear()" aria-label="Clear search">
+        ✕
+      </button>
+    }
+  </div>
 </div>

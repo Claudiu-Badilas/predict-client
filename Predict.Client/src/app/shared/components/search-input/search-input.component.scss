@@ -1,3 +1,33 @@
+.search-control {
+  position: relative;
+  width: 100%;
+}
+
+.search-control--labelled {
+  padding-top: 8px;
+}
+
+.search-label {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  z-index: 1;
+  padding: 0 5px;
+  background: var(--theme-surface);
+  color: var(--theme-text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.search-control:focus-within .search-label {
+  color: var(--theme-accent);
+}
+
+.search-control--labelled .search-box {
+  border-radius: 10px;
+}
+
 .search-container {
   position: relative;
   width: 100%;

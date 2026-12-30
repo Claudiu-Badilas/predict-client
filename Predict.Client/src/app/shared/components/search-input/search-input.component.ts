@@ -18,6 +18,8 @@ import {
 export class SearchInputComponent {
   readonly search = output<string>();
   readonly value = input('');
+  readonly label = input('');
+  readonly inputId = input('search-input');
 
   readonly query = linkedSignal(() => this.value());
   private readonly destroyRef = inject(DestroyRef);

@@ -127,7 +127,7 @@
     </ng-template>
     <div class="receipt-periods" aria-label="Matching products">
       @if (viewMode() === 'all') {
-        <section class="receipt-period">
+        <section class="receipt-period receipt-period--expanded">
           <div class="period-header period-header--static">
             <span class="period-title">All</span>
             <ng-container
@@ -163,7 +163,7 @@
         </section>
       } @else {
         @for (period of matchingProductPeriods(); track period.id) {
-          <section class="receipt-period">
+          <section class="receipt-period" [class.receipt-period--expanded]="isPeriodExpanded(period.id)">
             <button
               type="button"
               class="period-header"
@@ -182,6 +182,21 @@
                   }
                 "
               />
+              <span class="expand-chevron" aria-hidden="true">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  [class.rotated]="isPeriodExpanded(period.id)"
+                >
+                  <path
+                    d="M4 6l4 4 4-4"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
             </button>
             @if (isPeriodExpanded(period.id)) {
               <div class="period-content" [id]="'period-content-' + period.id">
@@ -279,6 +294,7 @@
             </strong>
           </button>
           @if (matchingTransaction(receipt); as transaction) {
+
             <button
               type="button"
               class="transaction-details-button"
@@ -364,7 +380,7 @@
     </ng-template>
 
     @if (viewMode() === 'all') {
-      <section class="receipt-period" aria-label="All receipts">
+      <section class="receipt-period receipt-period--expanded" aria-label="All receipts">
         <div class="period-header period-header--static">
           <span class="period-title">All</span>
           <ng-container
@@ -394,7 +410,7 @@
     } @else {
       <div class="receipt-periods">
         @for (period of currentPeriods(); track period.id) {
-          <section class="receipt-period">
+          <section class="receipt-period" [class.receipt-period--expanded]="isPeriodExpanded(period.id)">
             <button
               type="button"
               class="period-header"
@@ -413,6 +429,21 @@
                   }
                 "
               />
+              <span class="expand-chevron" aria-hidden="true">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  [class.rotated]="isPeriodExpanded(period.id)"
+                >
+                  <path
+                    d="M4 6l4 4 4-4"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
             </button>
             @if (isPeriodExpanded(period.id)) {
               <div

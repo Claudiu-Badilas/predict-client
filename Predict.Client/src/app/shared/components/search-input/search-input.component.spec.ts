@@ -7,6 +7,18 @@ describe('SearchInputComponent', () => {
     expectComponentCreation(SearchInputComponent);
   });
 
+  it('associates the optional label with the search input', () => {
+    expectComponentCreation(SearchInputComponent, (fixture) => {
+      fixture.componentRef.setInput('label', 'Search');
+      fixture.componentRef.setInput('inputId', 'receipts-search');
+      fixture.detectChanges();
+      const label = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(label.textContent).toBe('Search');
+      expect(label.htmlFor).toBe(input.id);
+    });
+  });
+
   it('debounces input and clears the query immediately', () => {
     expectComponentCreation(SearchInputComponent, (fixture) => {
       vi.useFakeTimers();
