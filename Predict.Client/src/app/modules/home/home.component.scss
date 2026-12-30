@@ -23,7 +23,7 @@
   padding: 28px 36px;
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 20px;
-  background: linear-gradient(115deg, #123b46 0%, #145c65 57%, #237d77 100%);
+  background: var(--module-header-gradient);
   color: #fff;
 }
 

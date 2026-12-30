@@ -1,6 +1,7 @@
 :host {
   display: block;
   --module-padding-inline: clamp(14px, 2.5vw, 36px);
+  --module-header-gradient: linear-gradient(115deg, #123b46 0%, #145c65 60%, #237d77 100%);
 }
 
 @media (max-width: 768px) {
