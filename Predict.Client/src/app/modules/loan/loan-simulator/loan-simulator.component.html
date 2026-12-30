@@ -1,41 +1,47 @@
 <p-top-bar>
-  <ng-container module-navigation> </ng-container>
   <p-loan-insights topbar-actions />
 </p-top-bar>
 
-<div class="loan-controls-card mx-2 mb-2">
-  <div class="loan-controls-top-row">
-    <p-dropdown-select
-      class="loan-controls-select"
-      [items]="dropDownSelectOptions()"
-      [selectedItem]="selectedRepaymentScheduleName()"
-      placeholder="No Selection"
-      (selectionChange)="onDropdownSelected($event)"
-    />
-    <div class="loan-controls-toggle">
-      <p-platform-toggle
-        [config]="{
-          type: 'switch',
-          value: calculateRepaymentSchedules(),
-          ariaLabel: 'Dob 5.79% - Calculate repayment schedules',
-          label: 'Dob 5.79%',
-        }"
-        (toggleChange)="onCalculateRepaymentSchedulesChanged($event)"
+<main class="loan-page">
+  <header class="page-heading">
+    <h1>Loan simulator</h1>
+    <p>Explore repayment schedules and simulate early payments.</p>
+  </header>
+
+  <div class="loan-controls-card">
+    <div class="loan-controls-top-row">
+      <p-dropdown-select
+        class="loan-controls-select"
+        label="Loan selection"
+        [items]="dropDownSelectOptions()"
+        [selectedItem]="selectedRepaymentScheduleName()"
+        placeholder="No Selection"
+        (selectionChange)="onDropdownSelected($event)"
       />
+      <div class="loan-controls-toggle">
+        <p-platform-toggle
+          [config]="{
+            type: 'switch',
+            value: calculateRepaymentSchedules(),
+            ariaLabel: 'Dob 5.79% - Calculate repayment schedules',
+            label: 'Dob 5.79%',
+          }"
+          (toggleChange)="onCalculateRepaymentSchedulesChanged($event)"
+        />
+      </div>
     </div>
+    <p-simulation-combinations
+      [maxPayments]="selectedRepaymentScheduleBase()?.monthlyInstalments?.length"
+    >
+    </p-simulation-combinations>
   </div>
-  <p-simulation-combinations
-    [maxPayments]="selectedRepaymentScheduleBase()?.monthlyInstalments?.length"
-  >
-  </p-simulation-combinations>
-</div>
 
-<div class="m-2">
-  <p-loan-simulator-header
-    [monthlyInstalmentGroups]="monthlyInstalmentBatches()"
-  ></p-loan-simulator-header>
-
-  <p-loan-simulator-body-table
-    [monthlyInstalmentGroups]="monthlyInstalmentBatches()"
-  />
-</div>
+  <div class="loan-content">
+    <p-loan-simulator-header
+      [monthlyInstalmentGroups]="monthlyInstalmentBatches()"
+    />
+    <p-loan-simulator-body-table
+      [monthlyInstalmentGroups]="monthlyInstalmentBatches()"
+    />
+  </div>
+</main>

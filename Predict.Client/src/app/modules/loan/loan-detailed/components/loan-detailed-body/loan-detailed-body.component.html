@@ -1,10 +1,10 @@
-<div class="charts-container mb-2">
+<div class="charts-container">
   @if (chartBasePaymentChange() === 'pie-chart') {
     <p-highcharts-wrapper
       class="chart-wrapper"
       [chartOptions]="interestProgressPieChart()"
       ><ng-container p-highcharts-wrapper-content>
-        <div class="chart-toolbar my-2">
+        <div class="chart-toolbar">
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>
@@ -20,7 +20,7 @@
       [chartOptions]="loanMonthlyPaymentsChart()"
     >
       <ng-container p-highcharts-wrapper-content>
-        <div class="chart-toolbar my-2">
+        <div class="chart-toolbar">
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>
@@ -30,7 +30,7 @@
   } @else if (chartBasePaymentChange() === 'dot-bar-chart') {
     <p-highcharts-wrapper class="chart-wrapper" [chartOptions]="dotBarChart()">
       <ng-container p-highcharts-wrapper-content>
-        <div class="chart-toolbar my-2">
+        <div class="chart-toolbar">
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>
@@ -42,7 +42,7 @@
       class="chart-wrapper"
       [chartOptions]="interestProgressBarChart()"
       ><ng-container p-highcharts-wrapper-content>
-        <div class="chart-toolbar my-2">
+        <div class="chart-toolbar">
           <div class="chart-type-toggle">
             <ng-container *ngTemplateOutlet="chartTypeSelector"></ng-container>
           </div>

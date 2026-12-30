@@ -1,39 +1,44 @@
 <p-top-bar>
-  <ng-container module-navigation> </ng-container>
   <p-loan-insights topbar-actions />
 </p-top-bar>
 
-<div class="loan-controls-card mx-2 mb-2">
-  <div class="loan-controls-top-row">
-    <p-dropdown-select
-      class="loan-controls-select"
-      [items]="dropDownSelectOptions()"
-      [selectedItem]="selectedRepaymentScheduleName()"
-      placeholder="No Selection"
-      (selectionChange)="onDropdownSelected($event)"
-    />
-    <div class="loan-controls-toggle">
-      <p-platform-toggle
-        [config]="{
-          type: 'switch',
-          value: calculateRepaymentSchedules(),
-          ariaLabel: 'Dob 5.79% - Calculate repayment schedules',
-          label: 'Dob 5.79%',
-        }"
-        (toggleChange)="onCalculateRepaymentSchedulesChanged($event)"
-      />
-    </div>
-  </div>
-  <p-simulation-combinations
-    [maxPayments]="selectedOverviewSchedule()?.monthlyInstalments?.length"
-    [showCombinations]="includeSimulation()"
-  >
-  </p-simulation-combinations>
-</div>
+<main class="loan-page">
+  <header class="page-heading">
+    <h1>Loan details</h1>
+    <p>Review your repayment schedule and loan history.</p>
+  </header>
 
-<div class="m-2">
-  <div class="mb-2">
-    <p-loan-detailed-header />
+  <div class="loan-controls-card">
+    <div class="loan-controls-top-row">
+      <p-dropdown-select
+        class="loan-controls-select"
+        label="Loan selection"
+        [items]="dropDownSelectOptions()"
+        [selectedItem]="selectedRepaymentScheduleName()"
+        placeholder="No Selection"
+        (selectionChange)="onDropdownSelected($event)"
+      />
+      <div class="loan-controls-toggle">
+        <p-platform-toggle
+          [config]="{
+            type: 'switch',
+            value: calculateRepaymentSchedules(),
+            ariaLabel: 'Dob 5.79% - Calculate repayment schedules',
+            label: 'Dob 5.79%',
+          }"
+          (toggleChange)="onCalculateRepaymentSchedulesChanged($event)"
+        />
+      </div>
+    </div>
+    <p-simulation-combinations
+      [maxPayments]="selectedOverviewSchedule()?.monthlyInstalments?.length"
+      [showCombinations]="includeSimulation()"
+    >
+    </p-simulation-combinations>
   </div>
-  <p-loan-detailed-body />
-</div>
+
+  <div class="loan-content">
+    <p-loan-detailed-header />
+    <p-loan-detailed-body />
+  </div>
+</main>
