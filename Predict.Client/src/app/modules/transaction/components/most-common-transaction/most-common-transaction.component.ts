@@ -17,7 +17,6 @@ import {
 } from '../../models/transactions.model';
 import { TransactionFeedComponent } from '../transaction-feed/transaction-feed.component';
 import { DateRangePicker } from 'src/app/shared/components/date-range-picker/models/date-range-picker.model';
-import { PlatformToggleComponent } from 'src/app/shared/components/platform-toggle/platform-toggle.component';
 import { DropdownSelectComponent } from 'src/app/shared/components/dropdown-select/dropdown-select.component';
 import { ReceiptDomain } from 'src/app/modules/receipts/models/receipts-domain.model';
 
@@ -50,7 +49,6 @@ interface AccountOption {
     NumberFormatPipe,
     ScrollableDirective,
     TransactionFeedComponent,
-    PlatformToggleComponent,
     DropdownSelectComponent,
   ],
   templateUrl: './most-common-transaction.component.html',
@@ -72,7 +70,6 @@ export class MostCommonTransactionComponent {
   sortMode = signal<TransactionSort>('recent');
   selectedCategory = signal<TransactionCategory | null>(null);
   selectedProvider = signal<string | null>(null);
-  excludeInternalTransactions = signal(true);
   datasetChanged = output<string>();
   storageSettingsRequested = output<void>();
 
@@ -162,7 +159,7 @@ export class MostCommonTransactionComponent {
     const provider = this.selectedProvider()?.toLocaleLowerCase();
     return this.selectedTransaction().filter((transaction) => {
       if (
-        this.excludeInternalTransactions() &&
+        this.activeAccount()?.key === 'main' &&
         transaction.category === TransactionCategory.INTERNAL_TRANSFER
       )
         return false;
@@ -248,9 +245,7 @@ export class MostCommonTransactionComponent {
         const dateDifference =
           new Date(a.year, a.monthIndex!).getTime() -
           new Date(b.year, b.monthIndex!).getTime();
-        return this.sortMode() === 'oldest'
-          ? dateDifference
-          : -dateDifference;
+        return this.sortMode() === 'oldest' ? dateDifference : -dateDifference;
       });
   });
 
@@ -344,10 +339,19 @@ export class MostCommonTransactionComponent {
 
   totalTransactions = computed(() => this.filteredTransactions().length);
 
-  readonly accountLabels = computed(() => this.accountOptions().map((account) => account.label));
-  readonly sortOptions = ['Newest first', 'Oldest first', 'Highest amount', 'Lowest amount'];
-  private readonly sortModes: TransactionSort[] = ['recent', 'oldest', 'amount-desc', 'amount-asc'];
-  readonly selectedSortOption = computed(() => this.sortOptions[this.sortModes.indexOf(this.sortMode())]);
+  readonly accountLabels = computed(() =>
+    this.accountOptions().map((account) => account.label),
+  );
+  readonly sortOptions = ['Newest', 'Oldest', 'Highest', 'Lowest'];
+  private readonly sortModes: TransactionSort[] = [
+    'recent',
+    'oldest',
+    'amount-desc',
+    'amount-asc',
+  ];
+  readonly selectedSortOption = computed(
+    () => this.sortOptions[this.sortModes.indexOf(this.sortMode())],
+  );
 
   setSortOption(label: string): void {
     const mode = this.sortModes[this.sortOptions.indexOf(label)];
@@ -414,7 +418,12 @@ export class MostCommonTransactionComponent {
   }
 
   setSortMode(mode: string): void {
-    if (mode === 'recent' || mode === 'oldest' || mode === 'amount-desc' || mode === 'amount-asc') {
+    if (
+      mode === 'recent' ||
+      mode === 'oldest' ||
+      mode === 'amount-desc' ||
+      mode === 'amount-asc'
+    ) {
       this.sortMode.set(mode);
       this.scrollTransactionsToTop();
     }

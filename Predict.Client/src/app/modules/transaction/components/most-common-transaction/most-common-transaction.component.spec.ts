@@ -37,6 +37,31 @@ describe('MostCommonTransactionComponent', () => {
     expectComponentCreation(MostCommonTransactionComponent);
   });
 
+  it('excludes internal transfers only for the main account', () => {
+    expectComponentCreation(MostCommonTransactionComponent, (fixture) => {
+      fixture.componentRef.setInput('transactions', [
+        transaction(1, '2025-03-01', -20, { category: TransactionCategory.INTERNAL_TRANSFER }),
+        transaction(2, '2025-03-02', -30, {
+          account: 'Other',
+          category: TransactionCategory.INTERNAL_TRANSFER,
+        }),
+      ]);
+      fixture.componentRef.setInput('economiiTransactions', [
+        transaction(3, '2025-03-03', 20, {
+          account: '',
+          category: TransactionCategory.INTERNAL_TRANSFER,
+        }),
+      ]);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      expect(component.filteredTransactions()).toEqual([]);
+      component.selectedAccount.set('other');
+      expect(component.filteredTransactions().map((tx) => tx.id)).toEqual([2]);
+      component.selectedAccount.set('economii');
+      expect(component.filteredTransactions().map((tx) => tx.id)).toEqual([3]);
+    });
+  });
+
   it('filters, searches, sorts, groups, and emits transaction view changes', () => {
     expectComponentCreation(MostCommonTransactionComponent, (fixture) => {
       vi.stubGlobal(
@@ -211,15 +236,13 @@ describe('MostCommonTransactionComponent', () => {
       expect(component.searchTerm()).toBe('');
       expect(component.selectedProvider()).toBeNull();
 
-      component.excludeInternalTransactions.set(false);
       component.selectedAccount.set('unknown');
       expect(component.activeAccount()?.key).toBe('main');
-      expect(component.filteredTransactions().map((tx) => tx.id)).toContain(3);
+      expect(component.filteredTransactions().map((tx) => tx.id)).not.toContain(3);
       fixture.componentRef.setInput('viewMode', 'monthly');
       fixture.detectChanges();
       expect(component.currentPeriods().map((period) => period.title)).toEqual([
         'Mar 2025',
-        'Feb 2025',
         'Dec 2024',
       ]);
 

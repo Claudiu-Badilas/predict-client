@@ -16,17 +16,6 @@
           />
         </div>
 
-        <p-platform-toggle
-          class="exclude-internal-toggle"
-          [config]="{
-            type: 'switch',
-            value: excludeInternalTransactions(),
-            ariaLabel: 'Exclude internal transactions',
-            label: 'Exclude internal',
-          }"
-          (toggleChange)="excludeInternalTransactions.set($event)"
-        />
-
         <div class="filter-select period-control">
           <p-dropdown-select
             label="Group by"
@@ -52,46 +41,49 @@
           />
         </div>
 
-        <div class="search-field">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle
-              cx="8.8"
-              cy="8.8"
-              r="5.8"
-              stroke="currentColor"
-              stroke-width="1.7"
+        <div class="search-control">
+          <label for="transaction-search">Search</label>
+          <div class="search-field">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle
+                cx="8.8"
+                cy="8.8"
+                r="5.8"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="m13.2 13.2 4 4"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <input
+              id="transaction-search"
+              type="search"
+              placeholder="Search merchants, details, or categories"
+              [value]="searchTerm()"
+              (input)="onSearchInput($event)"
             />
-            <path
-              d="m13.2 13.2 4 4"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-            />
-          </svg>
-          <input
-            type="search"
-            placeholder="Search merchants, details, or categories"
-            aria-label="Search transactions"
-            [value]="searchTerm()"
-            (input)="onSearchInput($event)"
-          />
-          @if (searchTerm()) {
-            <button
-              type="button"
-              class="clear-search"
-              aria-label="Clear search"
-              (click)="clearSearch()"
-            >
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="m4 4 8 8m0-8-8 8"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                />
-              </svg>
-            </button>
-          }
+            @if (searchTerm()) {
+              <button
+                type="button"
+                class="clear-search"
+                aria-label="Clear search"
+                (click)="clearSearch()"
+              >
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="m4 4 8 8m0-8-8 8"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            }
+          </div>
         </div>
 
         <div class="sort-select">

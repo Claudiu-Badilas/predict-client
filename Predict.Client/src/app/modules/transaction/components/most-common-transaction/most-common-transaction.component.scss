@@ -1148,9 +1148,9 @@
   z-index: 3;
   display: grid;
   grid-template-columns:
-    minmax(140px, 0.8fr) minmax(165px, 0.8fr) minmax(150px, 0.8fr)
+    minmax(140px, 0.8fr) minmax(150px, 0.8fr)
     minmax(200px, 1fr) 210px 44px;
-  grid-template-areas: 'account exclude period search sort upload';
+  grid-template-areas: 'account period search sort upload';
   align-items: center;
   gap: 12px;
   margin-bottom: 18px;
@@ -1159,12 +1159,6 @@
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   box-shadow: var(--shadow-xs);
-}
-
-.exclude-internal-toggle {
-  grid-area: exclude;
-  display: block;
-  justify-self: center;
 }
 
 .transaction-upload-button {
@@ -1213,16 +1207,39 @@
   height: 44px;
 }
 
-.search-field {
+.search-control {
   grid-area: search;
+  position: relative;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.search-control label {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  z-index: 1;
+  padding: 0 5px;
+  background: var(--theme-surface);
+  color: var(--theme-text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.search-control:focus-within label {
+  color: var(--theme-accent);
+}
+
+.search-field {
   position: relative;
   display: flex;
   align-items: center;
   min-width: 0;
-  height: 44px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  background: var(--bg-subtle);
+  height: 40px;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  background: var(--theme-surface);
   color: var(--text-secondary);
   transition:
     border-color var(--transition-fast),
@@ -1493,29 +1510,18 @@
   .insights-toolbar {
     grid-template-columns: minmax(150px, 1.5fr) minmax(160px, 1fr) 210px 44px;
     grid-template-areas:
-      'account exclude sort upload'
+      'account sort sort upload'
       'period period period period'
       'search search search search';
-  }
-
-  .exclude-internal-toggle {
-    justify-self: start;
   }
 
   .period-control {
     grid-area: period;
   }
-  .search-field {
-    grid-area: search;
-  }
 }
 
 @media (max-width: 768px) {
   .insights-toolbar {
-    grid-template-columns: 44px repeat(3, minmax(0, 1fr)) 44px;
-    grid-template-areas:
-      'account account period period sort'
-      'exclude search search search upload';
     gap: 8px;
     margin-bottom: 10px;
     padding: 8px;
@@ -1528,15 +1534,6 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-  }
-
-  .exclude-internal-toggle {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: flex-start;
-    justify-self: stretch;
   }
 
   .period-control > span {
@@ -1557,9 +1554,6 @@
     justify-self: end;
   }
 
-  .search-field {
-    height: 46px;
-  }
 
   .toggle-field {
     width: 100%;
@@ -1881,18 +1875,16 @@
 
 @media (max-width: 768px) {
   .insights-toolbar {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 44px;
     grid-template-areas:
-      'account account period period'
-      'search search search upload'
-      'exclude exclude sort sort';
+      'account account period period upload'
+      'search search search sort sort';
     align-items: end;
     gap: 8px;
   }
 
   .sort-select { align-items: stretch; }
   .period-control { justify-content: center; }
-  .search-field { width: 100%; height: 44px; }
   .transaction-upload-button { justify-self: end; }
 
   .insights-toolbar ::ng-deep .dropdown-toggle-btn {
@@ -1901,22 +1893,6 @@
 
   .insights-toolbar ::ng-deep .dropdown-icon {
     margin-left: 4px;
-  }
-
-  .exclude-internal-toggle {
-    display: block;
-    width: 100%;
-    height: auto;
-    align-self: end;
-  }
-
-  .exclude-internal-toggle ::ng-deep .platform-toggle__field {
-    width: 100%;
-  }
-
-  .exclude-internal-toggle ::ng-deep .platform-toggle__switch-option {
-    flex: 1;
-    min-height: 32px;
   }
 }
 
@@ -1935,5 +1911,4 @@
 
 @media (max-width: 768px) {
   .period-control { justify-content: center; }
-  .exclude-internal-toggle { height: auto; }
 }

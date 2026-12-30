@@ -42,12 +42,23 @@ export class ReceiptsComponent {
   transactions = this.transactionsStore.transactions;
   receiptSortMode = signal<ReceiptSortMode>('newest');
   readonly periodOptions = ['All receipts', 'Month', 'Year'];
-  readonly sortOptions = ['Newest first', 'Oldest first', 'Highest amount', 'Lowest amount'];
-  private readonly sortModes: ReceiptSortMode[] = ['newest', 'oldest', 'amount-desc', 'amount-asc'];
+  readonly sortOptions = ['Newest ', 'Oldest ', 'Highest', 'Lowest'];
+  private readonly sortModes: ReceiptSortMode[] = [
+    'newest',
+    'oldest',
+    'amount-desc',
+    'amount-asc',
+  ];
   readonly selectedPeriodOption = computed(() =>
-    this.viewMode() === 'all' ? 'All receipts' : this.viewMode() === 'monthly' ? 'Month' : 'Year',
+    this.viewMode() === 'all'
+      ? 'All receipts'
+      : this.viewMode() === 'monthly'
+        ? 'Month'
+        : 'Year',
   );
-  readonly selectedSortOption = computed(() => this.sortOptions[this.sortModes.indexOf(this.receiptSortMode())]);
+  readonly selectedSortOption = computed(
+    () => this.sortOptions[this.sortModes.indexOf(this.receiptSortMode())],
+  );
 
   setPeriodOption(label: string): void {
     if (label === 'All receipts') this.onToggle('all');
@@ -85,7 +96,12 @@ export class ReceiptsComponent {
   }
 
   setSortMode(mode: string): void {
-    if (mode === 'newest' || mode === 'oldest' || mode === 'amount-desc' || mode === 'amount-asc') {
+    if (
+      mode === 'newest' ||
+      mode === 'oldest' ||
+      mode === 'amount-desc' ||
+      mode === 'amount-asc'
+    ) {
       this.receiptSortMode.set(mode);
     }
   }
