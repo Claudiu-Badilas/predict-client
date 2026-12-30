@@ -34,6 +34,10 @@ export class DropdownSelectComponent implements AfterViewInit, OnDestroy {
   readonly selectedItemInput = input('', { alias: 'selectedItem' });
   readonly selectedItem = linkedSignal(() => this.selectedItemInput());
   readonly placeholder = input('Select');
+  readonly label = input('');
+  readonly searchable = input(true);
+  readonly ariaLabel = input('');
+  readonly disabled = input(false);
   readonly dropUp = input<boolean>(false);
 
   readonly selectionChange = output<string>();
@@ -47,6 +51,7 @@ export class DropdownSelectComponent implements AfterViewInit, OnDestroy {
   readonly searchTerm = signal('');
   readonly isOpen = signal(false);
   readonly filteredItems = computed(() => {
+    if (!this.searchable()) return this.items();
     const searchTerm = this.searchTerm().trim().toLowerCase();
     if (!searchTerm) return this.items();
     return this.items().filter((item) =>
@@ -116,6 +121,7 @@ export class DropdownSelectComponent implements AfterViewInit, OnDestroy {
 
   toggleDropdown(event: Event) {
     event.stopPropagation();
+    if (this.disabled()) return;
     if (this.isOpen()) {
       this.closeDropdown();
     } else {
@@ -129,6 +135,12 @@ export class DropdownSelectComponent implements AfterViewInit, OnDestroy {
     this.isOpen.set(true);
     this.overlayRef.attach(this.portal);
     this.updateDropdownWidth();
+    const overlayElement = this.overlayRef.overlayElement;
+    const focusTarget = this.searchable()
+      ? overlayElement?.querySelector?.<HTMLElement>('.search-input')
+      : overlayElement?.querySelector?.<HTMLElement>('.dropdown-item-custom.selected') ??
+        overlayElement?.querySelector?.<HTMLElement>('.dropdown-item-custom');
+    focusTarget?.focus();
   }
 
   closeDropdown() {
@@ -152,15 +164,25 @@ export class DropdownSelectComponent implements AfterViewInit, OnDestroy {
   }
 
   selectItem(item: string) {
-    this.selectedItem.set(item);
-    this.selectionChange.emit(item);
+    if (item !== this.selectedItem()) {
+      this.selectedItem.set(item);
+      this.selectionChange.emit(item);
+    }
     this.searchTerm.set('');
     this.closeDropdown();
+    this.dropdownToggle().nativeElement.focus();
+  }
+
+  closeFromKeyboard(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeDropdown();
+    this.dropdownToggle().nativeElement.focus();
   }
 
   onSearchKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
-      this.closeDropdown();
+      this.closeFromKeyboard(event);
     }
     event.stopPropagation();
   }

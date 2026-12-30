@@ -8,8 +8,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { ReceiptsStore } from 'src/app/modules/receipts/stores/receipts.store';
 import { TransactionsStore } from 'src/app/modules/transaction/stores/transactions.store';
-import { PlatformToggleComponent } from 'src/app/shared/components/platform-toggle/platform-toggle.component';
 import { SearchInputComponent } from 'src/app/shared/components/search-input/search-input.component';
+import { DropdownSelectComponent } from 'src/app/shared/components/dropdown-select/dropdown-select.component';
 import { TopBarComponent } from 'src/app/shared/components/top-bar/top-bar.component';
 import {
   MostCommonProductsComponent,
@@ -21,8 +21,8 @@ import { ReceiptInsightsComponent } from './components/receipt-insights/receipt-
   selector: 'p-receipts',
   imports: [
     CommonModule,
-    PlatformToggleComponent,
     SearchInputComponent,
+    DropdownSelectComponent,
     TopBarComponent,
     MostCommonProductsComponent,
     ReceiptInsightsComponent,
@@ -41,26 +41,24 @@ export class ReceiptsComponent {
   receipts = this.receiptsStore.availableReceipts;
   transactions = this.transactionsStore.transactions;
   receiptSortMode = signal<ReceiptSortMode>('newest');
-  sortLabel = computed(() =>
-    this.receiptSortMode().startsWith('amount') ? 'Amount' : 'Date',
+  readonly periodOptions = ['All receipts', 'Month', 'Year'];
+  readonly sortOptions = ['Newest first', 'Oldest first', 'Highest amount', 'Lowest amount'];
+  private readonly sortModes: ReceiptSortMode[] = ['newest', 'oldest', 'amount-desc', 'amount-asc'];
+  readonly selectedPeriodOption = computed(() =>
+    this.viewMode() === 'all' ? 'All receipts' : this.viewMode() === 'monthly' ? 'Month' : 'Year',
   );
-  sortIsAscending = computed(
-    () =>
-      this.receiptSortMode() === 'oldest' ||
-      this.receiptSortMode() === 'amount-asc',
-  );
-  sortButtonLabel = computed(() => {
-    switch (this.receiptSortMode()) {
-      case 'newest':
-        return 'Date descending, newest first. Click for date ascending.';
-      case 'oldest':
-        return 'Date ascending, oldest first. Click for amount descending.';
-      case 'amount-desc':
-        return 'Amount descending, largest first. Click for amount ascending.';
-      case 'amount-asc':
-        return 'Amount ascending, smallest first. Click for date descending.';
-    }
-  });
+  readonly selectedSortOption = computed(() => this.sortOptions[this.sortModes.indexOf(this.receiptSortMode())]);
+
+  setPeriodOption(label: string): void {
+    if (label === 'All receipts') this.onToggle('all');
+    else if (label === 'Month') this.onToggle('monthly');
+    else if (label === 'Year') this.onToggle('yearly');
+  }
+
+  setSortOption(label: string): void {
+    const mode = this.sortModes[this.sortOptions.indexOf(label)];
+    if (mode) this.setSortMode(mode);
+  }
 
   readonly selectedViewLabel = computed(() => {
     const viewMode = this.viewMode();
@@ -86,25 +84,16 @@ export class ReceiptsComponent {
     );
   }
 
+  setSortMode(mode: string): void {
+    if (mode === 'newest' || mode === 'oldest' || mode === 'amount-desc' || mode === 'amount-asc') {
+      this.receiptSortMode.set(mode);
+    }
+  }
+
   toggleAmountSort(): void {
     this.receiptSortMode.update((mode) =>
       mode === 'amount-desc' ? 'amount-asc' : 'amount-desc',
     );
-  }
-
-  cycleSortMode(): void {
-    this.receiptSortMode.update((mode) => {
-      switch (mode) {
-        case 'newest':
-          return 'oldest';
-        case 'oldest':
-          return 'amount-desc';
-        case 'amount-desc':
-          return 'amount-asc';
-        case 'amount-asc':
-          return 'newest';
-      }
-    });
   }
 
   handleRangeChange(value: any): void {

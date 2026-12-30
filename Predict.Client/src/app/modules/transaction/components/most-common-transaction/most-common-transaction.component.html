@@ -3,16 +3,18 @@
   <div class="content-area">
     <div class="scroll-container">
       <div class="insights-toolbar" aria-label="Transaction view controls">
-        <p-platform-toggle
-          class="dataset-toggle"
-          [config]="{
-            type: 'toolbar',
-            options: accountOptions().map((account) => account.label),
-            selected: activeAccount()?.label ?? null,
-            ariaLabel: 'Transaction account',
-          }"
-          (selectionChange)="setDataset($event)"
-        />
+        <div class="filter-select dataset-toggle">
+          <p-dropdown-select
+            label="Account"
+            [searchable]="false"
+            [items]="accountLabels()"
+            [selectedItem]="activeAccount()?.label ?? ''"
+            [disabled]="!accountLabels().length"
+            placeholder="Select account"
+            ariaLabel="Account"
+            (selectionChange)="setDataset($event)"
+          />
+        </div>
 
         <p-platform-toggle
           class="exclude-internal-toggle"
@@ -25,25 +27,24 @@
           (toggleChange)="excludeInternalTransactions.set($event)"
         />
 
-        <div class="period-control">
-          <p-platform-toggle
-            class="period-switch"
-            [config]="{
-              type: 'toolbar',
-              options: ['All', 'Month', 'Year'],
-              selected:
-                viewMode() === 'all'
-                  ? 'All'
-                  : viewMode() === 'monthly'
-                    ? 'Month'
-                    : 'Year',
-              ariaLabel: 'Choose transaction period',
-            }"
+        <div class="filter-select period-control">
+          <p-dropdown-select
+            label="Group by"
+            [searchable]="false"
+            [items]="['All activity', 'Month', 'Year']"
+            [selectedItem]="
+              viewMode() === 'all'
+                ? 'All activity'
+                : viewMode() === 'monthly'
+                  ? 'Month'
+                  : 'Year'
+            "
+            ariaLabel="Group by"
             (selectionChange)="
               setViewModeFromToggle(
-                $event.toLowerCase() === 'all'
+                $event === 'All activity'
                   ? 'all'
-                  : $event.toLowerCase() === 'month'
+                  : $event === 'Month'
                     ? 'monthly'
                     : 'yearly'
               )
@@ -93,34 +94,15 @@
           }
         </div>
 
-        <div class="toggle-field sort-field--order">
-          <div
-            class="transaction-sort-controls"
-            role="group"
-            aria-label="Sort transactions"
-          >
-            <button
-              type="button"
-              class="transaction-sort-button transaction-sort-button--active"
-              [attr.aria-label]="sortButtonLabel()"
-              [title]="sortButtonLabel()"
-              (click)="cycleSortMode()"
-            >
-              <span class="transaction-sort-label--full">{{ sortLabel() }}</span>
-              <span class="transaction-sort-label--compact">{{
-                sortLabel() === 'Amount' ? 'Amt' : 'Date'
-              }}</span>
-              @if (sortIsAscending()) {
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 13V3m0 0L4 7m4-4 4 4" />
-                </svg>
-              } @else {
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 3v10m0 0 4-4m-4 4-4-4" />
-                </svg>
-              }
-            </button>
-          </div>
+        <div class="sort-select">
+          <p-dropdown-select
+            label="Sort by"
+            [searchable]="false"
+            [items]="sortOptions"
+            [selectedItem]="selectedSortOption()"
+            ariaLabel="Sort transactions"
+            (selectionChange)="setSortOption($event)"
+          />
         </div>
 
         <button
@@ -171,9 +153,7 @@
                     <span class="header-count">{{ totalTransactions() }}</span>
 
                     @if (totalIncome() > 0) {
-                      <span
-                        class="stat-tag stat-income"
-                      >
+                      <span class="stat-tag stat-income">
                         <span class="stat-value">{{
                           totalIncome() | numberFormat: '0.00'
                         }}</span>
@@ -181,9 +161,7 @@
                     }
 
                     @if (totalExpense() > 0) {
-                      <span
-                        class="stat-tag stat-expense"
-                      >
+                      <span class="stat-tag stat-expense">
                         <span class="stat-value">{{
                           totalExpense() | numberFormat: '0.00'
                         }}</span>
@@ -268,9 +246,7 @@
                       }}</span>
 
                       @if (period.totalIncome > 0) {
-                        <span
-                          class="stat-tag stat-income"
-                        >
+                        <span class="stat-tag stat-income">
                           <span class="stat-value">{{
                             period.totalIncome | numberFormat: '0.00'
                           }}</span>
@@ -278,9 +254,7 @@
                       }
 
                       @if (period.totalExpense > 0) {
-                        <span
-                          class="stat-tag stat-expense"
-                        >
+                        <span class="stat-tag stat-expense">
                           <span class="stat-value">{{
                             period.totalExpense | numberFormat: '0.00'
                           }}</span>

@@ -5,7 +5,7 @@
 .transaction-feed {
   display: flex;
   flex-direction: column;
-  gap: var(--theme-list-row-gap);
+  gap: max(8px, var(--theme-list-row-gap));
 }
 
 .show-more-transactions {
@@ -32,7 +32,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--theme-border);
-  border-radius: var(--theme-list-row-radius);
+  border-radius: 12px;
   background: var(--theme-surface);
   transition:
     border-color 0.16s ease,
@@ -41,7 +41,7 @@
 
 .transaction-row:hover,
 .transaction-row:focus-within {
-  border-color: var(--theme-border-strong);
+  border-color: color-mix(in srgb, var(--theme-accent) 35%, var(--theme-border));
   background: var(--theme-table-row-hover);
 }
 

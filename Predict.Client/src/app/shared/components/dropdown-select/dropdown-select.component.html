@@ -1,8 +1,23 @@
-<div class="dropdown-container" #dropdownContainer>
+<div
+  class="dropdown-container"
+  [class.dropdown-container--labelled]="!!label()"
+  [class.dropdown-container--open]="isOpen()"
+  #dropdownContainer
+>
+  @if (label()) {
+    <span class="dropdown-label" aria-hidden="true">{{ label() }}</span>
+  }
   <button
     class="btn dropdown-toggle-btn w-100 text-left d-flex justify-content-between align-items-center"
     [class.filled]="selectedItem()"
     [class.open]="isOpen()"
+    [disabled]="disabled()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-label]="
+      ariaLabel() || label()
+        ? (ariaLabel() || label()) + ': ' + (selectedItem() || placeholder())
+        : null
+    "
     type="button"
     #dropdownToggle
     (click)="toggleDropdown($event)"
@@ -32,41 +47,44 @@
       class="dropdown-menu-custom"
       [class.dropup]="dropUp()"
       (click)="$event.stopPropagation()"
+      (keydown.escape)="closeFromKeyboard($event)"
     >
-      <!-- Search Input -->
-      <div class="search-wrapper">
-        <svg
-          class="search-icon"
-          width="14"
-          height="14"
-          viewBox="0 0 14 14"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M6.5 11C8.98528 11 11 8.98528 11 6.5C11 4.01472 8.98528 2 6.5 2C4.01472 2 2 4.01472 2 6.5C2 8.98528 4.01472 11 6.5 11Z"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
+      @if (searchable()) {
+        <!-- Search Input -->
+        <div class="search-wrapper">
+          <svg
+            class="search-icon"
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6.5 11C8.98528 11 11 8.98528 11 6.5C11 4.01472 8.98528 2 6.5 2C4.01472 2 2 4.01472 2 6.5C2 8.98528 4.01472 11 6.5 11Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M12 12L10 10"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search items..."
+            aria-label="Search dropdown options"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+            (click)="$event.stopPropagation()"
+            (keydown)="onSearchKeydown($event)"
           />
-          <path
-            d="M12 12L10 10"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-          />
-        </svg>
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Search items..."
-          [ngModel]="searchTerm()"
-          (ngModelChange)="searchTerm.set($event)"
-          (click)="$event.stopPropagation()"
-          (keydown)="onSearchKeydown($event)"
-        />
-      </div>
-
+        </div>
+      }
       <div class="options-scrollable-container">
         @if (filteredItems().length === 0) {
           <div class="no-results">
@@ -92,6 +110,7 @@
               class="dropdown-item-custom"
               (click)="selectItem(item)"
               [class.selected]="item === selectedItem()"
+              [attr.aria-pressed]="item === selectedItem()"
               type="button"
             >
               <span>{{ item }}</span>

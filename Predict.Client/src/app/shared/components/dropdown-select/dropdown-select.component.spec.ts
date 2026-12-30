@@ -28,6 +28,11 @@ describe('DropdownSelectComponent', () => {
       ]);
       component.searchTerm.set('  RO ');
       expect(component.filteredItems()).toEqual(['Groceries']);
+      fixture.componentRef.setInput('searchable', false);
+      fixture.detectChanges();
+      expect(component.filteredItems()).toEqual(['Rent', 'Groceries', 'Utilities']);
+      fixture.componentRef.setInput('searchable', true);
+      fixture.detectChanges();
 
       const stopPropagation = vi.fn();
       component.toggleDropdown({ stopPropagation } as unknown as Event);
@@ -48,6 +53,7 @@ describe('DropdownSelectComponent', () => {
       component.searchTerm.set('rent');
       component.onSearchKeydown({
         key: 'Escape',
+        preventDefault: vi.fn(),
         stopPropagation,
       } as unknown as KeyboardEvent);
       expect(component.isOpen()).toBe(false);

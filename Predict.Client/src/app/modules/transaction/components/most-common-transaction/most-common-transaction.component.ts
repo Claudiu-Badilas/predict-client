@@ -18,6 +18,7 @@ import {
 import { TransactionFeedComponent } from '../transaction-feed/transaction-feed.component';
 import { DateRangePicker } from 'src/app/shared/components/date-range-picker/models/date-range-picker.model';
 import { PlatformToggleComponent } from 'src/app/shared/components/platform-toggle/platform-toggle.component';
+import { DropdownSelectComponent } from 'src/app/shared/components/dropdown-select/dropdown-select.component';
 import { ReceiptDomain } from 'src/app/modules/receipts/models/receipts-domain.model';
 
 type TransactionSort = 'recent' | 'oldest' | 'amount-asc' | 'amount-desc';
@@ -50,6 +51,7 @@ interface AccountOption {
     ScrollableDirective,
     TransactionFeedComponent,
     PlatformToggleComponent,
+    DropdownSelectComponent,
   ],
   templateUrl: './most-common-transaction.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,24 +70,6 @@ export class MostCommonTransactionComponent {
   searchTerm = signal('');
   selectedAccount = signal('');
   sortMode = signal<TransactionSort>('recent');
-  sortLabel = computed(() =>
-    this.sortMode().startsWith('amount') ? 'Amount' : 'Date',
-  );
-  sortIsAscending = computed(
-    () => this.sortMode() === 'oldest' || this.sortMode() === 'amount-asc',
-  );
-  sortButtonLabel = computed(() => {
-    switch (this.sortMode()) {
-      case 'recent':
-        return 'Date descending, newest first. Click for date ascending.';
-      case 'oldest':
-        return 'Date ascending, oldest first. Click for amount descending.';
-      case 'amount-desc':
-        return 'Amount descending, largest first. Click for amount ascending.';
-      case 'amount-asc':
-        return 'Amount ascending, smallest first. Click for date descending.';
-    }
-  });
   selectedCategory = signal<TransactionCategory | null>(null);
   selectedProvider = signal<string | null>(null);
   excludeInternalTransactions = signal(true);
@@ -360,6 +344,16 @@ export class MostCommonTransactionComponent {
 
   totalTransactions = computed(() => this.filteredTransactions().length);
 
+  readonly accountLabels = computed(() => this.accountOptions().map((account) => account.label));
+  readonly sortOptions = ['Newest first', 'Oldest first', 'Highest amount', 'Lowest amount'];
+  private readonly sortModes: TransactionSort[] = ['recent', 'oldest', 'amount-desc', 'amount-asc'];
+  readonly selectedSortOption = computed(() => this.sortOptions[this.sortModes.indexOf(this.sortMode())]);
+
+  setSortOption(label: string): void {
+    const mode = this.sortModes[this.sortOptions.indexOf(label)];
+    if (mode) this.setSortMode(mode);
+  }
+
   selectCategory(category: TransactionCategory): void {
     this.selectedCategory.set(
       this.selectedCategory() === category ? null : category,
@@ -419,26 +413,17 @@ export class MostCommonTransactionComponent {
     this.scrollTransactionsToTop();
   }
 
+  setSortMode(mode: string): void {
+    if (mode === 'recent' || mode === 'oldest' || mode === 'amount-desc' || mode === 'amount-asc') {
+      this.sortMode.set(mode);
+      this.scrollTransactionsToTop();
+    }
+  }
+
   toggleAmountSort(): void {
     this.sortMode.update((mode) =>
       mode === 'amount-desc' ? 'amount-asc' : 'amount-desc',
     );
-    this.scrollTransactionsToTop();
-  }
-
-  cycleSortMode(): void {
-    this.sortMode.update((mode) => {
-      switch (mode) {
-        case 'recent':
-          return 'oldest';
-        case 'oldest':
-          return 'amount-desc';
-        case 'amount-desc':
-          return 'amount-asc';
-        case 'amount-asc':
-          return 'recent';
-      }
-    });
     this.scrollTransactionsToTop();
   }
 
