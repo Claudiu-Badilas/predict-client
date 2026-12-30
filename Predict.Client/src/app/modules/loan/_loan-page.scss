@@ -61,6 +61,12 @@
   font-size: 0.9rem;
 }
 
+.sticky-controls > p-loan-simulator-header,
+.sticky-controls > p-loan-detailed-header {
+  display: block;
+  margin-top: 8px;
+}
+
 .loan-content {
   display: flow-root;
   min-width: 0;
