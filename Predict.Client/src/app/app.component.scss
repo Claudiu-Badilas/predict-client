@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  --module-padding-inline: clamp(14px, 2.5vw, 36px);
+}
+
 ::ng-deep .tooltip-inner {
   max-width: 320px;
   text-align: left;

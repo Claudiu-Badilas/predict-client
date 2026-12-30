@@ -5,7 +5,7 @@
 <main class="loan-page">
   <header class="page-heading">
     <h1>Loan simulator</h1>
-    <p>Explore repayment schedules and simulate early payments.</p>
+    <p>Explore repayment schedules and simulate payments.</p>
   </header>
 
   <div class="loan-controls-card">
@@ -31,7 +31,9 @@
       </div>
     </div>
     <p-simulation-combinations
-      [maxPayments]="selectedRepaymentScheduleBase()?.monthlyInstalments?.length"
+      [maxPayments]="
+        selectedRepaymentScheduleBase()?.monthlyInstalments?.length
+      "
     >
     </p-simulation-combinations>
   </div>

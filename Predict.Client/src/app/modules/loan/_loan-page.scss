@@ -9,7 +9,8 @@
   box-sizing: border-box;
   width: min(100%, 1440px);
   margin-inline: auto;
-  padding: 20px clamp(14px, 2.5vw, 36px) 32px;
+  padding-block: 20px 32px;
+  padding-inline: var(--module-padding-inline, 24px);
   color: var(--theme-text-primary);
 }
 
