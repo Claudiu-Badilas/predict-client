@@ -14,6 +14,7 @@ import { NumberFormatPipe } from 'src/app/shared/pipes/number-format.pipe';
 import {
   TransactionCategory,
   TransactionDomain,
+  isIgnoredTransaction,
 } from '../../models/transactions.model';
 import { TransactionFeedComponent } from '../transaction-feed/transaction-feed.component';
 import { DateRangePicker } from 'src/app/shared/components/date-range-picker/models/date-range-picker.model';
@@ -135,8 +136,16 @@ export class MostCommonTransactionComponent {
       .filter((transaction) => this.matchesSearch(transaction));
   });
 
+  ignoreInternalTransfers = computed(() => this.activeAccount()?.key === 'main');
+
+  private readonly includedTransactions = computed(() =>
+    this.filteredTransactions().filter(
+      (transaction) => !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
+    ),
+  );
+
   economiiTotal = computed(() =>
-    this.filteredTransactions().reduce(
+    this.includedTransactions().reduce(
       (total, transaction) => total + (transaction.amount ?? 0),
       0,
     ),
@@ -158,11 +167,6 @@ export class MostCommonTransactionComponent {
     const category = this.selectedCategory();
     const provider = this.selectedProvider()?.toLocaleLowerCase();
     return this.selectedTransaction().filter((transaction) => {
-      if (
-        this.activeAccount()?.key === 'main' &&
-        transaction.category === TransactionCategory.INTERNAL_TRANSFER
-      )
-        return false;
       if (category && transaction.category !== category) return false;
       if (provider) {
         const transactionProvider = (
@@ -281,12 +285,15 @@ export class MostCommonTransactionComponent {
   });
 
   private processTransactions(txs: TransactionDomain[]) {
-    const totalIncome = txs
+    const included = txs.filter(
+      (transaction) => !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
+    );
+    const totalIncome = included
       .filter((t) => (t.amount ?? 0) > 0)
       .reduce((s, t) => s + (t.amount ?? 0), 0);
 
     const totalExpense = Math.abs(
-      txs
+      included
         .filter((t) => (t.amount ?? 0) < 0)
         .reduce((s, t) => s + (t.amount ?? 0), 0),
     );
@@ -295,7 +302,7 @@ export class MostCommonTransactionComponent {
       totalIncome,
       totalExpense,
       difference: totalIncome - totalExpense,
-      transactionCount: txs.length,
+      transactionCount: included.length,
       transactions: this.sortTransactionRecords(txs),
     };
   }
@@ -324,20 +331,20 @@ export class MostCommonTransactionComponent {
 
   totalIncome = computed(
     () =>
-      this.filteredTransactions()
-        ?.filter((tx) => (tx.amount ?? 0) > 0)
+      this.includedTransactions()
+        .filter((tx) => (tx.amount ?? 0) > 0)
         .reduce((s, tx) => s + (tx.amount ?? 0), 0) ?? 0,
   );
 
   totalExpense = computed(() =>
     Math.abs(
-      this.filteredTransactions()
-        ?.filter((tx) => (tx.amount ?? 0) < 0)
+      this.includedTransactions()
+        .filter((tx) => (tx.amount ?? 0) < 0)
         .reduce((s, tx) => s + (tx.amount ?? 0), 0) ?? 0,
     ),
   );
 
-  totalTransactions = computed(() => this.filteredTransactions().length);
+  totalTransactions = computed(() => this.includedTransactions().length);
 
   readonly accountLabels = computed(() =>
     this.accountOptions().map((account) => account.label),

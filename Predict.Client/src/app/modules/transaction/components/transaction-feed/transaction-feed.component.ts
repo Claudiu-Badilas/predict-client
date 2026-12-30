@@ -16,6 +16,7 @@ import { ThemeService } from 'src/app/core/services/theme.service';
 import {
   TransactionCategory,
   TransactionDomain,
+  isIgnoredTransaction,
 } from '../../models/transactions.model';
 
 @Component({
@@ -32,6 +33,11 @@ export class TransactionFeedComponent {
   private readonly visibleCount = signal(this.pageSize);
   transactions = input<TransactionDomain[]>([]);
   receipts = input<ReceiptDomain[]>([]);
+  ignoreInternalTransfers = input(false);
+
+  isIgnored(transaction: TransactionDomain): boolean {
+    return isIgnoredTransaction(transaction, this.ignoreInternalTransfers());
+  }
   visibleTransactions = computed(() =>
     this.transactions().slice(0, this.visibleCount()),
   );

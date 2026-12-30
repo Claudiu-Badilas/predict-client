@@ -34,6 +34,7 @@ describe('TransactionInsightsComponent', () => {
             provider: null,
             ...overrides,
           }) as TransactionDomain;
+        fixture.componentRef.setInput('ignoreInternalTransfers', true);
         fixture.componentRef.setInput('transactions', [
           transaction({
             completionDate: new Date(2025, 4, 15),
@@ -116,6 +117,8 @@ describe('TransactionInsightsComponent', () => {
         expect(stories[2].largestPurchase).toContain('at Service Store');
         expect(stories[3].largestPurchase).not.toContain(' at ');
 
+        fixture.componentRef.setInput('ignoreInternalTransfers', false);
+        expect(fixture.componentInstance.insightStories()[0].transactionCount).toBe(8);
         fixture.componentRef.setInput('showEconomii', true);
         fixture.componentRef.setInput('economiiTransactions', [
           transaction({

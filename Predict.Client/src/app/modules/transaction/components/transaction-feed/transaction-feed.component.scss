@@ -331,3 +331,44 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.transaction-row--ignored {
+  background: var(--theme-surface-muted);
+}
+
+.transaction-row--ignored .merchant-mark,
+.transaction-row--ignored .merchant-line,
+.transaction-row--ignored .transaction-description,
+.transaction-row--ignored .transaction-amount {
+  opacity: 0.65;
+}
+
+.ignored-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--theme-border-strong);
+  border-radius: 9px;
+  background: #fff;
+  color: #171717;
+}
+
+.ignored-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 680px) {
+  .ignored-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .ignored-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+}

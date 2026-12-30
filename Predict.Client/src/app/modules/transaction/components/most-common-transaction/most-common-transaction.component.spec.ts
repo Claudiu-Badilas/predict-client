@@ -37,7 +37,7 @@ describe('MostCommonTransactionComponent', () => {
     expectComponentCreation(MostCommonTransactionComponent);
   });
 
-  it('excludes internal transfers only for the main account', () => {
+  it('shows ignored internal transfers only on Main and excludes them from totals', () => {
     expectComponentCreation(MostCommonTransactionComponent, (fixture) => {
       fixture.componentRef.setInput('transactions', [
         transaction(1, '2025-03-01', -20, { category: TransactionCategory.INTERNAL_TRANSFER }),
@@ -54,11 +54,23 @@ describe('MostCommonTransactionComponent', () => {
       ]);
       fixture.detectChanges();
       const component = fixture.componentInstance;
-      expect(component.filteredTransactions()).toEqual([]);
+      expect(component.filteredTransactions().map((tx) => tx.id)).toEqual([1]);
+      expect(component.totalIncome()).toBe(0);
+      expect(component.totalExpense()).toBe(0);
+      expect(component.totalTransactions()).toBe(0);
+      expect(component.currentPeriods()[0]).toMatchObject({
+        totalIncome: 0, totalExpense: 0, transactionCount: 0,
+      });
+      fixture.componentRef.setInput('viewMode', 'all');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.transaction-row--ignored .transaction-side .ignored-icon')?.getAttribute('aria-label')).toBe('Ignored, excluded from totals');
       component.selectedAccount.set('other');
       expect(component.filteredTransactions().map((tx) => tx.id)).toEqual([2]);
+      expect(component.totalExpense()).toBe(30);
+      expect(component.ignoreInternalTransfers()).toBe(false);
       component.selectedAccount.set('economii');
       expect(component.filteredTransactions().map((tx) => tx.id)).toEqual([3]);
+      expect(component.economiiTotal()).toBe(20);
     });
   });
 
@@ -128,13 +140,14 @@ describe('MostCommonTransactionComponent', () => {
       ]);
       expect(component.activeAccount()?.key).toBe('main');
       expect(component.selectedTransaction()).toHaveLength(7);
-      expect(component.filteredTransactions()).toHaveLength(6);
+      expect(component.filteredTransactions()).toHaveLength(7);
       expect(component.totalIncome()).toBe(110);
       expect(component.totalExpense()).toBe(60);
       expect(component.totalTransactions()).toBe(6);
       expect(component.allTransactions()[0].id).toBe(1);
       expect(component.currentPeriods().map((period) => period.title)).toEqual([
         'Mar 2025',
+        'Feb 2025',
         'Dec 2024',
       ]);
       expect(component.currentPeriods()[0]).toMatchObject({
@@ -167,7 +180,7 @@ describe('MostCommonTransactionComponent', () => {
       component.selectProvider('employer');
       expect(component.filteredTransactions().map((tx) => tx.id)).toEqual([2]);
       component.clearTransactionFilter();
-      expect(component.filteredTransactions()).toHaveLength(6);
+      expect(component.filteredTransactions()).toHaveLength(7);
 
       component.onSearchInput({
         target: { value: 'GROCERIES' },
@@ -238,11 +251,12 @@ describe('MostCommonTransactionComponent', () => {
 
       component.selectedAccount.set('unknown');
       expect(component.activeAccount()?.key).toBe('main');
-      expect(component.filteredTransactions().map((tx) => tx.id)).not.toContain(3);
+      expect(component.filteredTransactions().map((tx) => tx.id)).toContain(3);
       fixture.componentRef.setInput('viewMode', 'monthly');
       fixture.detectChanges();
       expect(component.currentPeriods().map((period) => period.title)).toEqual([
         'Mar 2025',
+        'Feb 2025',
         'Dec 2024',
       ]);
 

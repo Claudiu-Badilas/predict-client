@@ -14,8 +14,8 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  TransactionCategory,
   TransactionDomain,
+  isIgnoredTransaction,
 } from '../../models/transactions.model';
 
 interface TransactionInsight {
@@ -50,6 +50,7 @@ export class TransactionInsightsComponent implements OnDestroy {
   startDate = input.required<Date>();
   endDate = input.required<Date>();
   showEconomii = input(false);
+  ignoreInternalTransfers = input(false);
 
   showInsights = signal(false);
   activeStory = signal(0);
@@ -191,8 +192,7 @@ export class TransactionInsightsComponent implements OnDestroy {
     const transactionDate = (transaction: TransactionDomain) =>
       transaction.completionDate || transaction.registrationDate;
     const eligibleTransactions = transactions.filter(
-      (transaction) =>
-        transaction.category !== TransactionCategory.INTERNAL_TRANSFER,
+      (transaction) => !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
     );
     const currency =
       transactions

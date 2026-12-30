@@ -104,3 +104,13 @@ export class TransactionDomain {
     this.categoryLabel = res.categoryLabel || 'Other';
   }
 }
+
+export function isIgnoredTransaction(
+  transaction: TransactionDomain,
+  ignoreInternalTransfers: boolean,
+): boolean {
+  return (
+    ignoreInternalTransfers &&
+    transaction.category === TransactionCategory.INTERNAL_TRANSFER
+  );
+}

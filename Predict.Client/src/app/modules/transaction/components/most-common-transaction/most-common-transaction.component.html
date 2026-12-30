@@ -182,6 +182,7 @@
                 @if (allTransactions().length) {
                   <p-transaction-feed
                     [transactions]="allTransactions()"
+                    [ignoreInternalTransfers]="ignoreInternalTransfers()"
                     [receipts]="receipts()"
                     [searchTerm]="searchTerm()"
                     (categorySelected)="selectCategory($event)"
@@ -298,6 +299,7 @@
                       @if (period.transactions.length) {
                         <p-transaction-feed
                           [transactions]="period.transactions"
+                          [ignoreInternalTransfers]="ignoreInternalTransfers()"
                           [receipts]="receipts()"
                           [searchTerm]="searchTerm()"
                           (categorySelected)="selectCategory($event)"
