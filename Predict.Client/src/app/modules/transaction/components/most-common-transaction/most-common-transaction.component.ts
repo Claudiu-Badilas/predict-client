@@ -20,7 +20,15 @@ import { DateRangePicker } from 'src/app/shared/components/date-range-picker/mod
 import { DropdownSelectComponent } from 'src/app/shared/components/dropdown-select/dropdown-select.component';
 import { ReceiptDomain } from 'src/app/modules/receipts/models/receipts-domain.model';
 
-type TransactionSort = 'recent' | 'oldest' | 'amount-asc' | 'amount-desc';
+type TransactionSort =
+  | 'recent'
+  | 'oldest'
+  | 'amount-asc'
+  | 'amount-desc'
+  | 'category-most'
+  | 'category-fewest'
+  | 'category-asc'
+  | 'category-desc';
 
 interface PeriodGroup {
   id: string;
@@ -134,11 +142,14 @@ export class MostCommonTransactionComponent {
       .filter((transaction) => this.matchesSearch(transaction));
   });
 
-  ignoreInternalTransfers = computed(() => this.activeAccount()?.key === 'main');
+  ignoreInternalTransfers = computed(
+    () => this.activeAccount()?.key === 'main',
+  );
 
   private readonly includedTransactions = computed(() =>
     this.filteredTransactions().filter(
-      (transaction) => !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
+      (transaction) =>
+        !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
     ),
   );
 
@@ -284,7 +295,8 @@ export class MostCommonTransactionComponent {
 
   private processTransactions(txs: TransactionDomain[]) {
     const included = txs.filter(
-      (transaction) => !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
+      (transaction) =>
+        !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
     );
     const totalIncome = included
       .filter((t) => (t.amount ?? 0) > 0)
@@ -308,12 +320,48 @@ export class MostCommonTransactionComponent {
   private sortTransactionRecords(
     transactions: TransactionDomain[],
   ): TransactionDomain[] {
+    const mode = this.sortMode();
+    const categories = new Map<
+      TransactionCategory,
+      { count: number; label: string }
+    >();
+    if (mode.startsWith('category-')) {
+      for (const transaction of transactions) {
+        const category = categories.get(transaction.category);
+        if (category) {
+          category.count++;
+        } else {
+          categories.set(transaction.category, {
+            count: 1,
+            label: transaction.categoryLabel || transaction.category,
+          });
+        }
+      }
+    }
     const dateValue = (transaction: TransactionDomain) =>
       (transaction.completionDate || transaction.registrationDate)?.getTime() ??
       0;
 
     return [...transactions].sort((a, b) => {
-      const mode = this.sortMode();
+      if (mode.startsWith('category-')) {
+        const first = categories.get(a.category)!;
+        const second = categories.get(b.category)!;
+        if (a.category !== b.category) {
+          if (mode === 'category-most' || mode === 'category-fewest') {
+            const countDifference = first.count - second.count;
+            if (countDifference !== 0) {
+              return mode === 'category-most'
+                ? -countDifference
+                : countDifference;
+            }
+          }
+          const labelDifference =
+            first.label.localeCompare(second.label, undefined, {
+              sensitivity: 'base',
+            }) || a.category.localeCompare(b.category);
+          return mode === 'category-desc' ? -labelDifference : labelDifference;
+        }
+      }
       if (mode === 'amount-asc' || mode === 'amount-desc') {
         const amountDifference =
           Math.abs(a.amount ?? 0) - Math.abs(b.amount ?? 0);
@@ -347,12 +395,25 @@ export class MostCommonTransactionComponent {
   readonly accountLabels = computed(() =>
     this.accountOptions().map((account) => account.label),
   );
-  readonly sortOptions = ['Newest', 'Oldest', 'Highest', 'Lowest'];
+  readonly sortOptions = [
+    'Newest',
+    'Oldest',
+    'Highest',
+    'Lowest',
+    'Most per category',
+    'Fewest per category',
+    'Category A–Z',
+    'Category Z–A',
+  ];
   private readonly sortModes: TransactionSort[] = [
     'recent',
     'oldest',
     'amount-desc',
     'amount-asc',
+    'category-most',
+    'category-fewest',
+    'category-asc',
+    'category-desc',
   ];
   readonly selectedSortOption = computed(
     () => this.sortOptions[this.sortModes.indexOf(this.sortMode())],
@@ -423,13 +484,9 @@ export class MostCommonTransactionComponent {
   }
 
   setSortMode(mode: string): void {
-    if (
-      mode === 'recent' ||
-      mode === 'oldest' ||
-      mode === 'amount-desc' ||
-      mode === 'amount-asc'
-    ) {
-      this.sortMode.set(mode);
+    const validMode = this.sortModes.find((option) => option === mode);
+    if (validMode) {
+      this.sortMode.set(validMode);
       this.scrollTransactionsToTop();
     }
   }

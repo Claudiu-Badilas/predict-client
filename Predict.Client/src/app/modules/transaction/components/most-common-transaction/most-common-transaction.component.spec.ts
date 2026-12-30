@@ -37,10 +37,74 @@ describe('MostCommonTransactionComponent', () => {
     expectComponentCreation(MostCommonTransactionComponent);
   });
 
+  it('sorts categories by frequency or name within the current view', () => {
+    expectComponentCreation(MostCommonTransactionComponent, (fixture) => {
+      const food = {
+        category: TransactionCategory.SUPERMARKET,
+        categoryLabel: 'Food',
+      };
+      const income = {
+        category: TransactionCategory.SALARY,
+        categoryLabel: 'Income',
+      };
+      const cafe = {
+        category: TransactionCategory.CAFE_BAKERY,
+        categoryLabel: 'Cafe',
+      };
+      fixture.componentRef.setInput('transactions', [
+        transaction(1, '2025-03-01', -10, food),
+        transaction(2, '2025-03-03', 100, income),
+        transaction(3, '2025-03-02', -20, food),
+        transaction(4, '2025-03-04', -5, cafe),
+        transaction(5, '2025-02-01', -8, cafe),
+        transaction(6, '2025-02-02', -9, cafe),
+      ]);
+      fixture.componentRef.setInput('viewMode', 'all');
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+
+      component.setSortOption('Most per category');
+      expect(component.selectedSortOption()).toBe('Most per category');
+      expect(component.allTransactions().map((tx) => tx.id)).toEqual([
+        4, 6, 5, 3, 1, 2,
+      ]);
+
+      component.setSortOption('Fewest per category');
+      expect(component.allTransactions().map((tx) => tx.id)).toEqual([
+        2, 3, 1, 4, 6, 5,
+      ]);
+
+      component.setSortOption('Category A–Z');
+      expect(component.allTransactions().map((tx) => tx.id)).toEqual([
+        4, 6, 5, 3, 1, 2,
+      ]);
+      component.setSortOption('Category Z–A');
+      expect(component.allTransactions().map((tx) => tx.id)).toEqual([
+        2, 3, 1, 4, 6, 5,
+      ]);
+
+      component.setSortOption('Most per category');
+      fixture.componentRef.setInput('viewMode', 'monthly');
+      fixture.detectChanges();
+      expect(
+        component.currentPeriods()[0].transactions.map((tx) => tx.id),
+      ).toEqual([3, 1, 4, 2]);
+
+      component.selectCategory(TransactionCategory.SUPERMARKET);
+      expect(
+        component.currentPeriods()[0].transactions.map((tx) => tx.id),
+      ).toEqual([3, 1]);
+      component.setSortMode('invalid');
+      expect(component.selectedSortOption()).toBe('Most per category');
+    });
+  });
+
   it('shows ignored internal transfers only on Main and excludes them from totals', () => {
     expectComponentCreation(MostCommonTransactionComponent, (fixture) => {
       fixture.componentRef.setInput('transactions', [
-        transaction(1, '2025-03-01', -20, { category: TransactionCategory.INTERNAL_TRANSFER }),
+        transaction(1, '2025-03-01', -20, {
+          category: TransactionCategory.INTERNAL_TRANSFER,
+        }),
         transaction(2, '2025-03-02', -30, {
           account: 'Other',
           category: TransactionCategory.INTERNAL_TRANSFER,
@@ -59,11 +123,19 @@ describe('MostCommonTransactionComponent', () => {
       expect(component.totalExpense()).toBe(0);
       expect(component.totalTransactions()).toBe(0);
       expect(component.currentPeriods()[0]).toMatchObject({
-        totalIncome: 0, totalExpense: 0, transactionCount: 0,
+        totalIncome: 0,
+        totalExpense: 0,
+        transactionCount: 0,
       });
       fixture.componentRef.setInput('viewMode', 'all');
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.transaction-row--ignored .transaction-side .ignored-icon')?.getAttribute('aria-label')).toBe('Ignored, excluded from totals');
+      expect(
+        fixture.nativeElement
+          .querySelector(
+            '.transaction-row--ignored .transaction-side .ignored-icon',
+          )
+          ?.getAttribute('aria-label'),
+      ).toBe('Ignored, excluded from totals');
       component.selectedAccount.set('other');
       expect(component.filteredTransactions().map((tx) => tx.id)).toEqual([2]);
       expect(component.totalExpense()).toBe(30);
