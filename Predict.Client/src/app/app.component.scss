@@ -3,6 +3,12 @@
   --module-padding-inline: clamp(14px, 2.5vw, 36px);
 }
 
+@media (max-width: 768px) {
+  :host {
+    --module-padding-inline: 8px;
+  }
+}
+
 ::ng-deep .tooltip-inner {
   max-width: 320px;
   text-align: left;

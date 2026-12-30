@@ -39,8 +39,11 @@
 
 .topbar__inner {
   width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
   height: 50px;
-  padding: 0 24px;
+  padding-block: 0;
+  padding-inline: var(--module-padding-inline, 24px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -422,7 +425,6 @@
   }
 
   .topbar__inner {
-    padding: 0 16px;
     gap: 12px;
   }
 
@@ -499,10 +501,6 @@
 
 /* Tablet Responsive */
 @media (min-width: 769px) and (max-width: 1024px) {
-  .topbar__inner {
-    padding: 0 20px;
-  }
-
   .filter-panel__content {
     padding: 10px 15px;
   }
@@ -512,7 +510,6 @@
 @media (max-width: 480px) {
   .topbar__inner {
     height: 56px;
-    padding: 0 8px;
     gap: 0px;
   }
 

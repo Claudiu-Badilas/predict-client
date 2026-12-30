@@ -212,7 +212,7 @@
   }
 
   .receipts-page {
-    padding: 10px 10px 20px;
+    padding-block: 10px 20px;
   }
 
   .receipts-toolbar ::ng-deep .platform-toggle__option {
@@ -230,7 +230,7 @@
 
 @media (max-width: 380px) {
   .receipts-page {
-    padding: 8px 7px 16px;
+    padding-block: 8px 16px;
   }
 
   .receipts-toolbar {

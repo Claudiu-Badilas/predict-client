@@ -79,7 +79,7 @@ p-most-common-transaction {
 @media (max-width: 480px) {
   .transaction-page {
     height: calc(100dvh - 56px);
-    padding: 8px;
+    padding-block: 8px;
   }
   .page-heading { margin: 4px 0 12px; padding: 12px 16px; }
 }
