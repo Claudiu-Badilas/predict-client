@@ -107,7 +107,7 @@ describe('TransactionDetailedComponent', () => {
           component.cashFlowChart().some((bucket) => bucket.second === 20),
         ).toBe(true);
         const linesButton = fixture.nativeElement.querySelectorAll(
-          '.cash-flow .chart-toggle button',
+          '.cash-flow p-platform-toggle button',
         )[1] as HTMLButtonElement;
         linesButton.click();
         fixture.detectChanges();
@@ -172,6 +172,34 @@ describe('TransactionDetailedComponent', () => {
     );
   });
 
+  it('offers calendar years and filters the selected year', () => {
+    const year = new Date().getFullYear();
+    const older = {
+      ...transaction(-20, 'RON', 'main', 'Market'),
+      completionDate: new Date(year - 2, 4, 10),
+    };
+    const recent = transaction(-10, 'RON', 'main', 'Market');
+    const service = {
+      getTransactions: () =>
+        of({ transactions: [older, recent], economii: [] }),
+    };
+    expectComponentCreation(
+      TransactionDetailedComponent,
+      (fixture) => {
+        const component = fixture.componentInstance;
+        expect(component.periodOptions()).toContain(String(year - 2));
+        component.selectPeriod(String(year - 2));
+        expect(component.selectedPeriodLabel()).toBe(String(year - 2));
+        expect(component.range().start).toEqual(new Date(year - 2, 0, 1));
+        expect(component.range().end).toEqual(new Date(year - 1, 0, 1));
+        expect(component.transactions()).toEqual([older]);
+        component.selectPeriod(String(year));
+        expect(component.transactions()).toEqual([recent]);
+      },
+      [{ provide: TransactionService, useValue: service }],
+    );
+  });
+
   it('loads the account and inclusive date range from a group link', () => {
     const params = convertToParamMap({
       from: '2025-03-10',
@@ -193,8 +221,8 @@ describe('TransactionDetailedComponent', () => {
         expect(component.range().start).toEqual(new Date(2025, 2, 10));
         expect(component.range().end).toEqual(new Date(2025, 2, 21));
         expect(service.getTransactions).toHaveBeenCalledWith(
-          new Date(2025, 2, 10),
-          new Date(new Date(2025, 2, 21).getTime() - 1),
+          new Date(1900, 0, 1),
+          expect.any(Date),
         );
         queryParamMap.next(
           convertToParamMap({ from: '2025-02-31', to: '2025-03-20' }),

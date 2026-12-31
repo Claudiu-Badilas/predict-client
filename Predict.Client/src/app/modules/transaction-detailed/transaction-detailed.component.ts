@@ -9,13 +9,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TransactionViewToggleComponent } from '../transaction/components/transaction-view-toggle/transaction-view-toggle.component';
-import { catchError, defer, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, defer, map, of, startWith } from 'rxjs';
 import { TopBarComponent } from '../../shared/components/top-bar/top-bar.component';
 import { DropdownSelectComponent } from '../../shared/components/dropdown-select/dropdown-select.component';
 import { RangeSelectorComponent } from '../../shared/components/date-range-picker/date-range-picker.component';
 import { DateRangePicker } from '../../shared/components/date-range-picker/models/date-range-picker.model';
+import { PlatformToggleComponent } from '../../shared/components/platform-toggle/platform-toggle.component';
 import { HighchartWrapperComponent } from '../../shared/components/highcharts-wrapper/highcharts-wrapper.component';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 import {
@@ -27,6 +28,7 @@ import {
   buildChart,
   chartInterval,
   dashboardRange,
+  dashboardYears,
   DashboardRange,
   inRange,
 } from '../../shared/financial-analytics/dashboard-range.utils';
@@ -59,6 +61,7 @@ const emptyData: TransactionData = { transactions: [], economii: [] };
     RangeSelectorComponent,
     DropdownSelectComponent,
     HighchartWrapperComponent,
+    PlatformToggleComponent,
     NumberFormatPipe,
     DatePipe,
   ],
@@ -87,30 +90,36 @@ export class TransactionDetailedComponent {
       this.customEnd(),
     ),
   );
-  readonly rangeLabels: { value: DashboardRange; label: string }[] = [
-    { value: 'last-month', label: 'Last month' },
-    { value: 'three-months', label: 'Last 3 months' },
-    { value: 'six-months', label: 'Last 6 months' },
-    { value: 'twelve-months', label: 'Last 12 months' },
-    { value: 'twenty-four-months', label: 'Last 24 months' },
-    { value: 'all', label: 'All data' },
-  ];
   readonly load = toSignal(
-    toObservable(this.range).pipe(
-      switchMap((range) =>
-        defer(() =>
-          this.service.getTransactions(
-            range.start ?? new Date(1900, 0, 1),
-            new Date(range.end.getTime() - 1),
-          ),
-        ).pipe(
-          map((data): LoadState => ({ status: 'ready', data })),
-          catchError(() => of<LoadState>({ status: 'error', data: emptyData })),
-          startWith<LoadState>({ status: 'loading', data: emptyData }),
-        ),
-      ),
+    defer(() =>
+      this.service.getTransactions(this.minimumDate, this.today),
+    ).pipe(
+      map((data): LoadState => ({ status: 'ready', data })),
+      catchError(() => of<LoadState>({ status: 'error', data: emptyData })),
+      startWith<LoadState>({ status: 'loading', data: emptyData }),
     ),
     { initialValue: { status: 'loading', data: emptyData } as LoadState },
+  );
+  readonly rangeOptions = computed<{ value: DashboardRange; label: string }[]>(
+    () => {
+      const data = this.load().data;
+      const years = dashboardYears(
+        [...data.transactions, ...data.economii].map(transactionDate),
+        this.today,
+      );
+      return [
+        { value: 'last-month', label: 'Last month' },
+        { value: 'three-months', label: 'Last 3 months' },
+        { value: 'six-months', label: 'Last 6 months' },
+        { value: 'twelve-months', label: 'Last 12 months' },
+        { value: 'twenty-four-months', label: 'Last 24 months' },
+        ...years.map((year): { value: DashboardRange; label: string } => ({
+          value: `year-${year}`,
+          label: String(year),
+        })),
+        { value: 'all', label: 'All data' },
+      ];
+    },
   );
 
   readonly selectedAccount = signal('main');
@@ -161,12 +170,12 @@ export class TransactionDetailedComponent {
   );
   readonly periodOptions = computed(() => [
     ...(this.period() === 'custom' ? ['Custom range'] : []),
-    ...this.rangeLabels.map((option) => option.label),
+    ...this.rangeOptions().map((option) => option.label),
   ]);
   readonly selectedPeriodLabel = computed(() =>
     this.period() === 'custom'
       ? 'Custom range'
-      : (this.rangeLabels.find((option) => option.value === this.period())
+      : (this.rangeOptions().find((option) => option.value === this.period())
           ?.label ?? 'Date range'),
   );
 
@@ -204,6 +213,22 @@ export class TransactionDetailedComponent {
     ),
   );
   readonly chartDisplay = signal<'bars' | 'lines'>('bars');
+  readonly chartDisplayOptions = [
+    {
+      label: 'Bar chart',
+      value: 'bars',
+      iconPath: 'assets/icons/column-chart.svg',
+    },
+    {
+      label: 'Line chart',
+      value: 'lines',
+      iconPath: 'assets/icons/line-chart.svg',
+    },
+  ];
+
+  selectChartDisplay(value: string): void {
+    if (value === 'bars' || value === 'lines') this.chartDisplay.set(value);
+  }
   readonly cashFlowChart = computed(() =>
     this.currency() === null
       ? []
@@ -281,7 +306,7 @@ export class TransactionDetailedComponent {
   }
 
   selectPeriod(label: string): void {
-    const option = this.rangeLabels.find((item) => item.label === label);
+    const option = this.rangeOptions().find((item) => item.label === label);
     if (option) this.period.set(option.value);
   }
 

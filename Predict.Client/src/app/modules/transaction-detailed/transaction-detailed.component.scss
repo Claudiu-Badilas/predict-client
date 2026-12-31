@@ -201,6 +201,27 @@ td {
   }
 }
 
+@media (max-width: 768px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+  }
+
+  .account-select,
+  .period-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .date-control {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 @media (max-width: 600px) {
   .page-heading {
     display: grid;
@@ -265,37 +286,15 @@ td {
 
 .cash-flow-heading {
   justify-content: space-between;
-}
-
-.chart-toggle {
-  display: inline-flex;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--theme-border);
-  border-radius: 10px;
-  background: var(--theme-surface-muted);
-}
-
-.chart-toggle button {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--theme-text-secondary);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.chart-toggle button[aria-pressed='true'] {
-  background: var(--theme-accent-subtle);
-  color: var(--theme-accent);
+  margin-bottom: 12px;
 }
 
 .cash-flow-title {
   gap: 6px 10px;
+}
+
+.cash-flow-title h2 {
+  margin: 0;
 }
 
 .cash-flow-title span {

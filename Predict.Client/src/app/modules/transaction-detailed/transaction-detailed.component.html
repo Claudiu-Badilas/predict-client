@@ -113,22 +113,15 @@
                   <span>{{ chartInterval() }}</span>
                 }
               </div>
-              <div class="chart-toggle" role="group" aria-label="Chart display">
-                <button
-                  type="button"
-                  [attr.aria-pressed]="chartDisplay() === 'bars'"
-                  (click)="chartDisplay.set('bars')"
-                >
-                  Bars
-                </button>
-                <button
-                  type="button"
-                  [attr.aria-pressed]="chartDisplay() === 'lines'"
-                  (click)="chartDisplay.set('lines')"
-                >
-                  Lines
-                </button>
-              </div>
+              <p-platform-toggle
+                [config]="{
+                  type: 'sliding',
+                  options: chartDisplayOptions,
+                  selected: chartDisplay(),
+                  ariaLabel: 'Chart display',
+                }"
+                (selectionChange)="selectChartDisplay($event)"
+              />
             </div>
             @if (cashFlowChart().length) {
               <p-highcharts-wrapper
