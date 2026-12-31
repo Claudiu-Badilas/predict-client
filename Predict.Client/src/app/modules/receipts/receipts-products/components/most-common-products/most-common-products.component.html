@@ -1,4 +1,27 @@
 <div class="receipt-view">
+  <ng-template #periodDetailsButton let-period>
+    @if (period.sortDate !== null) {
+      <button
+        type="button"
+        class="period-details-button"
+        [attr.aria-label]="'Open receipt details for ' + period.title"
+        [attr.title]="'Open receipt details for ' + period.title"
+        (click)="openPeriodDetails(period)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M3 20h18M6 16v-5M12 16V4M18 16V8" />
+        </svg>
+      </button>
+    }
+  </ng-template>
   <ng-template
     #periodStats
     let-count="count"
@@ -163,41 +186,52 @@
         </section>
       } @else {
         @for (period of matchingProductPeriods(); track period.id) {
-          <section class="receipt-period" [class.receipt-period--expanded]="isPeriodExpanded(period.id)">
-            <button
-              type="button"
-              class="period-header"
-              (click)="togglePeriod(period.id)"
-              [attr.aria-expanded]="isPeriodExpanded(period.id)"
-              [attr.aria-controls]="'period-content-' + period.id"
-            >
-              <span class="period-title">{{ period.title }}</span>
+          <section
+            class="receipt-period"
+            [class.receipt-period--expanded]="isPeriodExpanded(period.id)"
+          >
+            <div class="period-header-row">
+              <button
+                type="button"
+                class="period-header"
+                (click)="togglePeriod(period.id)"
+                [attr.aria-expanded]="isPeriodExpanded(period.id)"
+                [attr.aria-controls]="'period-content-' + period.id"
+              >
+                <span class="period-title">{{ period.title }}</span>
+                <ng-container
+                  *ngTemplateOutlet="
+                    periodStats;
+                    context: {
+                      count: period.products.length,
+                      countLabel: 'products',
+                      total: period.total,
+                    }
+                  "
+                />
+                <span class="expand-chevron" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    [class.rotated]="isPeriodExpanded(period.id)"
+                  >
+                    <path
+                      d="M4 6l4 4 4-4"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
               <ng-container
                 *ngTemplateOutlet="
-                  periodStats;
-                  context: {
-                    count: period.products.length,
-                    countLabel: 'products',
-                    total: period.total,
-                  }
+                  periodDetailsButton;
+                  context: { $implicit: period }
                 "
               />
-              <span class="expand-chevron" aria-hidden="true">
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  [class.rotated]="isPeriodExpanded(period.id)"
-                >
-                  <path
-                    d="M4 6l4 4 4-4"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-            </button>
+            </div>
             @if (isPeriodExpanded(period.id)) {
               <div class="period-content" [id]="'period-content-' + period.id">
                 <div class="receipt-feed receipt-feed--products">
@@ -261,7 +295,9 @@
             type="button"
             class="receipt-row__toggle"
             (click)="openReceipt(receipt)"
-            [attr.aria-label]="'View receipt details for ' + (receipt.provider || 'receipt')"
+            [attr.aria-label]="
+              'View receipt details for ' + (receipt.provider || 'receipt')
+            "
           >
             <span class="receipt-copy">
               <span class="receipt-heading">
@@ -290,7 +326,6 @@
             </strong>
           </button>
           @if (matchingTransaction(receipt); as transaction) {
-
             <button
               type="button"
               class="transaction-details-button"
@@ -304,12 +339,14 @@
             </button>
           }
         </div>
-
       </article>
     </ng-template>
 
     @if (viewMode() === 'all') {
-      <section class="receipt-period receipt-period--expanded" aria-label="All receipts">
+      <section
+        class="receipt-period receipt-period--expanded"
+        aria-label="All receipts"
+      >
         <div class="period-header period-header--static">
           <span class="period-title">All</span>
           <ng-container
@@ -339,41 +376,52 @@
     } @else {
       <div class="receipt-periods">
         @for (period of currentPeriods(); track period.id) {
-          <section class="receipt-period" [class.receipt-period--expanded]="isPeriodExpanded(period.id)">
-            <button
-              type="button"
-              class="period-header"
-              (click)="togglePeriod(period.id)"
-              [attr.aria-expanded]="isPeriodExpanded(period.id)"
-              [attr.aria-controls]="'period-content-' + period.id"
-            >
-              <span class="period-title">{{ period.title }}</span>
+          <section
+            class="receipt-period"
+            [class.receipt-period--expanded]="isPeriodExpanded(period.id)"
+          >
+            <div class="period-header-row">
+              <button
+                type="button"
+                class="period-header"
+                (click)="togglePeriod(period.id)"
+                [attr.aria-expanded]="isPeriodExpanded(period.id)"
+                [attr.aria-controls]="'period-content-' + period.id"
+              >
+                <span class="period-title">{{ period.title }}</span>
+                <ng-container
+                  *ngTemplateOutlet="
+                    periodStats;
+                    context: {
+                      count: period.receipts.length,
+                      countLabel: 'receipts',
+                      total: period.total,
+                    }
+                  "
+                />
+                <span class="expand-chevron" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    [class.rotated]="isPeriodExpanded(period.id)"
+                  >
+                    <path
+                      d="M4 6l4 4 4-4"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
               <ng-container
                 *ngTemplateOutlet="
-                  periodStats;
-                  context: {
-                    count: period.receipts.length,
-                    countLabel: 'receipts',
-                    total: period.total,
-                  }
+                  periodDetailsButton;
+                  context: { $implicit: period }
                 "
               />
-              <span class="expand-chevron" aria-hidden="true">
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  [class.rotated]="isPeriodExpanded(period.id)"
-                >
-                  <path
-                    d="M4 6l4 4 4-4"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-            </button>
+            </div>
             @if (isPeriodExpanded(period.id)) {
               <div
                 class="period-content"

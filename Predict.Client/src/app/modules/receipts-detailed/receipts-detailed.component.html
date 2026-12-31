@@ -11,7 +11,11 @@
     </header>
   </div>
 
-  <div class="toolbar" aria-label="Receipt filters">
+  <div
+    class="toolbar"
+    [class.toolbar--single-currency]="currencies().length <= 1"
+    aria-label="Receipt filters"
+  >
     <p-dropdown-select
       label="Period"
       [items]="periodOptions()"

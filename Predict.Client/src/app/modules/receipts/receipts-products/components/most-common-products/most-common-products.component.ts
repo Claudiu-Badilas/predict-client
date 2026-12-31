@@ -9,6 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Router } from '@angular/router';
+import { groupDetailRange } from 'src/app/shared/financial-analytics/dashboard-date-query.utils';
 import { ThemeService } from 'src/app/core/services/theme.service';
 import { ReceiptDetailsModalComponent } from '../../../components/receipt-details-modal/receipt-details-modal.component';
 import { TransactionDetailsModalComponent } from 'src/app/modules/transaction/components/transaction-details-modal/transaction-details-modal.component';
@@ -50,10 +52,13 @@ export type ReceiptSortMode =
 })
 export class MostCommonProductsComponent {
   private readonly modalService = inject(NgbModal);
+  private readonly router = inject(Router);
   private readonly themeService = inject(ThemeService);
   receipts = input<ReceiptDomain[]>([]);
   transactions = input<TransactionDomain[]>([]);
   viewMode = input<'all' | 'monthly' | 'yearly'>('monthly');
+  rangeStart = input<Date | null>(null);
+  rangeEnd = input<Date | null>(null);
   sortMode = input<ReceiptSortMode>('newest');
   searchTerm = input('');
   productSelected = output<string>();
@@ -185,6 +190,23 @@ export class MostCommonProductsComponent {
   );
 
   receiptFrequency = computed(() => this.filteredReceipts().length);
+
+  openPeriodDetails(period: { sortDate: number | null }): void {
+    if (period.sortDate === null || !Number.isFinite(period.sortDate)) return;
+    const date = new Date(period.sortDate);
+    const range = groupDetailRange(
+      date.getFullYear(),
+      this.viewMode() === 'yearly' ? undefined : date.getMonth(),
+      this.rangeStart(),
+      this.rangeEnd(),
+      new Date(),
+    );
+    if (range) {
+      void this.router.navigate(['/receipts/detailed'], {
+        queryParams: { period: 'custom', ...range },
+      });
+    }
+  }
 
   allReceipts = computed(() => this.sortReceipts(this.filteredReceipts()));
 

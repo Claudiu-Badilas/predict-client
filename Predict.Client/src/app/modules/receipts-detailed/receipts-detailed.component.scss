@@ -201,15 +201,57 @@ td {
 @media (max-width: 768px) {
   .toolbar {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.65fr) minmax(0, 1.8fr);
+    align-items: end;
+    gap: 6px;
+  }
+  .toolbar--single-currency {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
   .toolbar > p-dropdown-select {
     width: 100%;
+    min-width: 0;
   }
   .date-control {
-    grid-column: 1 / -1;
     width: 100%;
+    min-width: 0;
+  }
+  .date-control p-date-range-picker {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  :host ::ng-deep .toolbar .dropdown-toggle-btn {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  :host ::ng-deep .toolbar .dropdown-icon {
+    width: 12px;
+    height: 12px;
+    margin-left: 2px;
+  }
+  :host ::ng-deep .toolbar .dropdown-label,
+  :host ::ng-deep .date-control .range-field label {
+    left: 3px;
+    padding-inline: 2px;
+    font-size: 10px;
+  }
+  :host ::ng-deep .date-control .pickers {
+    gap: 4px;
+  }
+  :host ::ng-deep .date-control .date-input {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  :host ::ng-deep .date-control .calendar-icon {
+    display: none;
+  }
+  :host ::ng-deep .date-control .calendar {
+    right: 0;
+    left: auto;
+  }
+  :host ::ng-deep .date-control .range-field:first-child .calendar {
+    right: calc(-100% - 4px);
   }
   .page-heading {
     padding: 10px 12px;

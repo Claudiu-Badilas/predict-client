@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { ReceiptDetailsModalComponent } from '../../../components/receipt-details-modal/receipt-details-modal.component';
 import { describe, expect, it, vi } from 'vitest';
@@ -41,10 +42,66 @@ describe('MostCommonProductsComponent', () => {
     expectComponentCreation(MostCommonProductsComponent);
   });
 
+  it('opens receipt details for the group within the selected date range', () => {
+    expectComponentCreation(MostCommonProductsComponent, (fixture) => {
+      fixture.componentRef.setInput('receipts', [
+        receipt(1, 'Lidl', '2025-03-15', 20, [
+          { name: 'Apple', price: 4, quantity: 2 },
+        ]),
+        receipt(2, 'Other', null, 5, []),
+      ]);
+      fixture.componentRef.setInput('rangeStart', new Date(2025, 2, 10));
+      fixture.componentRef.setInput('rangeEnd', new Date(2025, 2, 20));
+      fixture.detectChanges();
+      const buttons = fixture.nativeElement.querySelectorAll(
+        '.period-details-button',
+      ) as NodeListOf<HTMLButtonElement>;
+      expect(buttons).toHaveLength(1);
+      buttons[0].click();
+      expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(
+        ['/receipts/detailed'],
+        {
+          queryParams: {
+            period: 'custom',
+            from: '2025-03-10',
+            to: '2025-03-20',
+          },
+        },
+      );
+      expect(fixture.componentInstance.isPeriodExpanded('month-2025-2')).toBe(
+        false,
+      );
+
+      fixture.componentRef.setInput('viewMode', 'yearly');
+      fixture.componentRef.setInput('rangeStart', null);
+      fixture.componentRef.setInput('rangeEnd', null);
+      fixture.componentRef.setInput('searchTerm', 'Apple');
+      fixture.detectChanges();
+      (
+        fixture.nativeElement.querySelector(
+          '.period-details-button',
+        ) as HTMLButtonElement
+      ).click();
+      expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(
+        ['/receipts/detailed'],
+        {
+          queryParams: {
+            period: 'custom',
+            from: '2025-01-01',
+            to: '2025-12-31',
+          },
+        },
+      );
+    });
+  });
+
   it('opens receipt details in a responsive modal', () => {
     expectComponentCreation(MostCommonProductsComponent, (fixture) => {
       const modal = TestBed.inject(NgbModal);
-      const instance = { receipt: undefined as ReceiptDomain | undefined, allowProductSelection: false };
+      const instance = {
+        receipt: undefined as ReceiptDomain | undefined,
+        allowProductSelection: false,
+      };
       const open = vi.spyOn(modal, 'open').mockReturnValue({
         componentInstance: instance,
         result: Promise.resolve(undefined),
@@ -283,14 +340,18 @@ describe('MostCommonProductsComponent', () => {
         .dispatchEvent(new Event('click'));
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain('Lidl');
-      const openReceipt = vi.spyOn(component, 'openReceipt').mockImplementation(() => {});
+      const openReceipt = vi
+        .spyOn(component, 'openReceipt')
+        .mockImplementation(() => {});
       fixture.nativeElement
         .querySelector('.receipt-row__toggle')
         .dispatchEvent(new Event('click'));
       expect(openReceipt).toHaveBeenCalledWith(
         expect.objectContaining({ id: 10, provider: 'Lidl' }),
       );
-      expect(fixture.nativeElement.querySelector('.receipt-details')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.receipt-details'),
+      ).toBeNull();
       fixture.nativeElement
         .querySelector('.provider-logo-button')
         .dispatchEvent(new Event('click'));

@@ -3,9 +3,24 @@ import { provideRouter } from '@angular/router';
 import { ReceiptsStore } from 'src/app/modules/receipts/stores/receipts.store';
 import { describe, expect, it, vi } from 'vitest';
 import { ReceiptsComponent } from './receipts.component';
+import { receiptsRoutes } from './receipts.routing';
 import { expectComponentCreation } from 'src/app/testing/component-test-setup';
 
 describe('ReceiptsComponent', () => {
+  it('redirects the receipts entry to details and keeps the overview available', () => {
+    expect(receiptsRoutes[0]).toMatchObject({
+      path: '',
+      pathMatch: 'full',
+      redirectTo: 'detailed',
+    });
+    expect(
+      receiptsRoutes.find((route) => route.path === 'overview')?.component,
+    ).toBe(ReceiptsComponent);
+    expect(
+      receiptsRoutes.find((route) => route.path === 'detailed')?.loadChildren,
+    ).toBeDefined();
+  });
+
   it('should create', () => {
     expectComponentCreation(ReceiptsComponent, undefined, [provideRouter([])]);
   });

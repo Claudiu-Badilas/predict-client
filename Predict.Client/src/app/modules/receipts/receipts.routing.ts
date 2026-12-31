@@ -3,6 +3,11 @@ import { ReceiptsComponent } from './receipts.component';
 
 export const receiptsRoutes: Routes = [
   {
+    path: '',
+    redirectTo: 'detailed',
+    pathMatch: 'full',
+  },
+  {
     path: 'detailed',
     loadChildren: () =>
       import('../receipts-detailed/receipts-detailed.routing').then(
@@ -10,7 +15,7 @@ export const receiptsRoutes: Routes = [
       ),
   },
   {
-    path: '',
+    path: 'overview',
     component: ReceiptsComponent,
   },
 ];
