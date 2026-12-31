@@ -37,7 +37,7 @@ export class ReceiptsService {
                 ),
               ).pipe(
                 map((encoded) => {
-                  // console.warn('🚀 ~ encoded', JSON.stringify(encoded));
+                  // console.warn(JSON.stringify(encoded));
                   return dtos.map((dto) => new ReceiptDomain(dto));
                 }),
               ),
