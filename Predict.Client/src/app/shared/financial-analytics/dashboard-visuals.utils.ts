@@ -2,7 +2,7 @@ import {
   TransactionCategory,
   TransactionDomain,
 } from '../../modules/transaction/models/transactions.model';
-import { DateRange, inRange } from './dashboard-range.utils';
+import { DateRange, chartInterval, inRange } from './dashboard-range.utils';
 import { transactionDate } from './dashboard.utils';
 import { SCATTER_MARKERS } from './scatter-markers';
 import { percentileRank } from './dashboard-percentile.utils';
@@ -105,6 +105,8 @@ export function spendingScatter(
     })
     .sort((a, b) => a.date.getTime() - b.date.getTime());
   if (!expenses.length) return null;
+  const rawInterval = chartInterval(range, expenses.map((item) => item.date));
+  const interval = rawInterval === 'Weekly' ? 'Daily' : rawInterval;
   const dailyTotals = new Map<
     string,
     {
@@ -115,13 +117,19 @@ export function spendingScatter(
     }
   >();
   for (const expense of expenses) {
-    const key = JSON.stringify([expense.date.getTime(), expense.category]);
+    const date =
+      interval === 'Yearly'
+        ? new Date(expense.date.getFullYear(), 0, 1)
+        : interval === 'Monthly'
+          ? new Date(expense.date.getFullYear(), expense.date.getMonth(), 1)
+          : expense.date;
+    const key = JSON.stringify([date.getTime(), expense.category]);
     const total = dailyTotals.get(key);
     if (total) {
       total.amount += expense.amount;
       total.transactionCount++;
     } else {
-      dailyTotals.set(key, { ...expense, transactionCount: 1 });
+      dailyTotals.set(key, { ...expense, date, transactionCount: 1 });
     }
   }
   const totals = [...dailyTotals.values()];
@@ -146,13 +154,12 @@ export function spendingScatter(
       SCATTER_MARKERS[index % SCATTER_MARKERS.length],
     ]),
   );
-  const first = range.start?.getTime() ?? expenses[0].date.getTime();
-  const last = range.start
-    ? range.end.getTime() - 1
-    : expenses[expenses.length - 1].date.getTime();
+  const first = totals[0].date.getTime();
+  const last = totals[totals.length - 1].date.getTime();
   const sortedAmounts = totals.map((item) => item.amount).sort((a, b) => a - b);
   const largest = [...totals].sort((a, b) => b.amount - a.amount).slice(0, 10);
   return {
+    interval,
     count: expenses.length,
     categories: [...names].sort().map((name) => ({
       name,

@@ -249,12 +249,21 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
       title: { text: null },
       labels: {
         format:
-          last - first > 180 * 86400000 ? '{value:%b %y}' : '{value:%d %b}',
+          plot.interval === 'Yearly'
+            ? '{value:%Y}'
+            : plot.interval === 'Monthly'
+              ? '{value:%b %y}'
+              : '{value:%d %b}',
       },
     },
     yAxis: hiddenValueAxis(),
     tooltip: {
-      headerFormat: '{point.x:%d %b %Y}<br/>',
+      headerFormat:
+        plot.interval === 'Yearly'
+          ? '{point.x:%Y}<br/>'
+          : plot.interval === 'Monthly'
+            ? '{point.x:%b %Y}<br/>'
+            : '{point.x:%d %b %Y}<br/>',
       pointFormatter: function () {
         const escape = (value: string) =>
           value
@@ -262,7 +271,7 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
         const category = escape(this.options.custom?.['category'] || 'Other');
-        return `<b>${category}</b><br/>Daily total: ${formatNumber(this.options.custom?.['amount'])}<br/>Transactions: ${formatNumber(this.options.custom?.['transactionCount'], 0)}`;
+        return `<b>${category}</b><br/>${plot.interval} total: ${formatNumber(this.options.custom?.['amount'])}<br/>Transactions: ${formatNumber(this.options.custom?.['transactionCount'], 0)}`;
       },
     },
     series,
