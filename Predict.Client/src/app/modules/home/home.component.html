@@ -465,32 +465,32 @@
             <span class="chart-currency">{{ currency() }}</span>
           </div>
           @if (scatter(); as plot) {
+            <p class="chart-note">
+              Daily spending totals by category. The Y-axis shows the percentile
+              of each daily total across the selected period.
+            </p>
             <p-highcharts-wrapper
               class="dashboard-chart"
               [chartOptions]="scatterOptions()"
             />
-            @if (plot.points.length < plot.count) {
-              <p class="chart-note">
-                Showing {{ plot.points.length }} sampled points from
-                {{ plot.count }} transactions, including the largest.
-              </p>
-            }
             <details class="chart-data">
-              <summary>View largest transactions</summary>
+              <summary>View largest daily totals</summary>
               <div class="table-scroll">
                 <table>
                   <thead>
                     <tr>
-                      <th>Transaction</th>
+                      <th>Category</th>
                       <th>Date</th>
-                      <th>Amount</th>
+                      <th>Transactions</th>
+                      <th>Daily total</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (point of plot.largest; track $index) {
                       <tr>
-                        <th scope="row">{{ point.name }}</th>
+                        <th scope="row">{{ point.category }}</th>
                         <td>{{ dateLabel(point.date) }}</td>
+                        <td>{{ point.transactionCount }}</td>
                         <td>{{ point.amount | numberFormat: '—' }}</td>
                       </tr>
                     }

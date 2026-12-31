@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type Highcharts from 'highcharts';
+import Highcharts from 'highcharts';
 import { trendPercentiles } from './dashboard-percentile.utils';
 import { trendChartOptions } from './dashboard-chart-options';
 import { ChartBucket } from './dashboard-range.utils';
@@ -41,5 +41,37 @@ describe('trend percentiles', () => {
     expect((receipts.series?.[0] as Highcharts.SeriesLineOptions).data).toEqual(
       [10],
     );
+  });
+
+  it('switches the live chart back to amount ticks for receipts', () => {
+    const buckets: ChartBucket[] = [
+      {
+        label: 'Jan',
+        first: 1500,
+        second: 250,
+        firstHeight: 100,
+        secondHeight: 16.7,
+      },
+    ];
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const chart = Highcharts.chart(
+      container,
+      trendChartOptions(buckets, 'cash-flow', 'bars'),
+    );
+    try {
+      chart.update(trendChartOptions(buckets, 'receipts', 'lines'), true, true);
+      expect(chart.yAxis[0].options.title?.text).toBeNull();
+      expect(chart.yAxis[0].options.tickPositions).toEqual([
+        0, 500, 1000, 1500, 2000,
+      ]);
+      expect(chart.series[0].points[0].y).toBe(1500);
+      expect(chart.series[0].name).toBe('Receipt total');
+      chart.update(trendChartOptions(buckets, 'cash-flow', 'bars'), true, true);
+      expect(chart.yAxis[0].options.title?.text).toBe('Percentile');
+    } finally {
+      chart.destroy();
+      container.remove();
+    }
   });
 });

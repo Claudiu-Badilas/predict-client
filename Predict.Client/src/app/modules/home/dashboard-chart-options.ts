@@ -21,6 +21,9 @@ const seriesPointFormatter = function (this: Highcharts.Point): string {
   }
   return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(this.y)}</b><br/>`;
 };
+const amountPointFormatter = function (this: Highcharts.Point): string {
+  return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(this.y)}</b><br/>`;
+};
 const axisNumberFormatter: Highcharts.AxisLabelsFormatterCallbackFunction =
   function () {
     return formatNumber(this.value, 0);
@@ -35,6 +38,36 @@ function percentileAxis(): Highcharts.YAxisOptions {
     labels: {
       formatter: function () {
         return `P${formatNumber(this.value, 0)}`;
+      },
+    },
+  };
+}
+
+function amountAxis(buckets: ChartBucket[]): Highcharts.YAxisOptions {
+  const maximum = buckets.reduce(
+    (max, bucket) => Math.max(max, bucket.first, bucket.second),
+    0,
+  );
+  const roughStep = (maximum || 1) / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const fraction = roughStep / magnitude;
+  const step =
+    (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10) *
+    magnitude;
+  const ticks = Array.from({ length: 5 }, (_, index) =>
+    Number((index * step).toPrecision(12)),
+  );
+  return {
+    min: 0,
+    max: ticks[4],
+    tickPositions: ticks,
+    title: { text: null },
+    labels: {
+      formatter: function () {
+        return formatNumber(
+          this.value,
+          Number.isInteger(Number(this.value)) ? 0 : 2,
+        );
       },
     },
   };
@@ -84,18 +117,19 @@ export function trendChartOptions(
   const ranks = mode === 'cash-flow' ? trendPercentiles(buckets) : null;
   return {
     ...baseOptions(300),
-    ...(ranks ? { yAxis: percentileAxis() } : {}),
+    yAxis: ranks ? percentileAxis() : amountAxis(buckets),
     xAxis: {
       categories: buckets.map((bucket) => bucket.label),
       title: { text: null },
     },
     tooltip: {
       shared: true,
-      pointFormatter: seriesPointFormatter,
+      pointFormatter: ranks ? seriesPointFormatter : amountPointFormatter,
     },
     series: [
       {
         type,
+        id: mode === 'cash-flow' ? 'trend-income' : 'trend-receipts',
         name: names[0],
         color: firstColor,
         data: buckets.map((bucket, index) =>
@@ -106,6 +140,7 @@ export function trendChartOptions(
       },
       {
         type,
+        id: mode === 'cash-flow' ? 'trend-spending' : 'trend-discounts',
         name: names[1],
         color: secondColor,
         data: buckets.map((bucket, index) =>
@@ -183,6 +218,7 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
       name: category.name,
       color: category.color,
       lineWidth: 2,
+      turboThreshold: 0,
       marker: { enabled: true, radius: 5, symbol: category.marker.symbol },
       data: plot.points
         .filter((point) => point.category === category.name)
@@ -190,8 +226,12 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
         .map((point) => ({
           x: point.date.getTime(),
           y: point.percentile,
-          name: point.name,
-          custom: { amount: point.amount, category: point.category },
+          name: point.category,
+          custom: {
+            amount: point.amount,
+            category: point.category,
+            transactionCount: point.transactionCount,
+          },
         })),
     }),
   );
@@ -217,9 +257,8 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
-        const name = escape(this.name || 'Transaction');
         const category = escape(this.options.custom?.['category'] || 'Other');
-        return `<b>${name}</b><br/>Category: ${category}<br/>Amount: ${formatNumber(this.options.custom?.['amount'])}<br/>Percentile: ${formatNumber(this.y, 1)}`;
+        return `<b>${category}</b><br/>Daily total: ${formatNumber(this.options.custom?.['amount'])}<br/>Transactions: ${formatNumber(this.options.custom?.['transactionCount'], 0)}<br/>Percentile: ${formatNumber(this.y, 1)}`;
       },
     },
     series,

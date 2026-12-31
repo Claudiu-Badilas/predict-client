@@ -63,6 +63,51 @@ describe('dashboard visualizations', () => {
     ]);
   });
 
+  it('sums outgoing transactions per local day and category before ranking', () => {
+    const plot = spendingScatter(
+      [
+        {
+          ...expense(-10, 1),
+          categoryLabel: 'Food',
+          completionDate: new Date(2026, 0, 1, 9),
+        },
+        {
+          ...expense(-20, 1),
+          categoryLabel: 'Food',
+          completionDate: new Date(2026, 0, 1, 18),
+        },
+        { ...expense(-5, 1), categoryLabel: 'Travel' },
+        { ...expense(-40, 2), categoryLabel: 'Food' },
+        { ...expense(100, 1), categoryLabel: 'Food' },
+        expense(-100, 1, TransactionCategory.INTERNAL_TRANSFER),
+      ],
+      range,
+    )!;
+    expect(plot.count).toBe(4);
+    expect(plot.points).toHaveLength(3);
+    expect(
+      plot.points.find(
+        (point) => point.category === 'Food' && point.date.getDate() === 1,
+      ),
+    ).toMatchObject({ amount: 30, transactionCount: 2, percentile: 50 });
+    expect(plot.largest[0]).toMatchObject({
+      category: 'Food',
+      amount: 40,
+      transactionCount: 1,
+    });
+    const series = spendingSplineChartOptions(plot)
+      .series as Highcharts.SeriesSplineOptions[];
+    const food = series.find((item) => item.name === 'Food')!;
+    expect(food.data).toHaveLength(2);
+    expect(
+      (food.data?.[0] as Highcharts.PointOptionsObject).custom,
+    ).toMatchObject({
+      amount: 30,
+      transactionCount: 2,
+      category: 'Food',
+    });
+  });
+
   it('colors each category consistently and reuses the donut palette', () => {
     const plot = spendingScatter(
       [

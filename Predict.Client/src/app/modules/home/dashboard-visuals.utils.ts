@@ -88,21 +88,41 @@ export function spendingScatter(
         item.category === TransactionCategory.INTERNAL_TRANSFER
       )
         return [];
+      const day = new Date(
+        date!.getFullYear(),
+        date!.getMonth(),
+        date!.getDate(),
+      );
       return [
         {
-          date: date!,
+          date: day,
           amount: Math.abs(item.amount ?? 0),
           category: item.categoryLabel?.trim() || 'Other',
-          name:
-            item.merchantName ||
-            item.provider ||
-            item.categoryLabel ||
-            'Transaction',
         },
       ];
     })
     .sort((a, b) => a.date.getTime() - b.date.getTime());
   if (!expenses.length) return null;
+  const dailyTotals = new Map<
+    string,
+    {
+      date: Date;
+      amount: number;
+      category: string;
+      transactionCount: number;
+    }
+  >();
+  for (const expense of expenses) {
+    const key = JSON.stringify([expense.date.getTime(), expense.category]);
+    const total = dailyTotals.get(key);
+    if (total) {
+      total.amount += expense.amount;
+      total.transactionCount++;
+    } else {
+      dailyTotals.set(key, { ...expense, transactionCount: 1 });
+    }
+  }
+  const totals = [...dailyTotals.values()];
   const categoryColors = scatterCategoryColors(
     expenses.map((item) => item.category),
     categoryPalette,
@@ -128,42 +148,16 @@ export function spendingScatter(
   const last = range.start
     ? range.end.getTime() - 1
     : expenses[expenses.length - 1].date.getTime();
-  const sortedAmounts = expenses
-    .map((item) => item.amount)
-    .sort((a, b) => a - b);
-  // Keep the largest transactions visible when the plot contains many points.
-  const limit = 350;
-  const largest = [...expenses]
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, 10);
-  const sampled =
-    expenses.length <= limit
-      ? expenses
-      : [
-          ...new Set([
-            ...largest,
-            ...Array.from(
-              { length: limit - largest.length },
-              (_, index) =>
-                expenses[
-                  Math.floor(
-                    (index * (expenses.length - 1)) /
-                      (limit - largest.length - 1),
-                  )
-                ],
-            ),
-          ]),
-        ];
+  const sortedAmounts = totals.map((item) => item.amount).sort((a, b) => a - b);
+  const largest = [...totals].sort((a, b) => b.amount - a.amount).slice(0, 10);
   return {
     count: expenses.length,
-    categories: [...new Set(sampled.map((point) => point.category))]
-      .sort()
-      .map((name) => ({
-        name,
-        color: categoryColors.get(name)!,
-        marker: categoryMarkers.get(name)!,
-      })),
-    points: sampled.map((point) => ({
+    categories: [...names].sort().map((name) => ({
+      name,
+      color: categoryColors.get(name)!,
+      marker: categoryMarkers.get(name)!,
+    })),
+    points: totals.map((point) => ({
       ...point,
       color: categoryColors.get(point.category)!,
       marker: categoryMarkers.get(point.category)!,
