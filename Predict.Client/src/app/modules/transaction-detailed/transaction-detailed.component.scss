@@ -250,3 +250,65 @@ td {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.cash-flow {
+  margin-top: 16px;
+}
+
+.cash-flow-heading,
+.cash-flow-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.cash-flow-heading {
+  justify-content: space-between;
+}
+
+.chart-toggle {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  background: var(--theme-surface-muted);
+}
+
+.chart-toggle button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--theme-text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chart-toggle button[aria-pressed='true'] {
+  background: var(--theme-accent-subtle);
+  color: var(--theme-accent);
+}
+
+.cash-flow-title {
+  gap: 6px 10px;
+}
+
+.cash-flow-title span {
+  color: var(--theme-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.chart-data {
+  margin-top: 8px;
+}
+
+.chart-data summary {
+  color: var(--theme-accent);
+  cursor: pointer;
+}

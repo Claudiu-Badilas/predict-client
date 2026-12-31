@@ -23,6 +23,7 @@ export function summarizeActivity(
   receipts: ReceiptDomain[],
   period: string,
   currency: string,
+  ignoreInternalTransfers = true,
 ) {
   const matches = (date: Date | null, code: string | null | undefined) =>
     (period === 'all' || monthKey(date) === period) &&
@@ -37,7 +38,9 @@ export function summarizeActivity(
     matches(item.date, item.currency),
   );
   const financialActivity = activity.filter(
-    (item) => item.category !== TransactionCategory.INTERNAL_TRANSFER,
+    (item) =>
+      !ignoreInternalTransfers ||
+      item.category !== TransactionCategory.INTERNAL_TRANSFER,
   );
   const income = financialActivity.reduce(
     (sum, item) => sum + Math.max(item.amount ?? 0, 0),

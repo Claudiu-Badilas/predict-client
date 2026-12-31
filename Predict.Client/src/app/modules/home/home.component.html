@@ -155,80 +155,36 @@
         <div class="panel__heading trend__heading">
           <div>
             <p class="eyebrow">TRENDS</p>
-            <h2 id="trend-title">
-              {{
-                chartMode() === 'cash-flow'
-                  ? 'Income and spending'
-                  : 'Receipts and discounts'
-              }}
-            </h2>
+            <h2 id="trend-title">Receipts and discounts</h2>
           </div>
-          <div class="trend-controls">
-            <div class="chart-toggle" role="group" aria-label="Data series">
-              <button
-                type="button"
-                [attr.aria-pressed]="chartMode() === 'cash-flow'"
-                (click)="chartMode.set('cash-flow')"
-              >
-                Cash flow
-              </button>
-              <button
-                type="button"
-                [attr.aria-pressed]="chartMode() === 'receipts'"
-                (click)="chartMode.set('receipts')"
-              >
-                Receipts
-              </button>
-            </div>
-            <div class="chart-toggle" role="group" aria-label="Chart display">
-              <button
-                type="button"
-                [attr.aria-pressed]="chartDisplay() === 'bars'"
-                (click)="chartDisplay.set('bars')"
-              >
-                Bars
-              </button>
-              <button
-                type="button"
-                [attr.aria-pressed]="chartDisplay() === 'lines'"
-                (click)="chartDisplay.set('lines')"
-              >
-                Lines
-              </button>
-            </div>
+          <div class="chart-toggle" role="group" aria-label="Chart display">
+            <button
+              type="button"
+              [attr.aria-pressed]="chartDisplay() === 'bars'"
+              (click)="chartDisplay.set('bars')"
+            >
+              Bars
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="chartDisplay() === 'lines'"
+              (click)="chartDisplay.set('lines')"
+            >
+              Lines
+            </button>
           </div>
         </div>
         <div class="chart-legend">
-          <span
-            ><i class="legend-dot legend-dot--first"></i
-            >{{
-              chartMode() === 'cash-flow' ? 'Income' : 'Receipt total'
-            }}</span
-          >
-          <span
-            ><i class="legend-dot legend-dot--second"></i
-            >{{ chartMode() === 'cash-flow' ? 'Spending' : 'Discounts' }}</span
-          >
+          <span><i class="legend-dot legend-dot--first"></i>Receipt total</span>
+          <span><i class="legend-dot legend-dot--second"></i>Discounts</span>
           <span class="chart-currency">{{ currency() }}</span>
         </div>
-        @if (
-          chart().length &&
-          (chartMode() === 'cash-flow'
-            ? status().transactions === 'ready'
-            : status().receipts === 'ready')
-        ) {
+        @if (chart().length && status().receipts === 'ready') {
           <p-highcharts-wrapper
             class="dashboard-chart"
             [chartOptions]="trendOptions()"
           />
-          <p class="chart-note">
-            {{ chartGrouping() }}
-            @if (chartMode() === 'cash-flow') {
-              Percentiles compare income and spending totals across the
-              displayed periods. Hover for amounts. Periods with zero totals
-              show P0.
-            }
-          </p>
+          <p class="chart-note">{{ chartGrouping() }}</p>
           <details class="chart-data">
             <summary>View chart data</summary>
             <div class="table-scroll">
@@ -236,16 +192,8 @@
                 <thead>
                   <tr>
                     <th>Period</th>
-                    <th>
-                      {{
-                        chartMode() === 'cash-flow' ? 'Income' : 'Receipt total'
-                      }}
-                    </th>
-                    <th>
-                      {{
-                        chartMode() === 'cash-flow' ? 'Spending' : 'Discounts'
-                      }}
-                    </th>
+                    <th>Receipt total</th>
+                    <th>Discounts</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -260,16 +208,10 @@
               </table>
             </div>
           </details>
-        } @else if (
-          (chartMode() === 'cash-flow'
-            ? status().transactions
-            : status().receipts) !== 'loading'
-        ) {
+        } @else if (status().receipts !== 'loading') {
           <p class="empty">
             {{
-              (chartMode() === 'cash-flow'
-                ? status().transactions
-                : status().receipts) === 'error'
+              status().receipts === 'error'
                 ? 'Chart data is unavailable.'
                 : 'No chart data available for this period.'
             }}

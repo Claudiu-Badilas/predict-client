@@ -3,7 +3,10 @@ import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HighchartWrapperComponent } from '../../shared/components/highcharts-wrapper/highcharts-wrapper.component';
 import { expectComponentCreation } from '../../testing/component-test-setup';
-import { TransactionDomain } from '../transaction/models/transactions.model';
+import {
+  TransactionCategory,
+  TransactionDomain,
+} from '../transaction/models/transactions.model';
 import { TransactionService } from '../transaction/services/transaction.service';
 import { TransactionDetailedComponent } from './transaction-detailed.component';
 import { transactionDetailedRoutes } from './transaction-detailed.routing';
@@ -63,30 +66,96 @@ describe('TransactionDetailedComponent', () => {
         expect(dropdowns[1].classList.contains('period-select')).toBe(true);
         const component = fixture.componentInstance;
         expect(component.load().status).toBe('ready');
-        expect(component.accounts()).toEqual(['economii', 'main']);
-        expect(component.currency()).toBeNull();
-        expect(component.transactions()).toHaveLength(2);
+        expect(component.accounts()).toEqual(['main', 'economii']);
+        expect(component.accountOptions()).toEqual(['Main', 'Economii']);
+        expect(component.selectedAccountLabel()).toBe('Main');
+        expect(component.currency()).toBe('RON');
+        expect(component.transactions()).toEqual([first]);
         expect(
           fixture.nativeElement.querySelector(
             '.toolbar select[aria-label="Currency"]',
           ),
         ).toBeNull();
-        expect(
-          fixture.nativeElement.querySelector('.module-scroll [role="status"]')
-            .textContent,
-        ).toContain('mixed currencies');
-        component.selectAccount('main');
-        expect(component.currency()).toBe('RON');
-        expect(component.selectedAccountLabel()).toBe('main');
+        component.selectAccount('Economii');
+        expect(component.currency()).toBe('EUR');
+        expect(component.transactions()).toEqual([second]);
         component.selectAccount('All accounts');
-        expect(component.transactions()).toHaveLength(2);
-        component.selectAccount('main');
+        expect(component.selectedAccountLabel()).toBe('Economii');
+        component.selectAccount('Main');
         fixture.detectChanges();
         expect(
           fixture.nativeElement.querySelector('.metrics').textContent,
         ).not.toContain('RON');
         expect(component.summary().spending).toBe(20);
+        expect(
+          fixture.nativeElement.querySelector('.cash-flow h2').textContent,
+        ).toContain('Income and spending');
+        expect(
+          fixture.nativeElement
+            .querySelector('.cash-flow-title span')
+            .textContent.trim(),
+        ).toBe('Monthly');
+        expect(
+          fixture.nativeElement.querySelector('.cash-flow .chart-legend'),
+        ).toBeNull();
+        expect(
+          fixture.nativeElement.querySelector('.cash-flow .notice'),
+        ).toBeNull();
+        expect(
+          component.cashFlowChart().some((bucket) => bucket.second === 20),
+        ).toBe(true);
+        const linesButton = fixture.nativeElement.querySelectorAll(
+          '.cash-flow .chart-toggle button',
+        )[1] as HTMLButtonElement;
+        linesButton.click();
+        fixture.detectChanges();
+        expect(component.chartDisplay()).toBe('lines');
+        expect(linesButton.getAttribute('aria-pressed')).toBe('true');
         expect(fixture.nativeElement.querySelector('.activity')).toBeNull();
+      },
+      [{ provide: TransactionService, useValue: service }],
+    );
+  });
+
+  it('ignores Main internal transfers in totals and charts only', () => {
+    const mainExpense = transaction(-20, 'RON', 'main', 'Market');
+    const mainTransfer = {
+      ...transaction(-100, 'RON', 'main', 'Transfer'),
+      category: TransactionCategory.INTERNAL_TRANSFER,
+    };
+    const savingsTransfer = {
+      ...transaction(100, 'RON', 'economii', 'Transfer'),
+      category: TransactionCategory.INTERNAL_TRANSFER,
+    };
+    const service = {
+      getTransactions: () =>
+        of({
+          transactions: [mainExpense, mainTransfer],
+          economii: [savingsTransfer],
+        }),
+    };
+    expectComponentCreation(
+      TransactionDetailedComponent,
+      (fixture) => {
+        TestBed.tick();
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+        expect(component.accountTransactions()).toHaveLength(2);
+        expect(component.transactions()).toEqual([mainExpense]);
+        expect(component.summary().spending).toBe(20);
+        expect(
+          component
+            .cashFlowChart()
+            .reduce((sum, bucket) => sum + bucket.second, 0),
+        ).toBe(20);
+        component.selectAccount('Economii');
+        expect(component.transactions()).toEqual([savingsTransfer]);
+        expect(component.summary().income).toBe(100);
+        expect(
+          component
+            .cashFlowChart()
+            .reduce((sum, bucket) => sum + bucket.first, 0),
+        ).toBe(100);
       },
       [{ provide: TransactionService, useValue: service }],
     );

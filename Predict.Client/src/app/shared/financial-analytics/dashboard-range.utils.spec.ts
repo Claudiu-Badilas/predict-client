@@ -6,6 +6,7 @@ import {
 import { ReceiptDomain } from '../../modules/receipts/models/receipts-domain.model';
 import {
   buildChart,
+  chartInterval,
   dashboardRange,
   dashboardYears,
   firstActivityDay,
@@ -160,6 +161,21 @@ describe('dashboard date ranges', () => {
 });
 
 describe('dashboard charts', () => {
+  it('labels chart intervals using the selected range and available dates', () => {
+    expect(chartInterval(dashboardRange('last-month', now), [])).toBe('Weekly');
+    expect(chartInterval(dashboardRange('three-months', now), [])).toBe(
+      'Monthly',
+    );
+    const all = dashboardRange('all', now);
+    expect(
+      chartInterval(all, [new Date(2025, 0, 1), new Date(2025, 11, 1)]),
+    ).toBe('Monthly');
+    expect(
+      chartInterval(all, [new Date(2022, 5, 1), new Date(2025, 11, 1)]),
+    ).toBe('Yearly');
+    expect(chartInterval(all, [null])).toBe('Monthly');
+  });
+
   it('includes older activity in the all-data chart', () => {
     const chart = buildChart(
       [

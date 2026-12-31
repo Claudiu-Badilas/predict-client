@@ -77,6 +77,7 @@ export function spendingScatter(
   transactions: TransactionDomain[],
   range: DateRange,
   categoryPalette: { name: string; color: string }[] = [],
+  ignoreInternalTransfers = true,
 ) {
   const expenses = transactions
     .flatMap((item) => {
@@ -85,7 +86,8 @@ export function spendingScatter(
         !inRange(date, range) ||
         !Number.isFinite(item.amount) ||
         (item.amount ?? 0) >= 0 ||
-        item.category === TransactionCategory.INTERNAL_TRANSFER
+        (ignoreInternalTransfers &&
+          item.category === TransactionCategory.INTERNAL_TRANSFER)
       )
         return [];
       const day = new Date(

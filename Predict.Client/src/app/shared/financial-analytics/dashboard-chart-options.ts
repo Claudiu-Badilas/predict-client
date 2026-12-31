@@ -14,32 +14,23 @@ const formatNumber = (
   value: number | string | null | undefined,
   digits = 2,
 ): string => NumberFormatPipe.numberFormat(value, '—', digits);
-const seriesPointFormatter = function (this: Highcharts.Point): string {
-  const amount = this.options.custom?.['amount'];
-  if (amount != null) {
-    return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(amount)}</b> · P${formatNumber(this.y, 1)}<br/>`;
-  }
-  return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(this.y)}</b><br/>`;
-};
 const amountPointFormatter = function (this: Highcharts.Point): string {
-  return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(this.y)}</b><br/>`;
+  const amount = this.options.custom?.['amount'] ?? this.y;
+  return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(amount)}</b><br/>`;
 };
 const axisNumberFormatter: Highcharts.AxisLabelsFormatterCallbackFunction =
   function () {
     return formatNumber(this.value, 0);
   };
 
-function percentileAxis(): Highcharts.YAxisOptions {
+function hiddenValueAxis(): Highcharts.YAxisOptions {
   return {
     min: 0,
     max: 100,
     tickPositions: [0, 25, 50, 75, 100],
-    title: { text: 'Percentile' },
-    labels: {
-      formatter: function () {
-        return `P${formatNumber(this.value, 0)}`;
-      },
-    },
+    title: { text: null },
+    labels: { enabled: false },
+    gridLineWidth: 0,
   };
 }
 
@@ -61,8 +52,10 @@ function amountAxis(buckets: ChartBucket[]): Highcharts.YAxisOptions {
     min: 0,
     max: ticks[4],
     tickPositions: ticks,
+    gridLineWidth: 1,
     title: { text: null },
     labels: {
+      enabled: true,
       formatter: function () {
         return formatNumber(
           this.value,
@@ -117,14 +110,14 @@ export function trendChartOptions(
   const ranks = mode === 'cash-flow' ? trendPercentiles(buckets) : null;
   return {
     ...baseOptions(300),
-    yAxis: ranks ? percentileAxis() : amountAxis(buckets),
+    yAxis: ranks ? hiddenValueAxis() : amountAxis(buckets),
     xAxis: {
       categories: buckets.map((bucket) => bucket.label),
       title: { text: null },
     },
     tooltip: {
       shared: true,
-      pointFormatter: ranks ? seriesPointFormatter : amountPointFormatter,
+      pointFormatter: amountPointFormatter,
     },
     series: [
       {
@@ -248,7 +241,7 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
           last - first > 180 * 86400000 ? '{value:%b %y}' : '{value:%d %b}',
       },
     },
-    yAxis: percentileAxis(),
+    yAxis: hiddenValueAxis(),
     tooltip: {
       headerFormat: '{point.x:%d %b %Y}<br/>',
       pointFormatter: function () {
@@ -258,7 +251,7 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
         const category = escape(this.options.custom?.['category'] || 'Other');
-        return `<b>${category}</b><br/>Daily total: ${formatNumber(this.options.custom?.['amount'])}<br/>Transactions: ${formatNumber(this.options.custom?.['transactionCount'], 0)}<br/>Percentile: ${formatNumber(this.y, 1)}`;
+        return `<b>${category}</b><br/>Daily total: ${formatNumber(this.options.custom?.['amount'])}<br/>Transactions: ${formatNumber(this.options.custom?.['transactionCount'], 0)}`;
       },
     },
     series,

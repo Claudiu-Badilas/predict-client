@@ -173,12 +173,38 @@ export interface ChartBucket {
   secondHeight: number;
 }
 
+export function chartInterval(
+  range: DateRange,
+  dates: (Date | null)[],
+): 'Weekly' | 'Monthly' | 'Yearly' {
+  const valid = dates.filter((date): date is Date => inRange(date, range));
+  const earliest = valid.reduce<Date | null>(
+    (a, b) => (!a || b < a ? b : a),
+    null,
+  );
+  const latest = valid.reduce<Date | null>(
+    (a, b) => (!a || b > a ? b : a),
+    null,
+  );
+  const start = range.start ?? earliest;
+  if (!start) return 'Monthly';
+  const end = range.start ? new Date(range.end.getTime() - 1) : latest!;
+  if (range.start && monthKey(start) === monthKey(end)) return 'Weekly';
+  const months =
+    (end.getFullYear() - start.getFullYear()) * 12 +
+    end.getMonth() -
+    start.getMonth() +
+    1;
+  return months > 24 ? 'Yearly' : 'Monthly';
+}
+
 export function buildChart(
   transactions: TransactionDomain[],
   receipts: ReceiptDomain[],
   range: DateRange,
   mode: ChartMode,
   now: Date,
+  ignoreInternalTransfers = true,
 ): ChartBucket[] {
   const dates = (
     mode === 'cash-flow'
@@ -191,9 +217,7 @@ export function buildChart(
   const earliest = dates.reduce((a, b) => (a < b ? a : b));
   const start =
     range.start ?? new Date(earliest.getFullYear(), earliest.getMonth(), 1);
-  const singleMonth =
-    range.start !== null &&
-    monthKey(start) === monthKey(new Date(range.end.getTime() - 1));
+  const interval = chartInterval(range, dates);
   const buckets: {
     label: string;
     start: Date;
@@ -201,7 +225,7 @@ export function buildChart(
     first: number;
     second: number;
   }[] = [];
-  if (singleMonth) {
+  if (interval === 'Weekly') {
     const days = new Date(
       start.getFullYear(),
       start.getMonth() + 1,
@@ -223,12 +247,7 @@ export function buildChart(
   } else {
     const endMonth = range.start ? new Date(range.end.getTime() - 1) : latest;
     const lastMonth = new Date(endMonth.getFullYear(), endMonth.getMonth(), 1);
-    const monthCount =
-      (lastMonth.getFullYear() - start.getFullYear()) * 12 +
-      lastMonth.getMonth() -
-      start.getMonth() +
-      1;
-    if (monthCount > 24) {
+    if (interval === 'Yearly') {
       for (
         let year = start.getFullYear();
         year <= lastMonth.getFullYear();
@@ -268,7 +287,11 @@ export function buildChart(
       : undefined;
   if (mode === 'cash-flow') {
     for (const item of transactions) {
-      if (item.category === TransactionCategory.INTERNAL_TRANSFER) continue;
+      if (
+        ignoreInternalTransfers &&
+        item.category === TransactionCategory.INTERNAL_TRANSFER
+      )
+        continue;
       const bucket = bucketFor(transactionDate(item));
       if (bucket) {
         bucket.first += Math.max(item.amount ?? 0, 0);
@@ -295,4 +318,21 @@ export function buildChart(
     firstHeight: max ? (first / max) * 100 : 0,
     secondHeight: max ? (second / max) * 100 : 0,
   }));
+}
+
+export function chartGrouping({ start, end }: DateRange): string {
+  if (start && monthKey(start) === monthKey(new Date(end.getTime() - 1))) {
+    return 'Grouped into 7-day periods.';
+  }
+  if (!start) return 'Totals across all available records.';
+  if (
+    (end.getFullYear() - start.getFullYear()) * 12 +
+      end.getMonth() -
+      start.getMonth() +
+      1 >
+    24
+  ) {
+    return 'Yearly totals.';
+  }
+  return 'Monthly totals.';
 }

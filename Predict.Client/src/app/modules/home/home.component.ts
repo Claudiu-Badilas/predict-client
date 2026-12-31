@@ -28,13 +28,12 @@ import { ReceiptDomain } from '../receipts/models/receipts-domain.model';
 import { DashboardIconComponent } from './dashboard-icon.component';
 import {
   currencyKey,
-  monthKey,
   summarizeActivity,
   transactionDate,
 } from '../../shared/financial-analytics/dashboard.utils';
 import {
   buildChart,
-  ChartMode,
+  chartGrouping,
   dashboardRange,
   DashboardRange,
   dashboardYears,
@@ -83,7 +82,6 @@ export class HomeComponent {
   readonly rangeChoice = signal<DashboardRange>('three-months');
   readonly customStart = signal<Date | null>(null);
   readonly customEnd = signal<Date | null>(null);
-  readonly chartMode = signal<ChartMode>('cash-flow');
   readonly chartDisplay = signal<'bars' | 'lines'>('bars');
   private readonly today = signal(new Date());
   private readonly activityDates = computed(() => {
@@ -163,26 +161,7 @@ export class HomeComponent {
     },
     { equal: (a, b) => a.getTime() === b.getTime() },
   );
-  readonly chartGrouping = computed(() => {
-    const { start, end } = this.range();
-    if (start && monthKey(start) === monthKey(new Date(end.getTime() - 1))) {
-      return 'Grouped into 7-day periods.';
-    }
-    if (this.rangeChoice() === 'all') {
-      return 'Totals across all available records.';
-    }
-    if (
-      start &&
-      (end.getFullYear() - start.getFullYear()) * 12 +
-        end.getMonth() -
-        start.getMonth() +
-        1 >
-        24
-    ) {
-      return 'Yearly totals.';
-    }
-    return 'Monthly totals.';
-  });
+  readonly chartGrouping = computed(() => chartGrouping(this.range()));
   readonly filteredData = computed(() => {
     const data = this.transactionData();
     const range = this.range();
@@ -239,12 +218,10 @@ export class HomeComponent {
     const data = this.filteredData();
     const currency = this.currency();
     return buildChart(
-      data.transactions.filter(
-        (item) => currencyKey(item.currency) === currency,
-      ),
+      [],
       data.receipts.filter((item) => currencyKey(item.currency) === currency),
       this.range(),
-      this.chartMode(),
+      'receipts',
       this.today(),
     );
   });
@@ -262,7 +239,7 @@ export class HomeComponent {
     return summary.transactionCount || summary.receiptCount ? summary : null;
   });
   readonly trendOptions = computed(() =>
-    trendChartOptions(this.chart(), this.chartMode(), this.chartDisplay()),
+    trendChartOptions(this.chart(), 'receipts', this.chartDisplay()),
   );
 
   changeLabel(current: number, previous: number | undefined): string | null {

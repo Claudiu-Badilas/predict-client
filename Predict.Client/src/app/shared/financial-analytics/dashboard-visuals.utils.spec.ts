@@ -164,6 +164,27 @@ describe('dashboard visualizations', () => {
     expect(series.data).toHaveLength(1);
   });
 
+  it('shows daily amounts without percentile labels in spending tooltips', () => {
+    const plot = spendingScatter([expense(-30, 1)], range)!;
+    const options = spendingSplineChartOptions(plot);
+    expect(options.yAxis).toMatchObject({
+      labels: { enabled: false },
+      title: { text: null },
+    });
+    const formatter = (options.tooltip as Highcharts.TooltipOptions)
+      .pointFormatter as (this: Highcharts.Point) => string;
+    const point = {
+      y: 50,
+      options: {
+        custom: { amount: 30, category: 'Food', transactionCount: 2 },
+      },
+    } as unknown as Highcharts.Point;
+    const text = formatter.call(point);
+    expect(text).toContain('Daily total: 30');
+    expect(text).toContain('Transactions: 2');
+    expect(text).not.toContain('Percentile');
+  });
+
   it('connects each category in chronological order', () => {
     const plot = spendingScatter(
       [

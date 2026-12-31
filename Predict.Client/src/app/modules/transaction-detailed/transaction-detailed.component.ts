@@ -17,9 +17,12 @@ import { HighchartWrapperComponent } from '../../shared/components/highcharts-wr
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 import {
   donutChartOptions,
+  trendChartOptions,
   spendingSplineChartOptions,
 } from '../../shared/financial-analytics/dashboard-chart-options';
 import {
+  buildChart,
+  chartInterval,
   dashboardRange,
   DashboardRange,
   inRange,
@@ -33,7 +36,7 @@ import {
   summarizeActivity,
   transactionDate,
 } from '../../shared/financial-analytics/dashboard.utils';
-import { TransactionCategory } from '../transaction/models/transactions.model';
+import { isIgnoredTransaction } from '../transaction/models/transactions.model';
 import {
   TransactionService,
   TransactionData,
@@ -106,7 +109,7 @@ export class TransactionDetailedComponent {
     { initialValue: { status: 'loading', data: emptyData } as LoadState },
   );
 
-  readonly selectedAccount = signal('all');
+  readonly selectedAccount = signal('main');
   readonly allTransactions = computed(() =>
     [
       ...this.load().data.transactions.map((transaction) => ({
@@ -121,20 +124,36 @@ export class TransactionDetailedComponent {
       inRange(transactionDate(transaction), this.range()),
     ),
   );
-  readonly accounts = computed(() =>
-    [...new Set(this.allTransactions().map((item) => item.account))].sort(),
-  );
+  readonly accounts = computed(() => {
+    const others = [
+      ...new Set(this.allTransactions().map((item) => item.account)),
+    ]
+      .filter((account) => account !== 'main')
+      .sort((a, b) =>
+        a === 'economii' ? -1 : b === 'economii' ? 1 : a.localeCompare(b),
+      );
+    return ['main', ...others];
+  });
   readonly activeAccount = computed(() =>
     this.accounts().includes(this.selectedAccount())
       ? this.selectedAccount()
-      : 'all',
+      : 'main',
   );
-  readonly accountOptions = computed(() => [
-    'All accounts',
-    ...this.accounts(),
-  ]);
+  readonly accountOptions = computed(() =>
+    this.accounts().map((account) =>
+      account === 'main'
+        ? 'Main'
+        : account === 'economii'
+          ? 'Economii'
+          : account,
+    ),
+  );
   readonly selectedAccountLabel = computed(() =>
-    this.activeAccount() === 'all' ? 'All accounts' : this.activeAccount(),
+    this.activeAccount() === 'main'
+      ? 'Main'
+      : this.activeAccount() === 'economii'
+        ? 'Economii'
+        : this.activeAccount(),
   );
   readonly periodOptions = computed(() => [
     ...(this.period() === 'custom' ? ['Custom range'] : []),
@@ -149,12 +168,14 @@ export class TransactionDetailedComponent {
 
   readonly accountTransactions = computed(() =>
     this.allTransactions()
-      .filter(
-        (item) =>
-          this.activeAccount() === 'all' ||
-          item.account === this.activeAccount(),
-      )
+      .filter((item) => item.account === this.activeAccount())
       .map((item) => item.transaction),
+  );
+  readonly transactions = computed(() =>
+    this.accountTransactions().filter(
+      (transaction) =>
+        !isIgnoredTransaction(transaction, this.activeAccount() === 'main'),
+    ),
   );
   readonly currencies = computed(() =>
     [
@@ -168,7 +189,6 @@ export class TransactionDetailedComponent {
       ? null
       : (this.currencies()[0] ?? 'Unspecified'),
   );
-  readonly transactions = this.accountTransactions;
   readonly summary = computed(() =>
     summarizeActivity(
       this.currency() === null ? [] : this.transactions(),
@@ -176,7 +196,27 @@ export class TransactionDetailedComponent {
       [],
       'all',
       this.currency() ?? 'Unspecified',
+      false,
     ),
+  );
+  readonly chartDisplay = signal<'bars' | 'lines'>('bars');
+  readonly cashFlowChart = computed(() =>
+    this.currency() === null
+      ? []
+      : buildChart(
+          this.transactions(),
+          [],
+          this.range(),
+          'cash-flow',
+          this.today,
+          false,
+        ),
+  );
+  readonly chartInterval = computed(() =>
+    chartInterval(this.range(), this.transactions().map(transactionDate)),
+  );
+  readonly cashFlowOptions = computed(() =>
+    trendChartOptions(this.cashFlowChart(), 'cash-flow', this.chartDisplay()),
   );
   readonly donut = computed(() =>
     donutSegments(this.summary().topCategories, this.summary().spending),
@@ -189,6 +229,7 @@ export class TransactionDetailedComponent {
           this.transactions(),
           this.range(),
           this.donut().segments,
+          false,
         ),
   );
   readonly scatterOptions = computed(() => {
@@ -199,11 +240,7 @@ export class TransactionDetailedComponent {
     if (this.currency() === null) return [];
     const totals = new Map<string, number>();
     for (const item of this.transactions()) {
-      if (
-        (item.amount ?? 0) >= 0 ||
-        item.category === TransactionCategory.INTERNAL_TRANSFER
-      )
-        continue;
+      if ((item.amount ?? 0) >= 0) continue;
       const name = item.categoryLabel?.trim() || 'Other';
       totals.set(name, (totals.get(name) ?? 0) + Math.abs(item.amount ?? 0));
     }
@@ -212,8 +249,8 @@ export class TransactionDetailedComponent {
       .sort((a, b) => b.amount - a.amount);
   });
   selectAccount(label: string): void {
-    if (label === 'All accounts') this.selectedAccount.set('all');
-    else if (this.accounts().includes(label)) this.selectedAccount.set(label);
+    const account = label.trim().toLowerCase();
+    if (this.accounts().includes(account)) this.selectedAccount.set(account);
   }
 
   selectPeriod(label: string): void {

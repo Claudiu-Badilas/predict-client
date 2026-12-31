@@ -34,9 +34,27 @@ describe('trend percentiles', () => {
       },
     ];
     const cashFlow = trendChartOptions(buckets, 'cash-flow', 'bars');
-    expect(cashFlow.yAxis).toMatchObject({ min: 0, max: 100 });
+    expect(cashFlow.yAxis).toMatchObject({
+      min: 0,
+      max: 100,
+      labels: { enabled: false },
+      title: { text: null },
+    });
     const series = cashFlow.series?.[0] as Highcharts.SeriesColumnOptions;
     expect(series.data?.[0]).toMatchObject({ y: 50, custom: { amount: 10 } });
+    const tooltip = cashFlow.tooltip as Highcharts.TooltipOptions;
+    const formatter = tooltip.pointFormatter as (
+      this: Highcharts.Point,
+    ) => string;
+    const point = {
+      color: '#238a83',
+      series: { name: 'Income' },
+      options: { custom: { amount: 10 } },
+      y: 50,
+    } as unknown as Highcharts.Point;
+    const text = formatter.call(point);
+    expect(text).toContain('<b>10.00</b>');
+    expect(text).not.toContain('P50');
     const receipts = trendChartOptions(buckets, 'receipts', 'lines');
     expect((receipts.series?.[0] as Highcharts.SeriesLineOptions).data).toEqual(
       [10],
@@ -62,13 +80,15 @@ describe('trend percentiles', () => {
     try {
       chart.update(trendChartOptions(buckets, 'receipts', 'lines'), true, true);
       expect(chart.yAxis[0].options.title?.text).toBeNull();
+      expect(chart.yAxis[0].options.labels?.enabled).toBe(true);
       expect(chart.yAxis[0].options.tickPositions).toEqual([
         0, 500, 1000, 1500, 2000,
       ]);
       expect(chart.series[0].points[0].y).toBe(1500);
       expect(chart.series[0].name).toBe('Receipt total');
       chart.update(trendChartOptions(buckets, 'cash-flow', 'bars'), true, true);
-      expect(chart.yAxis[0].options.title?.text).toBe('Percentile');
+      expect(chart.yAxis[0].options.title?.text).toBeNull();
+      expect(chart.yAxis[0].options.labels?.enabled).toBe(false);
     } finally {
       chart.destroy();
       container.remove();
