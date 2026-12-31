@@ -62,13 +62,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  cursor: pointer;
   text-align: left;
-}
-
-.brand:focus-visible {
-  outline: 2px solid var(--theme-accent);
-  outline-offset: 4px;
 }
 
 .brand__name {

@@ -10,13 +10,8 @@ const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'loan/overview',
     pathMatch: 'full',
-  },
-  {
-    path: 'home',
-    loadChildren: () =>
-      import('./modules/home/home.routing').then((m) => m.homeRoutes),
   },
   {
     path: 'loan',

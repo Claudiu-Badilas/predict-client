@@ -68,8 +68,9 @@ describe('TopBarComponent', () => {
       expect(component.isFilterPanelOpen()).toBe(false);
       component.isAnimating.set(false);
 
-      component.onNavigateTo('/home');
-      expect(navigate).toHaveBeenCalledWith('/home');
+      expect(fixture.nativeElement.querySelector('button.brand')).toBeNull();
+      component.onNavigateTo('/receipts');
+      expect(navigate).toHaveBeenCalledWith('/receipts');
       component.closeMenu();
       expect(component.isMenuOpen()).toBe(false);
       expect(requestFrame).toHaveBeenCalled();

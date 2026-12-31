@@ -1,14 +1,9 @@
 <header class="topbar" #topbarRef>
   <div class="topbar__inner">
-    <button
-      type="button"
-      class="brand"
-      aria-label="Go to Predict home"
-      (click)="onNavigateTo('/home')"
-    >
-      <img src="assets/icons/logo.svg" alt="" aria-hidden="true" />
-      <span class="brand__name">Predict</span>
-    </button>
+    <div class="brand">
+      <img src="assets/icons/logo.svg" alt="Predict" />
+      <span class="brand__name" aria-hidden="true">Predict</span>
+    </div>
 
     <div class="module-nav">
       <ng-content select="[module-navigation]"></ng-content>
