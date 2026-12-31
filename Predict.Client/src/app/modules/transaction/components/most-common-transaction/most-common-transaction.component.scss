@@ -1540,7 +1540,6 @@
     justify-self: end;
   }
 
-
   .toggle-field {
     width: 100%;
   }
@@ -1781,10 +1780,9 @@
 
 @media (max-width: 768px) {
   .header-row-main {
-    grid-template-columns: minmax(3.25rem, 1.2fr) 1.75rem repeat(
-        3,
-        minmax(0, 1fr)
-      ) 18px;
+    grid-template-columns:
+      minmax(3.25rem, 1.2fr) 1.75rem repeat(3, minmax(0, 1fr))
+      18px;
     gap: 3px;
   }
 
@@ -1869,9 +1867,15 @@
     gap: 8px;
   }
 
-  .sort-select { align-items: stretch; }
-  .period-control { justify-content: center; }
-  .transaction-upload-button { justify-self: end; }
+  .sort-select {
+    align-items: stretch;
+  }
+  .period-control {
+    justify-content: center;
+  }
+  .transaction-upload-button {
+    justify-self: end;
+  }
 
   .insights-toolbar ::ng-deep .dropdown-toggle-btn {
     padding-inline: 10px;
@@ -1893,10 +1897,14 @@
   justify-content: center;
 }
 
-.sort-select { align-items: stretch; }
+.sort-select {
+  align-items: stretch;
+}
 
 @media (max-width: 768px) {
-  .period-control { justify-content: center; }
+  .period-control {
+    justify-content: center;
+  }
 }
 
 .insights-toolbar,
@@ -1911,9 +1919,53 @@
   display: flow-root;
   padding-block: 8px 6px;
   background: var(--theme-background);
-
 }
 
 .transaction-sticky-controls > :last-child {
   margin-bottom: 0;
+}
+
+.period-expand {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.period-details-button {
+  display: inline-flex;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.period-details-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.period-details-button:hover {
+  color: var(--accent-blue);
+  border-color: var(--border-strong);
+}
+
+.period-expand:focus-visible,
+.period-details-button:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
 }

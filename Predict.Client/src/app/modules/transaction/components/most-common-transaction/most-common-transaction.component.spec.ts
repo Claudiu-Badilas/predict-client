@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import {
   TransactionCategory,
@@ -32,6 +34,56 @@ describe('MostCommonTransactionComponent', () => {
       merchantName: null,
       ...overrides,
     });
+
+  it('opens details for the selected group, date range and account', () => {
+    expectComponentCreation(MostCommonTransactionComponent, (fixture) => {
+      fixture.componentRef.setInput('transactions', [
+        transaction(1, '2025-03-15', -20),
+      ]);
+      fixture.componentRef.setInput('rangeStart', new Date(2025, 2, 10));
+      fixture.componentRef.setInput('rangeEnd', new Date(2025, 2, 20));
+      fixture.detectChanges();
+      const button = fixture.nativeElement.querySelector(
+        '.period-details-button',
+      ) as HTMLButtonElement;
+      expect(button).toBeTruthy();
+      button.click();
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(
+        ['/transactions/detailed'],
+        {
+          queryParams: {
+            from: '2025-03-10',
+            to: '2025-03-20',
+            account: 'main',
+          },
+        },
+      );
+      expect(fixture.componentInstance.currentPeriods()[0].isExpanded).toBe(
+        false,
+      );
+      fixture.componentRef.setInput('economiiTransactions', [
+        transaction(2, '2025-03-15', 50, { account: 'economii' }),
+      ]);
+      fixture.componentRef.setInput('viewMode', 'yearly');
+      fixture.componentInstance.setDataset('Economii');
+      fixture.detectChanges();
+      (
+        fixture.nativeElement.querySelector(
+          '.period-details-button',
+        ) as HTMLButtonElement
+      ).click();
+      expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(
+        ['/transactions/detailed'],
+        {
+          queryParams: {
+            from: '2025-03-10',
+            to: '2025-03-20',
+            account: 'economii',
+          },
+        },
+      );
+    });
+  });
 
   it('creates', () => {
     expectComponentCreation(MostCommonTransactionComponent);

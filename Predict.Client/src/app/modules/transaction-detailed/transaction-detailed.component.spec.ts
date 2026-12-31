@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HighchartWrapperComponent } from '../../shared/components/highcharts-wrapper/highcharts-wrapper.component';
@@ -167,6 +169,43 @@ describe('TransactionDetailedComponent', () => {
         ).toBe(100);
       },
       [{ provide: TransactionService, useValue: service }],
+    );
+  });
+
+  it('loads the account and inclusive date range from a group link', () => {
+    const params = convertToParamMap({
+      from: '2025-03-10',
+      to: '2025-03-20',
+      account: 'economii',
+    });
+    const queryParamMap = new BehaviorSubject(params);
+    const route = { snapshot: { queryParamMap: params }, queryParamMap };
+    const service = {
+      getTransactions: vi.fn(() => of({ transactions: [], economii: [] })),
+    };
+    expectComponentCreation(
+      TransactionDetailedComponent,
+      (fixture) => {
+        TestBed.tick();
+        const component = fixture.componentInstance;
+        expect(component.period()).toBe('custom');
+        expect(component.selectedAccount()).toBe('economii');
+        expect(component.range().start).toEqual(new Date(2025, 2, 10));
+        expect(component.range().end).toEqual(new Date(2025, 2, 21));
+        expect(service.getTransactions).toHaveBeenCalledWith(
+          new Date(2025, 2, 10),
+          new Date(new Date(2025, 2, 21).getTime() - 1),
+        );
+        queryParamMap.next(
+          convertToParamMap({ from: '2025-02-31', to: '2025-03-20' }),
+        );
+        expect(component.period()).toBe('three-months');
+        expect(component.selectedAccount()).toBe('main');
+      },
+      [
+        { provide: ActivatedRoute, useValue: route },
+        { provide: TransactionService, useValue: service },
+      ],
     );
   });
 

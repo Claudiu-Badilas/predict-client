@@ -113,7 +113,9 @@
           <div class="active-transaction-filter">
             <span>
               {{
-                selectedCategory() ? selectedCategoryLabel() : selectedProvider()
+                selectedCategory()
+                  ? selectedCategoryLabel()
+                  : selectedProvider()
               }}</span
             >
             <button type="button" (click)="clearTransactionFilter()">
@@ -121,7 +123,6 @@
             </button>
           </div>
         }
-
       </div>
 
       <div #transactionsScroll class="transactions-scroll">
@@ -215,78 +216,102 @@
                 [class.expanded]="period.isExpanded"
               >
                 <!-- Period Header -->
-                <button
-                  type="button"
-                  class="period-header"
-                  (click)="togglePeriod(period)"
-                  [attr.aria-expanded]="period.isExpanded"
-                  [attr.aria-controls]="'period-content-' + period.id"
-                >
-                  <!-- Main top row -->
-                  <div class="header-row-main">
-                    <span class="header-title">{{ period.title }}</span>
-                    @if (showEconomii()) {
-                      <span
-                        class="stat-tag stat-economii-total"
-                        [class.is-positive]="period.difference > 0"
-                        [class.is-negative]="period.difference < 0"
-                        aria-label="Economii net total"
-                      >
-                        <span class="stat-value">{{
-                          period.difference | numberFormat: '0.00'
-                        }}</span>
-                      </span>
-                    } @else {
-                      <span class="header-count">{{
-                        period.transactionCount
-                      }}</span>
-
-                      @if (period.totalIncome > 0) {
-                        <span class="stat-tag stat-income">
-                          <span class="stat-value">{{
-                            period.totalIncome | numberFormat: '0.00'
-                          }}</span>
-                        </span>
-                      }
-
-                      @if (period.totalExpense > 0) {
-                        <span class="stat-tag stat-expense">
-                          <span class="stat-value">{{
-                            period.totalExpense | numberFormat: '0.00'
-                          }}</span>
-                        </span>
-                      }
-
-                      @if (period.difference !== 0) {
+                <div class="period-header">
+                  <button
+                    type="button"
+                    class="period-expand"
+                    (click)="togglePeriod(period)"
+                    [attr.aria-expanded]="period.isExpanded"
+                    [attr.aria-controls]="'period-content-' + period.id"
+                  >
+                    <!-- Main top row -->
+                    <span class="header-row-main">
+                      <span class="header-title">{{ period.title }}</span>
+                      @if (showEconomii()) {
                         <span
-                          class="stat-tag stat-diff"
+                          class="stat-tag stat-economii-total"
                           [class.is-positive]="period.difference > 0"
                           [class.is-negative]="period.difference < 0"
+                          aria-label="Economii net total"
                         >
                           <span class="stat-value">{{
                             period.difference | numberFormat: '0.00'
                           }}</span>
                         </span>
-                      }
-                    }
+                      } @else {
+                        <span class="header-count">{{
+                          period.transactionCount
+                        }}</span>
 
-                    <span class="expand-chevron" aria-hidden="true">
-                      <svg
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        [class.rotated]="period.isExpanded"
-                      >
-                        <path
-                          d="M4 6l4 4 4-4"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
+                        @if (period.totalIncome > 0) {
+                          <span class="stat-tag stat-income">
+                            <span class="stat-value">{{
+                              period.totalIncome | numberFormat: '0.00'
+                            }}</span>
+                          </span>
+                        }
+
+                        @if (period.totalExpense > 0) {
+                          <span class="stat-tag stat-expense">
+                            <span class="stat-value">{{
+                              period.totalExpense | numberFormat: '0.00'
+                            }}</span>
+                          </span>
+                        }
+
+                        @if (period.difference !== 0) {
+                          <span
+                            class="stat-tag stat-diff"
+                            [class.is-positive]="period.difference > 0"
+                            [class.is-negative]="period.difference < 0"
+                          >
+                            <span class="stat-value">{{
+                              period.difference | numberFormat: '0.00'
+                            }}</span>
+                          </span>
+                        }
+                      }
+
+                      <span class="expand-chevron" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          [class.rotated]="period.isExpanded"
+                        >
+                          <path
+                            d="M4 6l4 4 4-4"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </span>
                     </span>
-                  </div>
-                </button>
+                  </button>
+                  <button
+                    type="button"
+                    class="period-details-button"
+                    [attr.aria-label]="
+                      'Open transaction details for ' + period.title
+                    "
+                    [attr.title]="
+                      'Open transaction details for ' + period.title
+                    "
+                    (click)="openPeriodDetails(period)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 20h18M6 16v-4M12 16V4M18 16V8" />
+                    </svg>
+                  </button>
+                </div>
 
                 <!-- Period Content -->
                 @if (period.isExpanded) {

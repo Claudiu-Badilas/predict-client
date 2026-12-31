@@ -1,4 +1,7 @@
 import { DatePipe } from '@angular/common';
+import { ActivatedRoute, ParamMap } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { dateFromQuery } from '../transaction/transaction-detail-navigation.utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -65,6 +68,7 @@ const emptyData: TransactionData = { transactions: [], economii: [] };
 })
 export class TransactionDetailedComponent {
   private readonly service = inject(TransactionService);
+  private readonly route = inject(ActivatedRoute);
   private readonly today = new Date();
   readonly minimumDate = new Date(1900, 0, 1);
   readonly maximumDate = new Date(
@@ -248,6 +252,29 @@ export class TransactionDetailedComponent {
       .map(([name, amount]) => ({ name, amount }))
       .sort((a, b) => b.amount - a.amount);
   });
+  constructor() {
+    this.applyNavigation(this.route.snapshot.queryParamMap);
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed())
+      .subscribe((params) => this.applyNavigation(params));
+  }
+
+  private applyNavigation(params: ParamMap): void {
+    const from = dateFromQuery(params.get('from'));
+    const to = dateFromQuery(params.get('to'));
+    const account = params.get('account')?.trim().toLowerCase() || 'main';
+    this.selectedAccount.set(account);
+    if (from && to && from <= to && to <= this.maximumDate) {
+      this.customStart.set(from);
+      this.customEnd.set(to);
+      this.period.set('custom');
+    } else {
+      this.customStart.set(undefined);
+      this.customEnd.set(null);
+      this.period.set('three-months');
+    }
+  }
+
   selectAccount(label: string): void {
     const account = label.trim().toLowerCase();
     if (this.accounts().includes(account)) this.selectedAccount.set(account);

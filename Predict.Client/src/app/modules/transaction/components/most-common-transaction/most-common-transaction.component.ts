@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   ElementRef,
   Component,
   computed,
   input,
+  inject,
   output,
   signal,
   viewChild,
@@ -15,6 +17,7 @@ import {
   TransactionDomain,
   isIgnoredTransaction,
 } from '../../models/transactions.model';
+import { groupDetailRange } from '../../transaction-detail-navigation.utils';
 import { TransactionFeedComponent } from '../transaction-feed/transaction-feed.component';
 import { DateRangePicker } from 'src/app/shared/components/date-range-picker/models/date-range-picker.model';
 import { DropdownSelectComponent } from 'src/app/shared/components/dropdown-select/dropdown-select.component';
@@ -63,6 +66,9 @@ interface AccountOption {
   styleUrl: './most-common-transaction.component.scss',
 })
 export class MostCommonTransactionComponent {
+  private readonly router = inject(Router);
+  readonly rangeStart = input<Date | null>(null);
+  readonly rangeEnd = input<Date | null>(null);
   private readonly transactionsScroll =
     viewChild<ElementRef<HTMLElement>>('transactionsScroll');
   transactions = input<TransactionDomain[]>([]);
@@ -195,6 +201,20 @@ export class MostCommonTransactionComponent {
   );
 
   private expandedPeriodId = signal<string | null>(null);
+
+  openPeriodDetails(period: PeriodGroup): void {
+    const range = groupDetailRange(
+      period.year,
+      period.monthIndex,
+      this.rangeStart(),
+      this.rangeEnd(),
+      new Date(),
+    );
+    if (!range) return;
+    void this.router.navigate(['/transactions/detailed'], {
+      queryParams: { ...range, account: this.activeAccount()?.key ?? 'main' },
+    });
+  }
 
   togglePeriod(period: PeriodGroup) {
     const currentExpanded = this.expandedPeriodId();

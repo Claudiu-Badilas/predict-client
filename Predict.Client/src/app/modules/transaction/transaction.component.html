@@ -24,6 +24,8 @@
     [ignoreInternalTransfers]="activeAccount() === 'main'"
   />
   <p-most-common-transaction
+    [rangeStart]="startDate()"
+    [rangeEnd]="endDate()"
     [viewMode]="viewMode()"
     [transactions]="transactions()"
     [receipts]="receipts()"
