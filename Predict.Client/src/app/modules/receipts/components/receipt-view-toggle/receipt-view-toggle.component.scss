@@ -1,0 +1,64 @@
+:host {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  max-width: 100%;
+  justify-self: end;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 14%);
+}
+
+.view-toggle a {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: #e2f1ef;
+  text-decoration: none;
+}
+
+.view-toggle svg {
+  width: 21px;
+  height: 21px;
+}
+
+.view-toggle a:hover {
+  background: rgb(255 255 255 / 12%);
+  color: white;
+}
+
+.view-toggle a.active {
+  background: #fff;
+  color: #175751;
+}
+
+.view-toggle a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .view-toggle {
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .view-toggle a {
+    width: 36px;
+    height: 36px;
+  }
+
+  .view-toggle svg {
+    width: 19px;
+    height: 19px;
+  }
+}

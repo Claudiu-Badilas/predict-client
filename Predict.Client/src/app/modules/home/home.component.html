@@ -151,74 +151,6 @@
         </article>
       </section>
 
-      <section class="panel trend" aria-labelledby="trend-title">
-        <div class="panel__heading trend__heading">
-          <div>
-            <p class="eyebrow">TRENDS</p>
-            <h2 id="trend-title">Receipts and discounts</h2>
-          </div>
-          <div class="chart-toggle" role="group" aria-label="Chart display">
-            <button
-              type="button"
-              [attr.aria-pressed]="chartDisplay() === 'bars'"
-              (click)="chartDisplay.set('bars')"
-            >
-              Bars
-            </button>
-            <button
-              type="button"
-              [attr.aria-pressed]="chartDisplay() === 'lines'"
-              (click)="chartDisplay.set('lines')"
-            >
-              Lines
-            </button>
-          </div>
-        </div>
-        <div class="chart-legend">
-          <span><i class="legend-dot legend-dot--first"></i>Receipt total</span>
-          <span><i class="legend-dot legend-dot--second"></i>Discounts</span>
-          <span class="chart-currency">{{ currency() }}</span>
-        </div>
-        @if (chart().length && status().receipts === 'ready') {
-          <p-highcharts-wrapper
-            class="dashboard-chart"
-            [chartOptions]="trendOptions()"
-          />
-          <p class="chart-note">{{ chartGrouping() }}</p>
-          <details class="chart-data">
-            <summary>View chart data</summary>
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Period</th>
-                    <th>Receipt total</th>
-                    <th>Discounts</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (bucket of chart(); track bucket.label) {
-                    <tr>
-                      <th scope="row">{{ bucket.label }}</th>
-                      <td>{{ bucket.first | numberFormat: '—' }}</td>
-                      <td>{{ bucket.second | numberFormat: '—' }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          </details>
-        } @else if (status().receipts !== 'loading') {
-          <p class="empty">
-            {{
-              status().receipts === 'error'
-                ? 'Chart data is unavailable.'
-                : 'No chart data available for this period.'
-            }}
-          </p>
-        }
-      </section>
-
       @if (currencySummaries().length > 1) {
         <section
           class="panel currency-breakdown"
@@ -380,9 +312,18 @@
               <p class="eyebrow">PURCHASES</p>
               <h2 id="purchases-title">Recent receipts</h2>
             </div>
-            <a class="text-link" routerLink="/receipts"
-              >View all <p-dashboard-icon name="arrow"
-            /></a>
+            <div class="loan__links">
+              <a
+                class="text-link"
+                routerLink="/receipts/detailed"
+                [queryParams]="receiptDetailQuery()"
+              >
+                Receipt details <p-dashboard-icon name="arrow" />
+              </a>
+              <a class="text-link" routerLink="/receipts">
+                View all <p-dashboard-icon name="arrow" />
+              </a>
+            </div>
           </div>
           @for (item of summary().recentReceipts; track $index) {
             <div class="list-row">

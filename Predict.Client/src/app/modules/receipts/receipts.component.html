@@ -3,15 +3,19 @@
 <main class="receipts-page" tabindex="0">
   <div class="module-header">
     <header class="page-heading">
-      <h1>Receipts</h1>
-      <p>Browse purchases and search for products.</p>
+      <div>
+        <h1>Receipts</h1>
+        <p>Browse purchases and search for products.</p>
+      </div>
+      <p-receipt-view-toggle activeView="overview" />
       <p-module-insights-trigger
         label="Open receipt insights"
         (activated)="insights.openInsights()"
       />
     </header>
   </div>
-  <p-receipt-insights #insights
+  <p-receipt-insights
+    #insights
     [receipts]="receipts()"
     [startDate]="startDate()"
     [endDate]="endDate()"
@@ -50,9 +54,7 @@
     </div>
   </div>
 
-  <div
-    class="module-scroll"
-  >
+  <div class="module-scroll">
     <p-most-common-products
       [receipts]="receipts()"
       [transactions]="transactions()"

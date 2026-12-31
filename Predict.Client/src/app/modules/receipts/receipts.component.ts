@@ -1,3 +1,4 @@
+import { ReceiptViewToggleComponent } from './components/receipt-view-toggle/receipt-view-toggle.component';
 import { ModuleInsightsTriggerComponent } from 'src/app/shared/components/module-insights-trigger/module-insights-trigger.component';
 import {
   ChangeDetectionStrategy,
@@ -22,6 +23,7 @@ import { ReceiptInsightsComponent } from './components/receipt-insights/receipt-
   selector: 'p-receipts',
   imports: [
     ModuleInsightsTriggerComponent,
+    ReceiptViewToggleComponent,
     CommonModule,
     SearchInputComponent,
     DropdownSelectComponent,

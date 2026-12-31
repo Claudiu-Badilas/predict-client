@@ -1,0 +1,218 @@
+<p-top-bar />
+
+<main class="details-page" tabindex="0">
+  <div class="module-header">
+    <header class="page-heading">
+      <div>
+        <h1>Receipt details</h1>
+        <p>Review purchases, discounts and spending by store.</p>
+      </div>
+      <p-receipt-view-toggle activeView="detailed" />
+    </header>
+  </div>
+
+  <div class="toolbar" aria-label="Receipt filters">
+    <p-dropdown-select
+      label="Period"
+      [items]="periodOptions()"
+      [selectedItem]="selectedPeriodLabel()"
+      [searchable]="false"
+      (selectionChange)="selectPeriod($event)"
+    />
+    @if (currencies().length > 1) {
+      <p-dropdown-select
+        label="Currency"
+        [items]="currencies()"
+        [selectedItem]="currency()"
+        [searchable]="false"
+        (selectionChange)="selectCurrency($event)"
+      />
+    }
+    <div class="date-control">
+      <p-date-range-picker
+        startLabel="Start date"
+        endLabel="End date"
+        [startDate]="startDate()"
+        [endDate]="endDate()"
+        [minDate]="minimumDate"
+        [maxDate]="maximumDate"
+        (valueChanged)="selectRange($event)"
+      />
+    </div>
+  </div>
+
+  <div class="module-scroll">
+    @switch (load().status) {
+      @case ('loading') {
+        <p class="notice" role="status">Loading receipts…</p>
+      }
+      @case ('error') {
+        <p class="notice" role="alert">
+          Receipts could not be loaded. Reopen this page to try again.
+        </p>
+      }
+      @case ('ready') {
+        <section class="metrics" aria-label="Receipt totals">
+          <article class="summary-card">
+            <dl>
+              <div>
+                <dt>Receipt total</dt>
+                <dd>{{ summary().receiptTotal | numberFormat: '—' }}</dd>
+              </div>
+              <div>
+                <dt>Discounts</dt>
+                <dd>{{ summary().discounts | numberFormat: '—' }}</dd>
+              </div>
+            </dl>
+          </article>
+          <article class="summary-card summary-card--secondary">
+            <dl>
+              <div>
+                <dt>Receipts</dt>
+                <dd>{{ summary().receiptCount }}</dd>
+              </div>
+              <div>
+                <dt>Average receipt</dt>
+                <dd>{{ summary().averageReceipt | numberFormat: '—' }}</dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+        <section class="panel trend-panel" aria-labelledby="trend-title">
+          <div class="trend-heading">
+            <div class="trend-title">
+              <h2 id="trend-title">Receipts &amp; discounts</h2>
+              @if (chart().length) {
+                <span>{{ chartInterval() }}</span>
+              }
+            </div>
+            <p-platform-toggle
+              [config]="{
+                type: 'sliding',
+                options: chartDisplayOptions,
+                selected: chartDisplay(),
+                ariaLabel: 'Chart display',
+              }"
+              (selectionChange)="selectChartDisplay($event)"
+            />
+          </div>
+          @if (chart().length) {
+            <div class="chart-caption">
+              <span
+                ><i class="caption-dot caption-dot--total"></i>Receipt
+                total</span
+              >
+              <span
+                ><i class="caption-dot caption-dot--discount"></i
+                >Discounts</span
+              >
+              <span>{{ currency() }}</span>
+            </div>
+            <p-highcharts-wrapper
+              class="chart"
+              [chartOptions]="trendOptions()"
+            />
+            <details class="chart-data">
+              <summary>View chart data</summary>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Period</th>
+                      <th>Receipt total</th>
+                      <th>Discounts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (bucket of chart(); track bucket.label) {
+                      <tr>
+                        <th scope="row">{{ bucket.label }}</th>
+                        <td>{{ bucket.first | numberFormat: '—' }}</td>
+                        <td>{{ bucket.second | numberFormat: '—' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          } @else {
+            <p class="notice">No receipts in this selection.</p>
+          }
+        </section>
+        <div class="panels">
+          <section class="panel" aria-labelledby="stores-title">
+            <h2 id="stores-title">Spending by store</h2>
+            @if (stores().length && summary().receiptTotal > 0) {
+              <p-highcharts-wrapper
+                class="chart"
+                [chartOptions]="storeOptions()"
+              />
+              <details class="chart-data">
+                <summary>View chart data</summary>
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Store</th>
+                        <th>Amount</th>
+                        <th>Receipts</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (store of stores(); track store.name) {
+                        <tr>
+                          <th scope="row">{{ store.name }}</th>
+                          <td>{{ store.amount | numberFormat: '—' }}</td>
+                          <td>{{ store.count }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            } @else {
+              <p class="notice">No store spending in this selection.</p>
+            }
+          </section>
+          <section class="panel" aria-labelledby="products-title">
+            <h2 id="products-title">Top products by spend</h2>
+            @if (products().length) {
+              <p-highcharts-wrapper
+                class="chart"
+                [chartOptions]="productOptions()"
+              />
+              <details class="chart-data">
+                <summary>View chart data</summary>
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th>Amount</th>
+                        <th>Entries</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        product of products().slice(0, 10);
+                        track product.name
+                      ) {
+                        <tr>
+                          <th scope="row">{{ product.name }}</th>
+                          <td>{{ product.amount | numberFormat: '—' }}</td>
+                          <td>{{ product.count }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            } @else {
+              <p class="notice">No product data in this selection.</p>
+            }
+          </section>
+        </div>
+      }
+    }
+  </div>
+</main>

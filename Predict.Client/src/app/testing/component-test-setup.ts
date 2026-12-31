@@ -1,7 +1,7 @@
 import { Overlay } from '@angular/cdk/overlay';
 import { FormControl } from '@angular/forms';
 import { isSignal, reflectComponentType, signal } from '@angular/core';
-import type { Provider, Type } from '@angular/core';
+import type { EnvironmentProviders, Provider, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -21,7 +21,7 @@ import { LayoutStore } from '../store/layout.store';
 export function expectComponentCreation<T>(
   component: Type<T>,
   exercise?: (fixture: ComponentFixture<T>) => void,
-  providers: Provider[] = [],
+  providers: (Provider | EnvironmentProviders)[] = [],
 ): void {
   const fixture = createComponentFixture(component, providers);
   try {
@@ -49,7 +49,7 @@ export async function expectAsyncComponentCreation<T>(
 
 function createComponentFixture<T>(
   component: Type<T>,
-  providers: Provider[],
+  providers: (Provider | EnvironmentProviders)[],
 ): ComponentFixture<T> {
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', {

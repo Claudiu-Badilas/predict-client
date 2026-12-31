@@ -14,7 +14,7 @@ import { TopBarComponent } from '../../shared/components/top-bar/top-bar.compone
 import { DropdownSelectComponent } from '../../shared/components/dropdown-select/dropdown-select.component';
 import { RangeSelectorComponent } from '../../shared/components/date-range-picker/date-range-picker.component';
 import { DateRangePicker } from '../../shared/components/date-range-picker/models/date-range-picker.model';
-import { HighchartWrapperComponent } from '../../shared/components/highcharts-wrapper/highcharts-wrapper.component';
+import { dateToQuery } from '../../shared/financial-analytics/dashboard-date-query.utils';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 import { LayoutStore } from '../../store/layout.store';
 import { LoanService } from '../loan/services/loan.service';
@@ -32,8 +32,6 @@ import {
   transactionDate,
 } from '../../shared/financial-analytics/dashboard.utils';
 import {
-  buildChart,
-  chartGrouping,
   dashboardRange,
   DashboardRange,
   dashboardYears,
@@ -41,7 +39,6 @@ import {
   inRange,
   previousRange,
 } from '../../shared/financial-analytics/dashboard-range.utils';
-import { trendChartOptions } from '../../shared/financial-analytics/dashboard-chart-options';
 
 type Source = 'transactions' | 'receipts' | 'loans';
 type Status = 'idle' | 'loading' | 'ready' | 'error';
@@ -54,7 +51,6 @@ type Status = 'idle' | 'loading' | 'ready' | 'error';
     DashboardIconComponent,
     DropdownSelectComponent,
     RangeSelectorComponent,
-    HighchartWrapperComponent,
     NumberFormatPipe,
   ],
   templateUrl: './home.component.html',
@@ -82,7 +78,6 @@ export class HomeComponent {
   readonly rangeChoice = signal<DashboardRange>('three-months');
   readonly customStart = signal<Date | null>(null);
   readonly customEnd = signal<Date | null>(null);
-  readonly chartDisplay = signal<'bars' | 'lines'>('bars');
   private readonly today = signal(new Date());
   private readonly activityDates = computed(() => {
     const data = this.transactionData();
@@ -161,7 +156,6 @@ export class HomeComponent {
     },
     { equal: (a, b) => a.getTime() === b.getTime() },
   );
-  readonly chartGrouping = computed(() => chartGrouping(this.range()));
   readonly filteredData = computed(() => {
     const data = this.transactionData();
     const range = this.range();
@@ -214,17 +208,18 @@ export class HomeComponent {
       this.currency(),
     );
   });
-  readonly chart = computed(() => {
-    const data = this.filteredData();
-    const currency = this.currency();
-    return buildChart(
-      [],
-      data.receipts.filter((item) => currencyKey(item.currency) === currency),
-      this.range(),
-      'receipts',
-      this.today(),
-    );
-  });
+  readonly receiptDetailQuery = computed(() => ({
+    period: this.rangeChoice(),
+    currency: this.currency(),
+    from:
+      this.rangeChoice() === 'custom' && this.customStart()
+        ? dateToQuery(this.customStart()!)
+        : null,
+    to:
+      this.rangeChoice() === 'custom' && this.customEnd()
+        ? dateToQuery(this.customEnd()!)
+        : null,
+  }));
   readonly previousSummary = computed(() => {
     const range = previousRange(this.range());
     if (!range) return null;
@@ -238,9 +233,6 @@ export class HomeComponent {
     );
     return summary.transactionCount || summary.receiptCount ? summary : null;
   });
-  readonly trendOptions = computed(() =>
-    trendChartOptions(this.chart(), 'receipts', this.chartDisplay()),
-  );
 
   changeLabel(current: number, previous: number | undefined): string | null {
     if (previous == null || previous === 0) return null;
