@@ -21,6 +21,11 @@ export class RangeSelectorComponent {
   readonly endDate = input.required<Date>();
   readonly minDate = input.required<Date>();
   readonly maxDate = input.required<Date>();
+  readonly startLabel = input('');
+  readonly endLabel = input('');
+  private readonly fieldId = `date-range-${Math.random().toString(36).slice(2, 10)}`;
+  readonly startInputId = `${this.fieldId}-start`;
+  readonly endInputId = `${this.fieldId}-end`;
 
   readonly valueChanged = output<DateRangePicker>();
   readonly currentStartDate = linkedSignal(() => this.startDate());

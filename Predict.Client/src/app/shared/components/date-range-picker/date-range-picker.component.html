@@ -1,18 +1,29 @@
 <div class="d-flex flex-column w-100">
   <div class="w-100 d-flex align-items-center pickers">
-    <date-picker
-      [initialDate]="currentStartDate()"
-      [minDate]="minDate()"
-      [maxDate]="currentEndDate()"
-      (dateChange)="onStartDateChange($event)"
-    ></date-picker>
-
-    <date-picker
-      [initialDate]="currentEndDate()"
-      [minDate]="currentStartDate()"
-      [maxDate]="maxDate()"
-      (dateChange)="onEndDateChange($event)"
-      openSide="right"
-    ></date-picker>
+    <div class="range-field" [class.range-field--labelled]="!!startLabel()">
+      @if (startLabel()) {
+        <label [for]="startInputId">{{ startLabel() }}</label>
+      }
+      <date-picker
+        [inputId]="startInputId"
+        [initialDate]="currentStartDate()"
+        [minDate]="minDate()"
+        [maxDate]="currentEndDate()"
+        (dateChange)="onStartDateChange($event)"
+      />
+    </div>
+    <div class="range-field" [class.range-field--labelled]="!!endLabel()">
+      @if (endLabel()) {
+        <label [for]="endInputId">{{ endLabel() }}</label>
+      }
+      <date-picker
+        [inputId]="endInputId"
+        [initialDate]="currentEndDate()"
+        [minDate]="currentStartDate()"
+        [maxDate]="maxDate()"
+        (dateChange)="onEndDateChange($event)"
+        openSide="right"
+      />
+    </div>
   </div>
 </div>

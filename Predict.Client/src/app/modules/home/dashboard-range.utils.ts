@@ -10,7 +10,10 @@ export type DashboardRange =
   | 'three-months'
   | 'six-months'
   | 'twelve-months'
+  | 'twenty-four-months'
   | 'last-year'
+  | `year-${number}`
+  | 'custom'
   | 'all';
 export type ChartMode = 'cash-flow' | 'receipts';
 
@@ -19,10 +22,15 @@ export interface DateRange {
   end: Date;
 }
 
-export function dashboardRange(range: DashboardRange, now: Date): DateRange {
+export function dashboardRange(
+  range: DashboardRange,
+  now: Date,
+  customStart?: Date,
+  customEnd?: Date | null,
+): DateRange {
   const year = now.getFullYear();
   const month = now.getMonth();
-  const tomorrow = new Date(year, month, now.getDate() + 1);
+  const currentTime = new Date(now);
   switch (range) {
     case 'last-month':
       return {
@@ -32,14 +40,88 @@ export function dashboardRange(range: DashboardRange, now: Date): DateRange {
     case 'last-year':
       return { start: new Date(year - 1, 0, 1), end: new Date(year, 0, 1) };
     case 'three-months':
-      return { start: new Date(year, month - 2, 1), end: tomorrow };
+      return { start: new Date(year, month - 2, 1), end: currentTime };
     case 'six-months':
-      return { start: new Date(year, month - 5, 1), end: tomorrow };
+      return { start: new Date(year, month - 5, 1), end: currentTime };
     case 'twelve-months':
-      return { start: new Date(year, month - 11, 1), end: tomorrow };
+      return { start: new Date(year, month - 11, 1), end: currentTime };
+    case 'twenty-four-months':
+      return { start: new Date(year, month - 23, 1), end: currentTime };
+    case 'custom': {
+      const requestedStart =
+        customStart && Number.isFinite(customStart.getTime())
+          ? new Date(
+              customStart.getFullYear(),
+              customStart.getMonth(),
+              customStart.getDate(),
+            )
+          : new Date(year, month - 2, 1);
+      const today = new Date(year, month, now.getDate());
+      const selectedEnd =
+        customEnd && Number.isFinite(customEnd.getTime())
+          ? new Date(
+              customEnd.getFullYear(),
+              customEnd.getMonth(),
+              customEnd.getDate(),
+            )
+          : today;
+      const endDay = selectedEnd < today ? selectedEnd : today;
+      const start = requestedStart > endDay ? endDay : requestedStart;
+      return {
+        start,
+        end:
+          endDay < today
+            ? new Date(
+                endDay.getFullYear(),
+                endDay.getMonth(),
+                endDay.getDate() + 1,
+              )
+            : currentTime,
+      };
+    }
     case 'all':
-      return { start: null, end: tomorrow };
+      return { start: null, end: currentTime };
+    default: {
+      const selectedYear = Number(range.slice(5));
+      const validYear =
+        Number.isInteger(selectedYear) &&
+        selectedYear >= 1900 &&
+        selectedYear <= year
+          ? selectedYear
+          : year;
+      return {
+        start: new Date(validYear, 0, 1),
+        end: validYear === year ? currentTime : new Date(validYear + 1, 0, 1),
+      };
+    }
   }
+}
+
+export function firstActivityDay(dates: (Date | null)[], now: Date): Date {
+  const earliest = dates.reduce(
+    (first, date) =>
+      date && Number.isFinite(date.getTime()) && date < first ? date : first,
+    now,
+  );
+  return new Date(
+    earliest.getFullYear(),
+    earliest.getMonth(),
+    earliest.getDate(),
+  );
+}
+
+export function dashboardYears(dates: (Date | null)[], now: Date): number[] {
+  const currentYear = now.getFullYear();
+  const earliestYear = dates.reduce((earliest, date) => {
+    if (!date || !Number.isFinite(date.getTime()) || date > now)
+      return earliest;
+    const year = date.getFullYear();
+    return year >= 1900 ? Math.min(earliest, year) : earliest;
+  }, currentYear);
+  return Array.from(
+    { length: currentYear - earliestYear + 1 },
+    (_, index) => currentYear - index,
+  );
 }
 
 export function inRange(date: Date | null, range: DateRange): boolean {
@@ -55,8 +137,21 @@ export function previousRange(range: DateRange): DateRange | null {
   if (!range.start) return null;
   const start = range.start;
   const end = range.end;
+  const endMidnight = new Date(
+    end.getFullYear(),
+    end.getMonth(),
+    end.getDate(),
+  );
+  const exclusiveDay =
+    end > endMidnight
+      ? new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1)
+      : endMidnight;
   const days = Math.round(
-    (Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) -
+    (Date.UTC(
+      exclusiveDay.getFullYear(),
+      exclusiveDay.getMonth(),
+      exclusiveDay.getDate(),
+    ) -
       Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) /
       86400000,
   );
@@ -93,8 +188,9 @@ export function buildChart(
   if (!dates.length) return [];
 
   const latest = dates.reduce((a, b) => (a > b ? a : b));
+  const earliest = dates.reduce((a, b) => (a < b ? a : b));
   const start =
-    range.start ?? new Date(latest.getFullYear(), latest.getMonth() - 11, 1);
+    range.start ?? new Date(earliest.getFullYear(), earliest.getMonth(), 1);
   const singleMonth =
     range.start !== null &&
     monthKey(start) === monthKey(new Date(range.end.getTime() - 1));
@@ -125,39 +221,45 @@ export function buildChart(
       });
     }
   } else {
-    const endMonth = range.start
-      ? new Date(
-          range.end.getFullYear(),
-          range.end.getMonth(),
-          range.end.getDate() === 1 ? 0 : range.end.getDate() - 1,
-        )
-      : latest;
+    const endMonth = range.start ? new Date(range.end.getTime() - 1) : latest;
     const lastMonth = new Date(endMonth.getFullYear(), endMonth.getMonth(), 1);
-    const firstMonth = new Date(
-      Math.max(
-        start.getTime(),
-        new Date(
-          lastMonth.getFullYear(),
-          lastMonth.getMonth() - 11,
-          1,
-        ).getTime(),
-      ),
-    );
-    for (
-      let date = firstMonth;
-      date <= lastMonth;
-      date = new Date(date.getFullYear(), date.getMonth() + 1, 1)
-    ) {
-      buckets.push({
-        label: date.toLocaleDateString('en-GB', {
-          month: 'short',
-          year: '2-digit',
-        }),
-        start: date,
-        end: new Date(date.getFullYear(), date.getMonth() + 1, 1),
-        first: 0,
-        second: 0,
-      });
+    const monthCount =
+      (lastMonth.getFullYear() - start.getFullYear()) * 12 +
+      lastMonth.getMonth() -
+      start.getMonth() +
+      1;
+    if (monthCount > 24) {
+      for (
+        let year = start.getFullYear();
+        year <= lastMonth.getFullYear();
+        year++
+      ) {
+        buckets.push({
+          label: String(year),
+          start: new Date(year, 0, 1),
+          end: new Date(year + 1, 0, 1),
+          first: 0,
+          second: 0,
+        });
+      }
+    } else {
+      const firstMonth = new Date(start.getFullYear(), start.getMonth(), 1);
+      for (
+        let date = firstMonth;
+        date <= lastMonth;
+        date = new Date(date.getFullYear(), date.getMonth() + 1, 1)
+      ) {
+        buckets.push({
+          label: date.toLocaleDateString('en-GB', {
+            month: 'short',
+            year: '2-digit',
+          }),
+          start: date,
+          end: new Date(date.getFullYear(), date.getMonth() + 1, 1),
+          first: 0,
+          second: 0,
+        });
+      }
     }
   }
   const bucketFor = (date: Date | null) =>

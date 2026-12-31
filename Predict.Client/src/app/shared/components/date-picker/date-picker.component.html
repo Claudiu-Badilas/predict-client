@@ -5,6 +5,7 @@
 >
   <input
     type="text"
+    [attr.id]="inputId()"
     [value]="selectedDateValue()"
     readonly
     (click)="toggle()"

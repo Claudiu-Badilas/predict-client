@@ -50,19 +50,27 @@
         <p-dropdown-select
           class="period-select"
           label="Activity period"
-          [items]="rangeLabels"
+          placeholder="Date range"
+          [items]="rangeLabels()"
           [selectedItem]="selectedRangeLabel()"
           [searchable]="false"
           (selectionChange)="selectPeriod($event)"
         />
+        <div class="date-range-control">
+          <p-date-range-picker
+            startLabel="Start date"
+            endLabel="End date"
+            [startDate]="displayedStart()"
+            [endDate]="displayedEnd()"
+            [minDate]="minStartDate()"
+            [maxDate]="maxStartDate()"
+            (valueChanged)="selectRange($event)"
+          />
+        </div>
       </div>
-      <p class="period-caption">{{ rangeLabel() }} · {{ currency() }}</p>
     </div>
 
     <div class="module-scroll">
-      @if (loading()) {
-        <p class="notice" role="status">Loading dashboard data…</p>
-      }
       @if (hasErrors()) {
         <p class="notice error" role="alert">
           Some data could not be loaded. Reopen the dashboard to try again.
@@ -77,7 +85,7 @@
           <p class="metric__label">Income</p>
           <strong>{{
             status().transactions === 'ready'
-              ? money(summary().income, currency())
+              ? (summary().income | numberFormat: '—')
               : '—'
           }}</strong>
           <span class="metric__hint">Incoming transactions</span>
@@ -97,7 +105,7 @@
           <p class="metric__label">Spending</p>
           <strong>{{
             status().transactions === 'ready'
-              ? money(summary().spending, currency())
+              ? (summary().spending | numberFormat: '—')
               : '—'
           }}</strong>
           <span class="metric__hint">Outgoing transactions</span>
@@ -105,7 +113,10 @@
             status().transactions === 'ready' && previousSummary();
             as previous
           ) {
-            @if (changeLabel(summary().spending, previous.spending); as change) {
+            @if (
+              changeLabel(summary().spending, previous.spending);
+              as change
+            ) {
               <span class="metric__comparison">{{ change }}</span>
             }
           }
@@ -117,7 +128,7 @@
           <p class="metric__label">Net cash flow</p>
           <strong>{{
             status().transactions === 'ready'
-              ? money(summary().net, currency())
+              ? (summary().net | numberFormat: '—')
               : '—'
           }}</strong>
           <span class="metric__hint">Income less spending</span>
@@ -129,7 +140,7 @@
           <p class="metric__label">Receipt total</p>
           <strong>{{
             status().receipts === 'ready'
-              ? money(summary().receiptTotal, currency())
+              ? (summary().receiptTotal | numberFormat: '—')
               : '—'
           }}</strong>
           <span class="metric__hint metric__hint--count">{{
@@ -190,7 +201,9 @@
         <div class="chart-legend">
           <span
             ><i class="legend-dot legend-dot--first"></i
-            >{{ chartMode() === 'cash-flow' ? 'Income' : 'Receipt total' }}</span
+            >{{
+              chartMode() === 'cash-flow' ? 'Income' : 'Receipt total'
+            }}</span
           >
           <span
             ><i class="legend-dot legend-dot--second"></i
@@ -209,13 +222,7 @@
             [chartOptions]="trendOptions()"
           />
           <p class="chart-note">
-            {{
-              rangeChoice() === 'last-month'
-                ? 'Grouped into 7-day periods.'
-                : rangeChoice() === 'all'
-                  ? 'Monthly totals for the 12 months ending with the latest record.'
-                  : 'Monthly totals.'
-            }}
+            {{ chartGrouping() }}
           </p>
           <details class="chart-data">
             <summary>View chart data</summary>
@@ -230,7 +237,9 @@
                       }}
                     </th>
                     <th>
-                      {{ chartMode() === 'cash-flow' ? 'Spending' : 'Discounts' }}
+                      {{
+                        chartMode() === 'cash-flow' ? 'Spending' : 'Discounts'
+                      }}
                     </th>
                   </tr>
                 </thead>
@@ -238,19 +247,25 @@
                   @for (bucket of chart(); track bucket.label) {
                     <tr>
                       <th scope="row">{{ bucket.label }}</th>
-                      <td>{{ money(bucket.first, currency()) }}</td>
-                      <td>{{ money(bucket.second, currency()) }}</td>
+                      <td>{{ bucket.first | numberFormat: '—' }}</td>
+                      <td>{{ bucket.second | numberFormat: '—' }}</td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
           </details>
-        } @else {
+        } @else if (
+          (chartMode() === 'cash-flow'
+            ? status().transactions
+            : status().receipts) !== 'loading'
+        ) {
           <p class="empty">
             {{
-              loading()
-                ? 'Loading chart data…'
+              (chartMode() === 'cash-flow'
+                ? status().transactions
+                : status().receipts) === 'error'
+                ? 'Chart data is unavailable.'
                 : 'No chart data available for this period.'
             }}
           </p>
@@ -269,9 +284,9 @@
             </div>
           </div>
           <p class="chart-note">
-            The main dashboard uses {{ currency() }}, the most frequently recorded
-            currency in this period. Amounts are never converted or combined
-            across currencies.
+            The main dashboard uses {{ currency() }}, the most frequently
+            recorded currency in this period. Amounts are never converted or
+            combined across currencies.
           </p>
           @for (entry of currencySummaries(); track entry.currency) {
             <div class="currency-row">
@@ -280,7 +295,7 @@
                 >Income
                 {{
                   status().transactions === 'ready'
-                    ? money(entry.summary.income, entry.currency)
+                    ? (entry.summary.income | numberFormat: '—')
                     : '—'
                 }}</span
               >
@@ -288,7 +303,7 @@
                 >Spending
                 {{
                   status().transactions === 'ready'
-                    ? money(entry.summary.spending, entry.currency)
+                    ? (entry.summary.spending | numberFormat: '—')
                     : '—'
                 }}</span
               >
@@ -296,7 +311,7 @@
                 >Receipts
                 {{
                   status().receipts === 'ready'
-                    ? money(entry.summary.receiptTotal, entry.currency)
+                    ? (entry.summary.receiptTotal | numberFormat: '—')
                     : '—'
                 }}</span
               >
@@ -332,23 +347,23 @@
                           [style.background]="category.color"
                         ></i
                         >{{ category.name }}</span
-                      ><strong>{{ money(category.amount, currency()) }}</strong>
+                      ><strong>{{
+                        category.amount | numberFormat: '—'
+                      }}</strong>
                     </div>
                     <small class="category-share"
-                      >{{ category.share.toFixed(1) }}%</small
+                      >{{ category.share | numberFormat: '—' : 1 }}%</small
                     >
                   </div>
                 }
               </div>
             </div>
-          } @else {
+          } @else if (status().transactions !== 'loading') {
             <p class="empty">
               {{
-                status().transactions === 'loading'
-                  ? 'Loading transactions…'
-                  : status().transactions === 'error'
-                    ? 'Transactions are unavailable.'
-                    : 'No spending in this selection.'
+                status().transactions === 'error'
+                  ? 'Transactions are unavailable.'
+                  : 'No spending in this selection.'
               }}
             </p>
           }
@@ -357,7 +372,7 @@
             <span>Savings account net</span>
             <strong>{{
               status().transactions === 'ready'
-                ? money(summary().savingsNet, currency())
+                ? (summary().savingsNet | numberFormat: '—')
                 : '—'
             }}</strong>
           </div>
@@ -386,22 +401,24 @@
                     ? 'Next scheduled payment'
                     : 'Last scheduled payment'
                 }}</span>
-                <strong>{{ money(item.payment.totalInstalment) }}</strong>
+                <strong>{{
+                  item.payment.totalInstalment | numberFormat: '—'
+                }}</strong>
                 <small>{{ dateLabel(item.payment.paymentDate) }}</small>
               </div>
               <div class="loan__balance">
                 <span>Balance after payment</span
-                ><strong>{{ money(item.payment.remainingBalance) }}</strong>
+                ><strong>{{
+                  item.payment.remainingBalance | numberFormat: '—'
+                }}</strong>
               </div>
             }
-          } @else {
+          } @else if (status().loans !== 'loading') {
             <p class="empty">
               {{
-                status().loans === 'loading'
-                  ? 'Loading loan schedules…'
-                  : status().loans === 'error'
-                    ? 'Loan schedules are unavailable.'
-                    : 'No loan schedules found.'
+                status().loans === 'error'
+                  ? 'Loan schedules are unavailable.'
+                  : 'No loan schedules found.'
               }}
             </p>
           }
@@ -414,7 +431,8 @@
                   <small>
                     {{ dateLabel(schedule.date) }}
                     @if (schedule.monthlyInstalments[0]; as first) {
-                      · First payment {{ money(first.totalInstalment) }}
+                      · First payment
+                      {{ first.totalInstalment | numberFormat: '—' }}
                     }
                   </small>
                 </div>
@@ -473,21 +491,19 @@
                       <tr>
                         <th scope="row">{{ point.name }}</th>
                         <td>{{ dateLabel(point.date) }}</td>
-                        <td>{{ money(point.amount, currency()) }}</td>
+                        <td>{{ point.amount | numberFormat: '—' }}</td>
                       </tr>
                     }
                   </tbody>
                 </table>
               </div>
             </details>
-          } @else {
+          } @else if (status().transactions !== 'loading') {
             <p class="empty">
               {{
-                status().transactions === 'loading'
-                  ? 'Loading transactions…'
-                  : status().transactions === 'error'
-                    ? 'Transactions are unavailable.'
-                    : 'No spending in this selection.'
+                status().transactions === 'error'
+                  ? 'Transactions are unavailable.'
+                  : 'No spending in this selection.'
               }}
             </p>
           }
@@ -519,19 +535,19 @@
                 >
               </div>
               <strong class="row-amount">{{
-                item.amount == null ? '—' : money(item.amount, currency())
+                item.amount == null ? '—' : (item.amount | numberFormat: '—')
               }}</strong>
             </div>
           } @empty {
-            <p class="empty">
-              {{
-                status().transactions === 'error'
-                  ? 'Transactions are unavailable.'
-                  : status().transactions === 'loading'
-                    ? 'Loading transactions…'
+            @if (status().transactions !== 'loading') {
+              <p class="empty">
+                {{
+                  status().transactions === 'error'
+                    ? 'Transactions are unavailable.'
                     : 'No transactions in this selection.'
-              }}
-            </p>
+                }}
+              </p>
+            }
           }
         </section>
 
@@ -558,19 +574,21 @@
                 >
               </div>
               <strong class="row-amount">{{
-                item.totalPrice == null ? '—' : money(item.totalPrice, currency())
+                item.totalPrice == null
+                  ? '—'
+                  : (item.totalPrice | numberFormat: '—')
               }}</strong>
             </div>
           } @empty {
-            <p class="empty">
-              {{
-                status().receipts === 'error'
-                  ? 'Receipts are unavailable.'
-                  : status().receipts === 'loading'
-                    ? 'Loading receipts…'
+            @if (status().receipts !== 'loading') {
+              <p class="empty">
+                {{
+                  status().receipts === 'error'
+                    ? 'Receipts are unavailable.'
                     : 'No receipts in this selection.'
-              }}
-            </p>
+                }}
+              </p>
+            }
           }
           @if (status().receipts === 'ready' && summary().topStores.length) {
             <details class="store-summary">
@@ -578,7 +596,7 @@
               @for (store of summary().topStores; track store.name) {
                 <div class="currency-row">
                   <span>{{ store.name }} · {{ store.count }} receipts</span>
-                  <strong>{{ money(store.total, currency()) }}</strong>
+                  <strong>{{ store.total | numberFormat: '—' }}</strong>
                 </div>
               }
             </details>
@@ -587,7 +605,7 @@
               <strong>{{
                 summary().averageReceipt == null
                   ? '—'
-                  : money(summary().averageReceipt!, currency())
+                  : (summary().averageReceipt! | numberFormat: '—')
               }}</strong>
             </div>
           }
@@ -595,7 +613,7 @@
             <span>Recorded discounts</span
             ><strong>{{
               status().receipts === 'ready'
-                ? money(summary().discounts, currency())
+                ? (summary().discounts | numberFormat: '—')
                 : '—'
             }}</strong>
           </div>

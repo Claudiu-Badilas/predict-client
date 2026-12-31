@@ -17,16 +17,6 @@ export function currencyKey(currency: string | null | undefined): string {
   return currency?.trim().toUpperCase() || 'Unspecified';
 }
 
-export function formatMoney(value: number, currency?: string): string {
-  const amount = new Intl.NumberFormat('en-GB', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-  return currency && currency !== 'Unspecified'
-    ? `${amount} ${currency}`
-    : amount;
-}
-
 export function summarizeActivity(
   transactions: TransactionDomain[],
   savings: TransactionDomain[],

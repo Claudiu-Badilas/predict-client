@@ -26,6 +26,7 @@ export class DatePickerComponent implements OnInit, OnDestroy {
   readonly minDate = input<Date | null>(null);
   readonly maxDate = input<Date | null>(null);
   readonly initialDate = input<Date | null>(null);
+  readonly inputId = input<string | null>(null);
   readonly datepickerId = input<string>(
     `datepicker-${Math.random().toString(36).substr(2, 9)}`,
   );

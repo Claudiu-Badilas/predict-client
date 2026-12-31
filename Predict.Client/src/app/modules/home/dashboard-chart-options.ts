@@ -1,12 +1,24 @@
 import type Highcharts from 'highcharts';
 import type { ChartBucket, ChartMode } from './dashboard-range.utils';
 import type { donutSegments, spendingScatter } from './dashboard-visuals.utils';
+import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 
 type Donut = ReturnType<typeof donutSegments>;
 type Scatter = NonNullable<ReturnType<typeof spendingScatter>>;
 
 const firstColor = '#238a83';
 const secondColor = '#d58c40';
+const formatNumber = (
+  value: number | string | null | undefined,
+  digits = 2,
+): string => NumberFormatPipe.numberFormat(value, '—', digits);
+const seriesPointFormatter = function (this: Highcharts.Point): string {
+  return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(this.y)}</b><br/>`;
+};
+const axisNumberFormatter: Highcharts.AxisLabelsFormatterCallbackFunction =
+  function () {
+    return formatNumber(this.value, 0);
+  };
 
 function baseOptions(height: number): Highcharts.Options {
   return {
@@ -16,7 +28,11 @@ function baseOptions(height: number): Highcharts.Options {
     legend: { enabled: false },
     plotOptions: { series: { animation: false } },
     xAxis: { title: { text: null } },
-    yAxis: { title: { text: null }, min: 0 },
+    yAxis: {
+      title: { text: null },
+      min: 0,
+      labels: { formatter: axisNumberFormatter },
+    },
     responsive: {
       rules: [
         {
@@ -39,7 +55,6 @@ export function trendChartOptions(
   buckets: ChartBucket[],
   mode: ChartMode,
   display: 'bars' | 'lines',
-  currency: string,
 ): Highcharts.Options {
   const type = display === 'bars' ? 'column' : 'line';
   const names =
@@ -54,8 +69,7 @@ export function trendChartOptions(
     },
     tooltip: {
       shared: true,
-      valueDecimals: 2,
-      valueSuffix: currency === 'Unspecified' ? '' : ` ${currency}`,
+      pointFormatter: seriesPointFormatter,
     },
     series: [
       {
@@ -74,10 +88,7 @@ export function trendChartOptions(
   };
 }
 
-export function donutChartOptions(
-  donut: Donut,
-  currency: string,
-): Highcharts.Options {
+export function donutChartOptions(donut: Donut): Highcharts.Options {
   return {
     ...baseOptions(230),
     chart: { height: 230, spacing: [4, 4, 4, 4], animation: false },
@@ -92,10 +103,9 @@ export function donutChartOptions(
     xAxis: undefined,
     yAxis: undefined,
     tooltip: {
-      pointFormat:
-        '<b>{point.y:,.2f}' +
-        (currency === 'Unspecified' ? '' : ` ${currency}`) +
-        '</b> · {point.percentage:.1f}%',
+      pointFormatter: function () {
+        return `<b>${formatNumber(this.y)}</b> · ${formatNumber(this.percentage, 1)}%`;
+      },
     },
     series: [
       {
@@ -114,10 +124,7 @@ export function donutChartOptions(
   };
 }
 
-export function scatterChartOptions(
-  plot: Scatter,
-  currency: string,
-): Highcharts.Options {
+export function scatterChartOptions(plot: Scatter): Highcharts.Options {
   const first = plot.ticks[0].getTime();
   const last = plot.ticks[4].getTime();
   return {
@@ -133,12 +140,21 @@ export function scatterChartOptions(
           last - first > 180 * 86400000 ? '{value:%b %y}' : '{value:%d %b}',
       },
     },
-    yAxis: { min: 0, max: plot.max, title: { text: null } },
+    yAxis: {
+      min: 0,
+      max: plot.max,
+      title: { text: null },
+      labels: { formatter: axisNumberFormatter },
+    },
     tooltip: {
       headerFormat: '{point.x:%d %b %Y}<br/>',
-      pointFormat:
-        '<b>{point.name}</b><br/>{point.y:,.2f}' +
-        (currency === 'Unspecified' ? '' : ` ${currency}`),
+      pointFormatter: function () {
+        const name = (this.name || 'Transaction')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return `<b>${name}</b><br/>${formatNumber(this.y)}`;
+      },
     },
     series: [
       {
