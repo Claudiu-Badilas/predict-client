@@ -205,6 +205,7 @@ export function buildChart(
   mode: ChartMode,
   now: Date,
   ignoreInternalTransfers = true,
+  dailyWhenWeekly = false,
 ): ChartBucket[] {
   const dates = (
     mode === 'cash-flow'
@@ -225,7 +226,32 @@ export function buildChart(
     first: number;
     second: number;
   }[] = [];
-  if (interval === 'Weekly') {
+  if (interval === 'Weekly' && dailyWhenWeekly) {
+    for (
+      let date = new Date(
+        start.getFullYear(),
+        start.getMonth(),
+        start.getDate(),
+      );
+      date < range.end;
+      date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
+    ) {
+      buckets.push({
+        label: date.toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+        }),
+        start: date,
+        end: new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate() + 1,
+        ),
+        first: 0,
+        second: 0,
+      });
+    }
+  } else if (interval === 'Weekly') {
     const days = new Date(
       start.getFullYear(),
       start.getMonth() + 1,

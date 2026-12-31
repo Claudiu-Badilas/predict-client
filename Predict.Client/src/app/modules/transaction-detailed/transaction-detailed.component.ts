@@ -239,11 +239,16 @@ export class TransactionDetailedComponent {
           'cash-flow',
           this.today,
           false,
+          true,
         ),
   );
-  readonly chartInterval = computed(() =>
-    chartInterval(this.range(), this.transactions().map(transactionDate)),
-  );
+  readonly chartInterval = computed(() => {
+    const interval = chartInterval(
+      this.range(),
+      this.transactions().map(transactionDate),
+    );
+    return interval === 'Weekly' ? 'Daily' : interval;
+  });
   readonly cashFlowOptions = computed(() =>
     trendChartOptions(this.cashFlowChart(), 'cash-flow', this.chartDisplay()),
   );

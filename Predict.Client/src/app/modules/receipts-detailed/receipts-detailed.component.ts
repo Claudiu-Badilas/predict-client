@@ -172,14 +172,15 @@ export class ReceiptsDetailedComponent {
     summarizeActivity([], [], this.receipts(), 'all', this.currency()),
   );
   readonly chart = computed(() =>
-    buildChart([], this.receipts(), this.range(), 'receipts', this.today),
+    buildChart([], this.receipts(), this.range(), 'receipts', this.today, true, true),
   );
-  readonly chartInterval = computed(() =>
-    chartInterval(
+  readonly chartInterval = computed(() => {
+    const interval = chartInterval(
       this.range(),
       this.receipts().map((receipt) => receipt.date),
-    ),
-  );
+    );
+    return interval === 'Weekly' ? 'Daily' : interval;
+  });
   readonly trendOptions = computed(() =>
     trendChartOptions(this.chart(), 'receipts', this.chartDisplay()),
   );
