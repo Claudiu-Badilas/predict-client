@@ -266,6 +266,7 @@
 .legend-dot {
   width: 10px;
   height: 10px;
+  flex: none;
   border-radius: 3px;
 }
 .legend-dot--first {
@@ -403,7 +404,8 @@
 .category-share {
   color: var(--theme-text-secondary);
   font-size: 0.75rem;
-  padding-left: 17px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .donut-layout .category-list {
   min-width: 0;
@@ -412,17 +414,36 @@
 }
 .category-name {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: 7px;
 }
-.category-share {
-  padding-left: 17px;
+.category__labels strong {
+  white-space: nowrap;
 }
 .scatter {
   grid-column: 1 / -1;
 }
 .scatter .panel__heading {
   margin-bottom: 4px;
+}
+.scatter-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 4px 0 8px;
+  color: var(--theme-text-secondary);
+  font-size: 0.8rem;
+}
+.scatter-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.scatter-marker {
+  width: 12px;
+  height: 12px;
+  flex: none;
 }
 .category__labels,
 .panel__footer,
@@ -680,17 +701,20 @@ input:focus-visible {
   }
   :host ::ng-deep .period-select .dropdown-label,
   :host ::ng-deep .date-range-control .range-field label {
-    left: 4px;
     padding: 0 3px;
     font-size: 0.65rem;
     white-space: nowrap;
   }
-  :host ::ng-deep .date-range-control .date-input {
-    padding: 5px 16px 5px 4px;
+  :host ::ng-deep .period-select .dropdown-label {
+    left: 4px;
   }
-  :host ::ng-deep .date-range-control .calendar-icon {
-    right: 3px;
-    font-size: 9px;
+  :host ::ng-deep .date-range-control .date-input {
+    padding: 5px var(--date-text-inset);
+  }
+  :host ::ng-deep .date-range-control .datepicker {
+    --date-icon-size: 12px;
+    --date-icon-inset: 3px;
+    --date-text-inset: 16px;
   }
   :host ::ng-deep .date-range-control .range-field:first-child .calendar {
     left: -45px;

@@ -1,7 +1,8 @@
-import type Highcharts from 'highcharts';
+import Highcharts from 'highcharts';
 import type { ChartBucket, ChartMode } from './dashboard-range.utils';
 import type { donutSegments, spendingScatter } from './dashboard-visuals.utils';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
+import { SCATTER_MARKERS } from './scatter-markers';
 
 type Donut = ReturnType<typeof donutSegments>;
 type Scatter = NonNullable<ReturnType<typeof spendingScatter>>;
@@ -125,6 +126,25 @@ export function donutChartOptions(donut: Donut): Highcharts.Options {
 }
 
 export function scatterChartOptions(plot: Scatter): Highcharts.Options {
+  const symbols = Highcharts.SVGRenderer.prototype.symbols;
+  for (const marker of SCATTER_MARKERS) {
+    if (!marker.custom || !marker.points || symbols[marker.symbol]) continue;
+    const points = marker.points;
+    symbols[marker.symbol] = (
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+    ) =>
+      [
+        ...points.map(([px, py], index) => [
+          index ? 'L' : 'M',
+          x + (px / 10) * width,
+          y + (py / 10) * height,
+        ]),
+        ['Z'],
+      ] as Highcharts.SVGPathArray;
+  }
   const first = plot.ticks[0].getTime();
   const last = plot.ticks[4].getTime();
   return {
@@ -142,18 +162,26 @@ export function scatterChartOptions(plot: Scatter): Highcharts.Options {
     },
     yAxis: {
       min: 0,
-      max: plot.max,
-      title: { text: null },
-      labels: { formatter: axisNumberFormatter },
+      max: 100,
+      tickPositions: [0, 25, 50, 75, 100],
+      title: { text: 'Percentile' },
+      labels: {
+        formatter: function () {
+          return `P${formatNumber(this.value, 0)}`;
+        },
+      },
     },
     tooltip: {
       headerFormat: '{point.x:%d %b %Y}<br/>',
       pointFormatter: function () {
-        const name = (this.name || 'Transaction')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-        return `<b>${name}</b><br/>${formatNumber(this.y)}`;
+        const escape = (value: string) =>
+          value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        const name = escape(this.name || 'Transaction');
+        const category = escape(this.options.custom?.['category'] || 'Other');
+        return `<b>${name}</b><br/>Category: ${category}<br/>Amount: ${formatNumber(this.options.custom?.['amount'])}<br/>Percentile: ${formatNumber(this.y, 1)}`;
       },
     },
     series: [
@@ -161,11 +189,14 @@ export function scatterChartOptions(plot: Scatter): Highcharts.Options {
         type: 'scatter',
         name: 'Spending',
         color: '#388ac2',
-        marker: { radius: 4, symbol: 'circle' },
+        marker: { radius: 5 },
         data: plot.points.map((point) => ({
           x: point.date.getTime(),
-          y: point.amount,
+          y: point.percentile,
           name: point.name,
+          color: point.color,
+          marker: { symbol: point.marker.symbol },
+          custom: { amount: point.amount, category: point.category },
         })),
       },
     ],

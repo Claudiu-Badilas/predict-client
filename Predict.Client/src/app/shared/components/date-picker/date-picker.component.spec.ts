@@ -5,6 +5,29 @@ import { DatePickerComponent } from './date-picker.component';
 import { expectComponentCreation } from 'src/app/testing/component-test-setup';
 
 describe('DatePickerComponent', () => {
+  it('renders a theme-aware icon and opens the calendar from the keyboard', () => {
+    expectComponentCreation(DatePickerComponent, (fixture) => {
+      const input = fixture.nativeElement.querySelector(
+        '.date-input',
+      ) as HTMLInputElement;
+      const icon = fixture.nativeElement.querySelector('svg.calendar-icon');
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(input.getAttribute('aria-expanded')).toBe('true');
+      expect(fixture.nativeElement.querySelector('button.day')).toBeTruthy();
+      fixture.nativeElement
+        .querySelector('.calendar')
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+      fixture.detectChanges();
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+    });
+  });
+
   it('should create', () => {
     expectComponentCreation(DatePickerComponent);
   });

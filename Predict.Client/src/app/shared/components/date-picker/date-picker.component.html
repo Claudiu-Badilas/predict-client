@@ -4,19 +4,44 @@
   [class.right-side]="openSide() === 'right'"
 >
   <input
+    #dateInput
     type="text"
     [attr.id]="inputId()"
     [value]="selectedDateValue()"
     readonly
     (click)="toggle()"
+    (keydown.enter)="$event.preventDefault(); toggle()"
+    (keydown.space)="$event.preventDefault(); toggle()"
+    (keydown.escape)="closeCalendar()"
     class="date-input"
     placeholder="Select date"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="inputId() ? null : 'Select date'"
     [title]="selectedDateValue()"
   />
-  <span class="calendar-icon">📅</span>
+  <svg
+    class="calendar-icon"
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <rect x="3" y="5" width="18" height="16" rx="3" />
+    <path d="M16 3v4M8 3v4M3 10h18" />
+  </svg>
 
   @if (open()) {
-    <div class="calendar" [class.right-side]="openSide() === 'right'">
+    <div
+      class="calendar"
+      role="dialog"
+      aria-label="Choose date"
+      (keydown.escape)="closeCalendar(); dateInput.focus()"
+      [class.right-side]="openSide() === 'right'"
+    >
       <!-- Month/Year Dropdowns -->
       <div class="dropdowns-header">
         <select
@@ -47,6 +72,7 @@
 
         <div class="month-nav">
           <button
+            type="button"
             (click)="prevMonth()"
             class="nav-button"
             [disabled]="!canGoPrev()"
@@ -55,6 +81,7 @@
             ‹
           </button>
           <button
+            type="button"
             (click)="nextMonth()"
             class="nav-button"
             [disabled]="!canGoNext()"
@@ -81,16 +108,20 @@
 
         <!-- Days of the month -->
         @for (day of daysInMonth(); track day) {
-          <span
+          <button
+            type="button"
             (click)="selectDate(day)"
             class="day"
+            [disabled]="isDisabled(day)"
+            [attr.aria-pressed]="isSelected(day)"
+            [attr.aria-label]="getDayTitle(day)"
             [class.selected]="isSelected(day)"
             [class.today]="isToday(day)"
             [class.disabled]="isDisabled(day)"
             [title]="getDayTitle(day)"
           >
             {{ day }}
-          </span>
+          </button>
         }
       </div>
     </div>

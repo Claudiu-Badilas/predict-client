@@ -276,6 +276,7 @@ export class HomeComponent {
         (item) => currencyKey(item.currency) === this.currency(),
       ),
       this.range(),
+      this.donut().segments,
     ),
   );
   readonly trendOptions = computed(() =>
