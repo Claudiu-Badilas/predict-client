@@ -46,7 +46,7 @@ import {
 import { donutSegments, spendingScatter } from './dashboard-visuals.utils';
 import {
   donutChartOptions,
-  scatterChartOptions,
+  spendingSplineChartOptions,
   trendChartOptions,
 } from './dashboard-chart-options';
 
@@ -285,7 +285,7 @@ export class HomeComponent {
   readonly donutOptions = computed(() => donutChartOptions(this.donut()));
   readonly scatterOptions = computed(() => {
     const plot = this.scatter();
-    return plot ? scatterChartOptions(plot) : null;
+    return plot ? spendingSplineChartOptions(plot) : null;
   });
 
   changeLabel(current: number, previous: number | undefined): string | null {

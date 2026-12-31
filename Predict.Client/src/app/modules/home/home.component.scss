@@ -427,24 +427,6 @@
 .scatter .panel__heading {
   margin-bottom: 4px;
 }
-.scatter-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 4px 0 8px;
-  color: var(--theme-text-secondary);
-  font-size: 0.8rem;
-}
-.scatter-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.scatter-marker {
-  width: 12px;
-  height: 12px;
-  flex: none;
-}
 .category__labels,
 .panel__footer,
 .loan__balance {

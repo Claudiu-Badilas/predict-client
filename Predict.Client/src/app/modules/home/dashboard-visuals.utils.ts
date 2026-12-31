@@ -5,6 +5,8 @@ import {
 import { DateRange, inRange } from './dashboard-range.utils';
 import { transactionDate } from './dashboard.utils';
 import { SCATTER_MARKERS } from './scatter-markers';
+import { percentileRank } from './dashboard-percentile.utils';
+export { percentileRank } from './dashboard-percentile.utils';
 
 export const CATEGORY_COLORS = [
   '#238a83',
@@ -69,30 +71,6 @@ export function donutSegments(
     };
   });
   return { segments };
-}
-
-export function percentileRank(
-  sortedAmounts: number[],
-  amount: number,
-): number {
-  if (sortedAmounts.length < 2) return 50;
-  const bound = (includeEqual: boolean) => {
-    let low = 0;
-    let high = sortedAmounts.length;
-    while (low < high) {
-      const middle = Math.floor((low + high) / 2);
-      if (
-        sortedAmounts[middle] < amount ||
-        (includeEqual && sortedAmounts[middle] === amount)
-      )
-        low = middle + 1;
-      else high = middle;
-    }
-    return low;
-  };
-  const first = bound(false);
-  const afterLast = bound(true);
-  return ((first + afterLast - 1) / 2 / (sortedAmounts.length - 1)) * 100;
 }
 
 export function spendingScatter(

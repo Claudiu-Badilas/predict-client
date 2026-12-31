@@ -223,6 +223,11 @@
           />
           <p class="chart-note">
             {{ chartGrouping() }}
+            @if (chartMode() === 'cash-flow') {
+              Percentiles compare income and spending totals across the
+              displayed periods. Hover for amounts. Periods with zero totals
+              show P0.
+            }
           </p>
           <details class="chart-data">
             <summary>View chart data</summary>
@@ -460,35 +465,10 @@
             <span class="chart-currency">{{ currency() }}</span>
           </div>
           @if (scatter(); as plot) {
-            <p class="chart-note">
-              Each marker represents an outgoing transaction. The Y-axis shows
-              its percentile among spending amounts in this selection. Hover
-              over a marker to see the amount and category. Colors and shapes
-              identify categories.
-            </p>
             <p-highcharts-wrapper
               class="dashboard-chart"
               [chartOptions]="scatterOptions()"
             />
-            <div
-              class="scatter-legend"
-              role="list"
-              aria-label="Spending categories"
-            >
-              @for (category of plot.categories; track category.name) {
-                <span role="listitem">
-                  <svg
-                    class="scatter-marker"
-                    aria-hidden="true"
-                    viewBox="0 0 10 10"
-                    [style.fill]="category.color"
-                  >
-                    <path [attr.d]="category.marker.path" />
-                  </svg>
-                  {{ category.name }}
-                </span>
-              }
-            </div>
             @if (plot.points.length < plot.count) {
               <p class="chart-note">
                 Showing {{ plot.points.length }} sampled points from

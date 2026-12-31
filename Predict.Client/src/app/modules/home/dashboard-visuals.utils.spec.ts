@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import Highcharts from 'highcharts';
-import { scatterChartOptions } from './dashboard-chart-options';
+import { spendingSplineChartOptions } from './dashboard-chart-options';
 import {
   TransactionCategory,
   TransactionDomain,
@@ -104,13 +104,44 @@ describe('dashboard visualizations', () => {
     ).toBe(8);
     expect(plot?.categories[5].marker.custom).toBe(true);
     expect(plot?.categories[5].marker.path).toMatch(/^M /);
-    const options = scatterChartOptions(plot!);
+    const options = spendingSplineChartOptions(plot!);
     const symbol = plot!.categories[5].marker.symbol;
     expect(Highcharts.SVGRenderer.prototype.symbols[symbol]).toBeTypeOf(
       'function',
     );
-    const series = options.series?.[0] as Highcharts.SeriesScatterOptions;
-    const point = series.data?.[5] as Highcharts.PointOptionsObject;
-    expect(point.marker?.symbol).toBe(symbol);
+    expect(options.series).toHaveLength(8);
+    const series = options.series?.find(
+      (item) => item.name === plot!.categories[5].name,
+    ) as Highcharts.SeriesSplineOptions;
+    expect(series.type).toBe('spline');
+    expect(series.marker?.enabled).toBe(true);
+    expect(series.marker?.symbol).toBe(symbol);
+    expect(series.data).toHaveLength(1);
+  });
+
+  it('connects each category in chronological order', () => {
+    const plot = spendingScatter(
+      [
+        { ...expense(-10, 3), categoryLabel: 'Food' },
+        { ...expense(-20, 2), categoryLabel: 'Travel' },
+        { ...expense(-30, 1), categoryLabel: 'Food' },
+      ],
+      range,
+    )!;
+    const options = spendingSplineChartOptions({
+      ...plot,
+      points: [...plot.points].reverse(),
+    });
+    const series = options.series as Highcharts.SeriesSplineOptions[];
+    expect(series.map((item) => item.name)).toEqual(['Food', 'Travel']);
+    const food = series[0].data as Highcharts.PointOptionsObject[];
+    expect(food.map((point) => point.x)).toEqual([
+      new Date(2026, 0, 1).getTime(),
+      new Date(2026, 0, 3).getTime(),
+    ]);
+    expect(food.every((point) => point.custom?.['category'] === 'Food')).toBe(
+      true,
+    );
+    expect(options.legend).toMatchObject({ enabled: false });
   });
 });

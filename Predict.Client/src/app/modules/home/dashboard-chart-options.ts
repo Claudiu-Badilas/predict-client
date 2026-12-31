@@ -3,6 +3,7 @@ import type { ChartBucket, ChartMode } from './dashboard-range.utils';
 import type { donutSegments, spendingScatter } from './dashboard-visuals.utils';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 import { SCATTER_MARKERS } from './scatter-markers';
+import { trendPercentiles } from './dashboard-percentile.utils';
 
 type Donut = ReturnType<typeof donutSegments>;
 type Scatter = NonNullable<ReturnType<typeof spendingScatter>>;
@@ -14,12 +15,30 @@ const formatNumber = (
   digits = 2,
 ): string => NumberFormatPipe.numberFormat(value, '—', digits);
 const seriesPointFormatter = function (this: Highcharts.Point): string {
+  const amount = this.options.custom?.['amount'];
+  if (amount != null) {
+    return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(amount)}</b> · P${formatNumber(this.y, 1)}<br/>`;
+  }
   return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(this.y)}</b><br/>`;
 };
 const axisNumberFormatter: Highcharts.AxisLabelsFormatterCallbackFunction =
   function () {
     return formatNumber(this.value, 0);
   };
+
+function percentileAxis(): Highcharts.YAxisOptions {
+  return {
+    min: 0,
+    max: 100,
+    tickPositions: [0, 25, 50, 75, 100],
+    title: { text: 'Percentile' },
+    labels: {
+      formatter: function () {
+        return `P${formatNumber(this.value, 0)}`;
+      },
+    },
+  };
+}
 
 function baseOptions(height: number): Highcharts.Options {
   return {
@@ -62,8 +81,10 @@ export function trendChartOptions(
     mode === 'cash-flow'
       ? ['Income', 'Spending']
       : ['Receipt total', 'Discounts'];
+  const ranks = mode === 'cash-flow' ? trendPercentiles(buckets) : null;
   return {
     ...baseOptions(300),
+    ...(ranks ? { yAxis: percentileAxis() } : {}),
     xAxis: {
       categories: buckets.map((bucket) => bucket.label),
       title: { text: null },
@@ -77,13 +98,21 @@ export function trendChartOptions(
         type,
         name: names[0],
         color: firstColor,
-        data: buckets.map((bucket) => bucket.first),
+        data: buckets.map((bucket, index) =>
+          ranks
+            ? { y: ranks[index].first, custom: { amount: bucket.first } }
+            : bucket.first,
+        ),
       },
       {
         type,
         name: names[1],
         color: secondColor,
-        data: buckets.map((bucket) => bucket.second),
+        data: buckets.map((bucket, index) =>
+          ranks
+            ? { y: ranks[index].second, custom: { amount: bucket.second } }
+            : bucket.second,
+        ),
       },
     ] as Highcharts.SeriesOptionsType[],
   };
@@ -125,7 +154,7 @@ export function donutChartOptions(donut: Donut): Highcharts.Options {
   };
 }
 
-export function scatterChartOptions(plot: Scatter): Highcharts.Options {
+export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
   const symbols = Highcharts.SVGRenderer.prototype.symbols;
   for (const marker of SCATTER_MARKERS) {
     if (!marker.custom || !marker.points || symbols[marker.symbol]) continue;
@@ -147,6 +176,25 @@ export function scatterChartOptions(plot: Scatter): Highcharts.Options {
   }
   const first = plot.ticks[0].getTime();
   const last = plot.ticks[4].getTime();
+  const series: Highcharts.SeriesSplineOptions[] = plot.categories.map(
+    (category) => ({
+      type: 'spline',
+      id: `spending-category-${category.name}`,
+      name: category.name,
+      color: category.color,
+      lineWidth: 2,
+      marker: { enabled: true, radius: 5, symbol: category.marker.symbol },
+      data: plot.points
+        .filter((point) => point.category === category.name)
+        .sort((a, b) => a.date.getTime() - b.date.getTime())
+        .map((point) => ({
+          x: point.date.getTime(),
+          y: point.percentile,
+          name: point.name,
+          custom: { amount: point.amount, category: point.category },
+        })),
+    }),
+  );
   return {
     ...baseOptions(290),
     xAxis: {
@@ -160,17 +208,7 @@ export function scatterChartOptions(plot: Scatter): Highcharts.Options {
           last - first > 180 * 86400000 ? '{value:%b %y}' : '{value:%d %b}',
       },
     },
-    yAxis: {
-      min: 0,
-      max: 100,
-      tickPositions: [0, 25, 50, 75, 100],
-      title: { text: 'Percentile' },
-      labels: {
-        formatter: function () {
-          return `P${formatNumber(this.value, 0)}`;
-        },
-      },
-    },
+    yAxis: percentileAxis(),
     tooltip: {
       headerFormat: '{point.x:%d %b %Y}<br/>',
       pointFormatter: function () {
@@ -184,21 +222,6 @@ export function scatterChartOptions(plot: Scatter): Highcharts.Options {
         return `<b>${name}</b><br/>Category: ${category}<br/>Amount: ${formatNumber(this.options.custom?.['amount'])}<br/>Percentile: ${formatNumber(this.y, 1)}`;
       },
     },
-    series: [
-      {
-        type: 'scatter',
-        name: 'Spending',
-        color: '#388ac2',
-        marker: { radius: 5 },
-        data: plot.points.map((point) => ({
-          x: point.date.getTime(),
-          y: point.percentile,
-          name: point.name,
-          color: point.color,
-          marker: { symbol: point.marker.symbol },
-          custom: { amount: point.amount, category: point.category },
-        })),
-      },
-    ],
+    series,
   };
 }
