@@ -89,7 +89,7 @@ describe('TransactionDetailedComponent', () => {
         expect(component.summary().spending).toBe(20);
         expect(
           fixture.nativeElement.querySelector('.cash-flow h2').textContent,
-        ).toContain('Income and spending');
+        ).toContain('Income & spending');
         expect(
           fixture.nativeElement
             .querySelector('.cash-flow-title span')
@@ -111,6 +111,15 @@ describe('TransactionDetailedComponent', () => {
         fixture.detectChanges();
         expect(component.chartDisplay()).toBe('lines');
         expect(linesButton.getAttribute('aria-pressed')).toBe('true');
+        const dataSections = Array.from(
+          fixture.nativeElement.querySelectorAll('details.chart-data'),
+        ) as HTMLDetailsElement[];
+        expect(dataSections).toHaveLength(3);
+        expect(dataSections.every((section) => !section.open)).toBe(true);
+        dataSections[1].querySelector('summary')!.click();
+        dataSections[2].querySelector('summary')!.click();
+        expect(dataSections[1].open).toBe(true);
+        expect(dataSections[2].open).toBe(true);
         expect(fixture.nativeElement.querySelector('.activity')).toBeNull();
       },
       [{ provide: TransactionService, useValue: service }],

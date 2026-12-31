@@ -148,30 +148,41 @@ export function trendChartOptions(
 
 export function donutChartOptions(donut: Donut): Highcharts.Options {
   return {
-    ...baseOptions(230),
-    chart: { height: 230, spacing: [4, 4, 4, 4], animation: false },
+    ...baseOptions(300),
+    chart: { height: 300, spacing: [12, 12, 12, 12], animation: false },
     responsive: {
       rules: [
         {
           condition: { maxWidth: 480 },
-          chartOptions: { chart: { height: 190 } },
+          chartOptions: { chart: { height: 270 } },
         },
       ],
     },
     xAxis: undefined,
     yAxis: undefined,
-    tooltip: {
-      pointFormatter: function () {
-        return `<b>${formatNumber(this.y)}</b> · ${formatNumber(this.percentage, 1)}%`;
-      },
-    },
+    tooltip: { enabled: false },
     series: [
       {
         type: 'pie',
         name: 'Spending',
         innerSize: '65%',
         borderWidth: 0,
-        dataLabels: { enabled: false },
+        dataLabels: {
+          enabled: true,
+          distance: 14,
+          style: {
+            color: 'var(--theme-text-primary)',
+            fontSize: '11px',
+            textOutline: 'none',
+          },
+          formatter: function (this: Highcharts.Point) {
+            const name = this.name
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+            return `<b>${name}</b><br/>${formatNumber(this.y)} · ${formatNumber(this.percentage, 1)}%`;
+          },
+        },
         data: donut.segments.map((item) => ({
           name: item.name,
           y: item.amount,

@@ -171,31 +171,34 @@
                   class="chart"
                   [chartOptions]="donutOptions()"
                 />
-                <div class="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Category</th>
-                        <th>Amount</th>
-                        <th>Share</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (category of categories(); track category.name) {
+                <details class="chart-data">
+                  <summary>View chart data</summary>
+                  <div class="table-scroll">
+                    <table>
+                      <thead>
                         <tr>
-                          <th scope="row">{{ category.name }}</th>
-                          <td>{{ category.amount | numberFormat: '—' }}</td>
-                          <td>
-                            {{
-                              (category.amount / summary().spending) * 100
-                                | numberFormat: '—' : 1
-                            }}%
-                          </td>
+                          <th>Category</th>
+                          <th>Amount</th>
+                          <th>Share</th>
                         </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        @for (category of categories(); track category.name) {
+                          <tr>
+                            <th scope="row">{{ category.name }}</th>
+                            <td>{{ category.amount | numberFormat: '—' }}</td>
+                            <td>
+                              {{
+                                (category.amount / summary().spending) * 100
+                                  | numberFormat: '—' : 1
+                              }}%
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
               } @else {
                 <p class="notice">No spending in this selection.</p>
               }
@@ -208,10 +211,8 @@
                   class="chart"
                   [chartOptions]="scatterOptions()"
                 />
-                <section
-                  class="daily-totals"
-                  aria-labelledby="daily-totals-title"
-                >
+                <details class="chart-data daily-totals">
+                  <summary>Largest daily totals</summary>
                   <div class="table-scroll">
                     <table>
                       <thead>
@@ -234,7 +235,7 @@
                       </tbody>
                     </table>
                   </div>
-                </section>
+                </details>
               } @else {
                 <p class="notice">No spending in this selection.</p>
               }

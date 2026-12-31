@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import Highcharts from 'highcharts';
-import { spendingSplineChartOptions } from './dashboard-chart-options';
+import {
+  donutChartOptions,
+  spendingSplineChartOptions,
+} from './dashboard-chart-options';
 import {
   TransactionCategory,
   TransactionDomain,
@@ -25,6 +28,47 @@ const expense = (
 const range = { start: new Date(2026, 0, 1), end: new Date(2026, 1, 1) };
 
 describe('dashboard visualizations', () => {
+  it('labels spending categories with their amounts and shares without tooltips', () => {
+    const options = donutChartOptions(
+      donutSegments(
+        [
+          { name: 'Food', amount: 75 },
+          { name: 'Travel', amount: 25 },
+        ],
+        100,
+      ),
+    );
+    expect(options.tooltip).toMatchObject({ enabled: false });
+    const series = options.series?.[0] as Highcharts.SeriesPieOptions;
+    const labels = series.dataLabels as Highcharts.DataLabelsOptions;
+    expect(labels.enabled).toBe(true);
+    const formatter = labels.formatter as (this: Highcharts.Point) => string;
+    const point = {
+      name: 'Food & drink',
+      y: 75,
+      percentage: 75,
+    } as Highcharts.Point;
+    const label = formatter.call(point);
+    expect(label).toContain('Food &amp; drink');
+    expect(label).toContain('75.00');
+    expect(label).toContain('75.0%');
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const chart = Highcharts.chart(container, options);
+    try {
+      const rendered = Array.from(
+        container.querySelectorAll('.highcharts-data-label'),
+        (element) => element.textContent ?? '',
+      ).join(' ');
+      expect(rendered).toContain('Food');
+      expect(rendered).toContain('75.00');
+      expect(chart.options.tooltip?.enabled).toBe(false);
+    } finally {
+      chart.destroy();
+      container.remove();
+    }
+  });
+
   it('includes the remaining spending in the donut', () => {
     const result = donutSegments([{ name: 'Food', amount: 60 }], 100);
     expect(result.segments.map((item) => item.share)).toEqual([60, 40]);
