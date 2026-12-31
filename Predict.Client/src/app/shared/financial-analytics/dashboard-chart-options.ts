@@ -1,7 +1,7 @@
 import Highcharts from 'highcharts';
 import type { ChartBucket, ChartMode } from './dashboard-range.utils';
 import type { donutSegments, spendingScatter } from './dashboard-visuals.utils';
-import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
+import { NumberFormatPipe } from '../pipes/number-format.pipe';
 import { SCATTER_MARKERS } from './scatter-markers';
 import { trendPercentiles } from './dashboard-percentile.utils';
 

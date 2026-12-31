@@ -326,59 +326,35 @@
       }
 
       <div class="dashboard-grid">
-        <section class="panel categories" aria-labelledby="categories-title">
+        <section class="panel" aria-labelledby="transactions-title">
           <div class="panel__heading">
             <div>
               <p class="eyebrow">TRANSACTIONS</p>
-              <h2 id="categories-title">Spending by category</h2>
+              <h2 id="transactions-title">Transaction overview</h2>
             </div>
-            <a class="text-link" routerLink="/transactions"
-              >View <p-dashboard-icon name="arrow"
-            /></a>
+            <p-dashboard-icon name="wallet" />
           </div>
-          @if (summary().topCategories.length) {
-            <div class="donut-layout">
-              <p-highcharts-wrapper
-                class="dashboard-chart donut-chart"
-                [chartOptions]="donutOptions()"
-              />
-              <div class="category-list">
-                @for (category of donut().segments; track $index) {
-                  <div class="category">
-                    <div class="category__labels">
-                      <span class="category-name">
-                        <i
-                          class="legend-dot"
-                          [style.background]="category.color"
-                        ></i>
-                        <span>{{ category.name }}</span>
-                        <small class="category-share"
-                          >{{ category.share | numberFormat: '—' : 1 }}%</small
-                        >
-                      </span>
-                      <strong>{{ category.amount | numberFormat: '—' }}</strong>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          } @else if (status().transactions !== 'loading') {
+          @if (status().transactions === 'ready') {
             <p class="empty">
-              {{
-                status().transactions === 'error'
-                  ? 'Transactions are unavailable.'
-                  : 'No spending in this selection.'
-              }}
+              {{ summary().transactionCount }} transactions in this selection.
             </p>
+            <div class="panel__footer">
+              <span>Savings account net</span>
+              <strong
+                >{{ summary().savingsNet | numberFormat: '—' }}
+                {{ currency() }}</strong
+              >
+            </div>
+          } @else if (status().transactions === 'error') {
+            <p class="empty">Transactions are unavailable.</p>
           }
-          <div class="panel__footer">
-            <p-dashboard-icon name="savings" />
-            <span>Savings account net</span>
-            <strong>{{
-              status().transactions === 'ready'
-                ? (summary().savingsNet | numberFormat: '—')
-                : '—'
-            }}</strong>
+          <div class="loan__links">
+            <a class="text-link" routerLink="/transactions/detailed"
+              >Transaction details <p-dashboard-icon name="arrow"
+            /></a>
+            <a class="text-link" routerLink="/transactions"
+              >All transactions <p-dashboard-icon name="arrow"
+            /></a>
           </div>
         </section>
 
@@ -454,101 +430,6 @@
           <p class="loan__note">
             Loan amounts use the schedule’s original units.
           </p>
-        </section>
-
-        <section class="panel scatter" aria-labelledby="scatter-title">
-          <div class="panel__heading">
-            <div>
-              <p class="eyebrow">TRANSACTIONS</p>
-              <h2 id="scatter-title">Spending over time</h2>
-            </div>
-            <span class="chart-currency">{{ currency() }}</span>
-          </div>
-          @if (scatter(); as plot) {
-            <p class="chart-note">
-              Daily spending totals by category. The Y-axis shows the percentile
-              of each daily total across the selected period.
-            </p>
-            <p-highcharts-wrapper
-              class="dashboard-chart"
-              [chartOptions]="scatterOptions()"
-            />
-            <details class="chart-data">
-              <summary>View largest daily totals</summary>
-              <div class="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Category</th>
-                      <th>Date</th>
-                      <th>Transactions</th>
-                      <th>Daily total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (point of plot.largest; track $index) {
-                      <tr>
-                        <th scope="row">{{ point.category }}</th>
-                        <td>{{ dateLabel(point.date) }}</td>
-                        <td>{{ point.transactionCount }}</td>
-                        <td>{{ point.amount | numberFormat: '—' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          } @else if (status().transactions !== 'loading') {
-            <p class="empty">
-              {{
-                status().transactions === 'error'
-                  ? 'Transactions are unavailable.'
-                  : 'No spending in this selection.'
-              }}
-            </p>
-          }
-        </section>
-
-        <section class="panel activity" aria-labelledby="activity-title">
-          <div class="panel__heading">
-            <div>
-              <h2 id="activity-title">Recent transactions</h2>
-            </div>
-            <a class="text-link" routerLink="/transactions"
-              >View all <p-dashboard-icon name="arrow"
-            /></a>
-          </div>
-          @for (item of summary().recentTransactions; track $index) {
-            <div class="list-row">
-              <span class="row-mark"><p-dashboard-icon name="wallet" /></span>
-              <div class="row-copy">
-                <strong>{{
-                  item.merchantName ||
-                    item.serviceProvider ||
-                    item.provider ||
-                    item.description ||
-                    'Transaction'
-                }}</strong>
-                <small
-                  >{{ item.categoryLabel }} ·
-                  {{ dateLabel(transactionDate(item)) }}</small
-                >
-              </div>
-              <strong class="row-amount">{{
-                item.amount == null ? '—' : (item.amount | numberFormat: '—')
-              }}</strong>
-            </div>
-          } @empty {
-            @if (status().transactions !== 'loading') {
-              <p class="empty">
-                {{
-                  status().transactions === 'error'
-                    ? 'Transactions are unavailable.'
-                    : 'No transactions in this selection.'
-                }}
-              </p>
-            }
-          }
         </section>
 
         <section class="panel purchases" aria-labelledby="purchases-title">

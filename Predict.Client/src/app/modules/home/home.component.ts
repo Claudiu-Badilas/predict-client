@@ -25,14 +25,13 @@ import {
 } from '../transaction/services/transaction.service';
 import { ReceiptsService } from '../receipts/services/receipts.service';
 import { ReceiptDomain } from '../receipts/models/receipts-domain.model';
-import { TransactionDomain } from '../transaction/models/transactions.model';
 import { DashboardIconComponent } from './dashboard-icon.component';
 import {
   currencyKey,
   monthKey,
   summarizeActivity,
   transactionDate,
-} from './dashboard.utils';
+} from '../../shared/financial-analytics/dashboard.utils';
 import {
   buildChart,
   ChartMode,
@@ -42,13 +41,8 @@ import {
   firstActivityDay,
   inRange,
   previousRange,
-} from './dashboard-range.utils';
-import { donutSegments, spendingScatter } from './dashboard-visuals.utils';
-import {
-  donutChartOptions,
-  spendingSplineChartOptions,
-  trendChartOptions,
-} from './dashboard-chart-options';
+} from '../../shared/financial-analytics/dashboard-range.utils';
+import { trendChartOptions } from '../../shared/financial-analytics/dashboard-chart-options';
 
 type Source = 'transactions' | 'receipts' | 'loans';
 type Status = 'idle' | 'loading' | 'ready' | 'error';
@@ -267,26 +261,9 @@ export class HomeComponent {
     );
     return summary.transactionCount || summary.receiptCount ? summary : null;
   });
-  readonly donut = computed(() =>
-    donutSegments(this.summary().topCategories, this.summary().spending),
-  );
-  readonly scatter = computed(() =>
-    spendingScatter(
-      this.filteredData().transactions.filter(
-        (item) => currencyKey(item.currency) === this.currency(),
-      ),
-      this.range(),
-      this.donut().segments,
-    ),
-  );
   readonly trendOptions = computed(() =>
     trendChartOptions(this.chart(), this.chartMode(), this.chartDisplay()),
   );
-  readonly donutOptions = computed(() => donutChartOptions(this.donut()));
-  readonly scatterOptions = computed(() => {
-    const plot = this.scatter();
-    return plot ? spendingSplineChartOptions(plot) : null;
-  });
 
   changeLabel(current: number, previous: number | undefined): string | null {
     if (previous == null || previous === 0) return null;
@@ -316,7 +293,6 @@ export class HomeComponent {
         ? { payment: payments[payments.length - 1], upcoming: false }
         : null;
   });
-  readonly transactionDate = transactionDate;
 
   constructor() {
     const timer = setInterval(() => {

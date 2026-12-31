@@ -1,8 +1,8 @@
 import {
   TransactionCategory,
   TransactionDomain,
-} from '../transaction/models/transactions.model';
-import { ReceiptDomain } from '../receipts/models/receipts-domain.model';
+} from '../../modules/transaction/models/transactions.model';
+import { ReceiptDomain } from '../../modules/receipts/models/receipts-domain.model';
 import { monthKey, transactionDate } from './dashboard.utils';
 
 export type DashboardRange =

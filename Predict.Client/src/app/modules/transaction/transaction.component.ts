@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TransactionViewToggleComponent } from './components/transaction-view-toggle/transaction-view-toggle.component';
 
 import { TopBarComponent } from 'src/app/shared/components/top-bar/top-bar.component';
 
@@ -22,6 +23,7 @@ import { TransactionInsightsComponent } from './components/transaction-insights/
   imports: [
     ModuleInsightsTriggerComponent,
     CommonModule,
+    TransactionViewToggleComponent,
     TopBarComponent,
     MostCommonTransactionComponent,
     TransactionInsightsComponent,

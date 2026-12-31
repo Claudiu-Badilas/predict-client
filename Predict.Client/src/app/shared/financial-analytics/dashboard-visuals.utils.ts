@@ -1,7 +1,7 @@
 import {
   TransactionCategory,
   TransactionDomain,
-} from '../transaction/models/transactions.model';
+} from '../../modules/transaction/models/transactions.model';
 import { DateRange, inRange } from './dashboard-range.utils';
 import { transactionDate } from './dashboard.utils';
 import { SCATTER_MARKERS } from './scatter-markers';

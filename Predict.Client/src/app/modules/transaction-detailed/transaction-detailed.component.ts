@@ -1,0 +1,252 @@
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { TransactionViewToggleComponent } from '../transaction/components/transaction-view-toggle/transaction-view-toggle.component';
+import { catchError, defer, map, of, startWith, switchMap } from 'rxjs';
+import { TopBarComponent } from '../../shared/components/top-bar/top-bar.component';
+import { DropdownSelectComponent } from '../../shared/components/dropdown-select/dropdown-select.component';
+import { RangeSelectorComponent } from '../../shared/components/date-range-picker/date-range-picker.component';
+import { DateRangePicker } from '../../shared/components/date-range-picker/models/date-range-picker.model';
+import { HighchartWrapperComponent } from '../../shared/components/highcharts-wrapper/highcharts-wrapper.component';
+import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
+import {
+  donutChartOptions,
+  spendingSplineChartOptions,
+} from '../../shared/financial-analytics/dashboard-chart-options';
+import {
+  dashboardRange,
+  DashboardRange,
+  inRange,
+} from '../../shared/financial-analytics/dashboard-range.utils';
+import {
+  donutSegments,
+  spendingScatter,
+} from '../../shared/financial-analytics/dashboard-visuals.utils';
+import {
+  currencyKey,
+  summarizeActivity,
+  transactionDate,
+} from '../../shared/financial-analytics/dashboard.utils';
+import { TransactionCategory } from '../transaction/models/transactions.model';
+import {
+  TransactionService,
+  TransactionData,
+} from '../transaction/services/transaction.service';
+
+type LoadState = {
+  status: 'loading' | 'ready' | 'error';
+  data: TransactionData;
+};
+const emptyData: TransactionData = { transactions: [], economii: [] };
+
+@Component({
+  selector: 'p-transaction-detailed',
+  imports: [
+    TransactionViewToggleComponent,
+    TopBarComponent,
+    RangeSelectorComponent,
+    DropdownSelectComponent,
+    HighchartWrapperComponent,
+    NumberFormatPipe,
+    DatePipe,
+  ],
+  templateUrl: './transaction-detailed.component.html',
+  styleUrl: './transaction-detailed.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TransactionDetailedComponent {
+  private readonly service = inject(TransactionService);
+  private readonly today = new Date();
+  readonly minimumDate = new Date(1900, 0, 1);
+  readonly maximumDate = new Date(
+    this.today.getFullYear(),
+    this.today.getMonth(),
+    this.today.getDate(),
+  );
+  readonly period = signal<DashboardRange>('three-months');
+  readonly customStart = signal<Date | undefined>(undefined);
+  readonly customEnd = signal<Date | null>(null);
+  readonly range = computed(() =>
+    dashboardRange(
+      this.period(),
+      this.today,
+      this.customStart(),
+      this.customEnd(),
+    ),
+  );
+  readonly rangeLabels: { value: DashboardRange; label: string }[] = [
+    { value: 'last-month', label: 'Last month' },
+    { value: 'three-months', label: 'Last 3 months' },
+    { value: 'six-months', label: 'Last 6 months' },
+    { value: 'twelve-months', label: 'Last 12 months' },
+    { value: 'twenty-four-months', label: 'Last 24 months' },
+    { value: 'all', label: 'All data' },
+  ];
+  readonly load = toSignal(
+    toObservable(this.range).pipe(
+      switchMap((range) =>
+        defer(() =>
+          this.service.getTransactions(
+            range.start ?? new Date(1900, 0, 1),
+            new Date(range.end.getTime() - 1),
+          ),
+        ).pipe(
+          map((data): LoadState => ({ status: 'ready', data })),
+          catchError(() => of<LoadState>({ status: 'error', data: emptyData })),
+          startWith<LoadState>({ status: 'loading', data: emptyData }),
+        ),
+      ),
+    ),
+    { initialValue: { status: 'loading', data: emptyData } as LoadState },
+  );
+
+  readonly selectedAccount = signal('all');
+  readonly allTransactions = computed(() =>
+    [
+      ...this.load().data.transactions.map((transaction) => ({
+        transaction,
+        account: transaction.account?.trim().toLowerCase() || 'main',
+      })),
+      ...this.load().data.economii.map((transaction) => ({
+        transaction,
+        account: transaction.account?.trim().toLowerCase() || 'economii',
+      })),
+    ].filter(({ transaction }) =>
+      inRange(transactionDate(transaction), this.range()),
+    ),
+  );
+  readonly accounts = computed(() =>
+    [...new Set(this.allTransactions().map((item) => item.account))].sort(),
+  );
+  readonly activeAccount = computed(() =>
+    this.accounts().includes(this.selectedAccount())
+      ? this.selectedAccount()
+      : 'all',
+  );
+  readonly accountOptions = computed(() => [
+    'All accounts',
+    ...this.accounts(),
+  ]);
+  readonly selectedAccountLabel = computed(() =>
+    this.activeAccount() === 'all' ? 'All accounts' : this.activeAccount(),
+  );
+  readonly periodOptions = computed(() => [
+    ...(this.period() === 'custom' ? ['Custom range'] : []),
+    ...this.rangeLabels.map((option) => option.label),
+  ]);
+  readonly selectedPeriodLabel = computed(() =>
+    this.period() === 'custom'
+      ? 'Custom range'
+      : (this.rangeLabels.find((option) => option.value === this.period())
+          ?.label ?? 'Date range'),
+  );
+
+  readonly accountTransactions = computed(() =>
+    this.allTransactions()
+      .filter(
+        (item) =>
+          this.activeAccount() === 'all' ||
+          item.account === this.activeAccount(),
+      )
+      .map((item) => item.transaction),
+  );
+  readonly currencies = computed(() =>
+    [
+      ...new Set(
+        this.accountTransactions().map((item) => currencyKey(item.currency)),
+      ),
+    ].sort(),
+  );
+  readonly currency = computed(() =>
+    this.currencies().length > 1
+      ? null
+      : (this.currencies()[0] ?? 'Unspecified'),
+  );
+  readonly transactions = this.accountTransactions;
+  readonly summary = computed(() =>
+    summarizeActivity(
+      this.currency() === null ? [] : this.transactions(),
+      [],
+      [],
+      'all',
+      this.currency() ?? 'Unspecified',
+    ),
+  );
+  readonly donut = computed(() =>
+    donutSegments(this.summary().topCategories, this.summary().spending),
+  );
+  readonly donutOptions = computed(() => donutChartOptions(this.donut()));
+  readonly scatter = computed(() =>
+    this.currency() === null
+      ? null
+      : spendingScatter(
+          this.transactions(),
+          this.range(),
+          this.donut().segments,
+        ),
+  );
+  readonly scatterOptions = computed(() => {
+    const plot = this.scatter();
+    return plot ? spendingSplineChartOptions(plot) : null;
+  });
+  readonly categories = computed(() => {
+    if (this.currency() === null) return [];
+    const totals = new Map<string, number>();
+    for (const item of this.transactions()) {
+      if (
+        (item.amount ?? 0) >= 0 ||
+        item.category === TransactionCategory.INTERNAL_TRANSFER
+      )
+        continue;
+      const name = item.categoryLabel?.trim() || 'Other';
+      totals.set(name, (totals.get(name) ?? 0) + Math.abs(item.amount ?? 0));
+    }
+    return [...totals]
+      .map(([name, amount]) => ({ name, amount }))
+      .sort((a, b) => b.amount - a.amount);
+  });
+  selectAccount(label: string): void {
+    if (label === 'All accounts') this.selectedAccount.set('all');
+    else if (this.accounts().includes(label)) this.selectedAccount.set(label);
+  }
+
+  selectPeriod(label: string): void {
+    const option = this.rangeLabels.find((item) => item.label === label);
+    if (option) this.period.set(option.value);
+  }
+
+  selectRange({ startDate, endDate }: DateRangePicker): void {
+    if (
+      !Number.isFinite(startDate.getTime()) ||
+      !Number.isFinite(endDate.getTime()) ||
+      startDate > endDate ||
+      endDate > this.today
+    )
+      return;
+    this.customStart.set(startDate);
+    this.customEnd.set(endDate);
+    this.period.set('custom');
+  }
+
+  readonly startDate = computed(() => this.range().start ?? this.minimumDate);
+
+  readonly endDate = computed(() => {
+    const end = this.range().end;
+    const midnight =
+      end.getHours() === 0 &&
+      end.getMinutes() === 0 &&
+      end.getSeconds() === 0 &&
+      end.getMilliseconds() === 0;
+    return new Date(
+      end.getFullYear(),
+      end.getMonth(),
+      end.getDate() - (midnight ? 1 : 0),
+    );
+  });
+}

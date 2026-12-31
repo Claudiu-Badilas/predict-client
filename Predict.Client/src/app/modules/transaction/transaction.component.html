@@ -3,15 +3,19 @@
 <main class="transaction-page" tabindex="0">
   <div class="module-header">
     <header class="page-heading">
-      <h1>Transactions</h1>
-      <p>Review and filter your account activity.</p>
+      <div>
+        <h1>Transactions overview</h1>
+        <p>Review and filter your account activity.</p>
+      </div>
+      <p-transaction-view-toggle activeView="overview" />
       <p-module-insights-trigger
         label="Open transaction insights"
         (activated)="insights.openInsights()"
       />
     </header>
   </div>
-  <p-transaction-insights #insights
+  <p-transaction-insights
+    #insights
     [transactions]="insightTransactions()"
     [economiiTransactions]="insightEconomii()"
     [startDate]="startDate()"

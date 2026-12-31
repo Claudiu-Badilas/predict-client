@@ -4,7 +4,7 @@ import { spendingSplineChartOptions } from './dashboard-chart-options';
 import {
   TransactionCategory,
   TransactionDomain,
-} from '../transaction/models/transactions.model';
+} from '../../modules/transaction/models/transactions.model';
 import {
   donutSegments,
   percentileRank,
