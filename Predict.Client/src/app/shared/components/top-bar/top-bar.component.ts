@@ -12,6 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { AccessService } from 'src/app/core/access/access.service';
 import { ThemeService } from 'src/app/core/services/theme.service';
+import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { PlatformToggleComponent } from '../platform-toggle/platform-toggle.component';
 
 @Component({
@@ -26,8 +27,10 @@ export class TopBarComponent {
   readonly hasFiltersContent = input<boolean>(false);
 
   private readonly themeService = inject(ThemeService);
+  private readonly serverStatusService = inject(ServerStatusService);
   private readonly accessService = inject(AccessService);
   private readonly router = inject(Router);
+  readonly serverIsReachable = this.serverStatusService.isReachable;
   readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -54,6 +57,10 @@ export class TopBarComponent {
   readonly isMobileControlsOpen = computed(
     () => this.isMenuOpen() || this.isFilterPanelOpen(),
   );
+
+  constructor() {
+    this.serverStatusService.startMonitoring();
+  }
 
   isActiveRoute(url: string): boolean {
     if (url === '/') {

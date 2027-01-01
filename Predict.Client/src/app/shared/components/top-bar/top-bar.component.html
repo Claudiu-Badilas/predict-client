@@ -1,7 +1,20 @@
 <header class="topbar" #topbarRef>
   <div class="topbar__inner">
     <div class="brand">
-      <img src="assets/icons/logo.svg" alt="Predict" />
+      <span class="brand__logo">
+        <img src="assets/icons/logo.svg" alt="Predict" />
+        <span
+          class="brand__status-aura"
+          [class.brand__status-aura--reachable]="serverIsReachable()"
+          [attr.aria-label]="
+            serverIsReachable() ? 'Server reachable' : 'Server unreachable'
+          "
+          [title]="
+            serverIsReachable() ? 'Server reachable' : 'Server unreachable'
+          "
+          role="img"
+        ></span>
+      </span>
       <span class="brand__name" aria-hidden="true">Predict</span>
     </div>
 
@@ -96,23 +109,18 @@
     #mobileMenuRef
   >
     <div class="mobile-extended-menu__items">
-        @if (hasAccess()) {
-          @for (option of modules; track option) {
-            <button
-              class="mobile-extended-menu__item"
-              [class.active]="isActiveRoute(option.url)"
-              (click)="onNavigateTo(option.url); closeMenu()"
-            >
-              <img
-                [src]="getThemeIconPath(option.icon)"
-                [alt]="option.label"
-              />
-              <span class="mobile-extended-menu__label">{{
-                option.label
-              }}</span>
-            </button>
-          }
+      @if (hasAccess()) {
+        @for (option of modules; track option) {
+          <button
+            class="mobile-extended-menu__item"
+            [class.active]="isActiveRoute(option.url)"
+            (click)="onNavigateTo(option.url); closeMenu()"
+          >
+            <img [src]="getThemeIconPath(option.icon)" [alt]="option.label" />
+            <span class="mobile-extended-menu__label">{{ option.label }}</span>
+          </button>
         }
+      }
     </div>
   </div>
 

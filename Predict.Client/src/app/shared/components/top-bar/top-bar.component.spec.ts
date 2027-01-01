@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
+import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { ThemeService } from 'src/app/core/services/theme.service';
 import { describe, expect, it, vi } from 'vitest';
 import { TopBarComponent } from './top-bar.component';
@@ -7,7 +9,12 @@ import { expectComponentCreation } from 'src/app/testing/component-test-setup';
 
 describe('TopBarComponent', () => {
   it('should create', () => {
-    expectComponentCreation(TopBarComponent);
+    expectComponentCreation(TopBarComponent, undefined, [
+      {
+        provide: ServerStatusService,
+        useValue: { isReachable: signal(false), startMonitoring: vi.fn() },
+      },
+    ]);
   });
 
   it('tracks routes, mobile navigation, filter animations, and theme icons', () => {
@@ -74,6 +81,11 @@ describe('TopBarComponent', () => {
       component.closeMenu();
       expect(component.isMenuOpen()).toBe(false);
       expect(requestFrame).toHaveBeenCalled();
-    });
+    }, [
+      {
+        provide: ServerStatusService,
+        useValue: { isReachable: signal(false), startMonitoring: vi.fn() },
+      },
+    ]);
   });
 });

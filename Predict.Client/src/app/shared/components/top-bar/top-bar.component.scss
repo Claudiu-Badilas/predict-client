@@ -65,11 +65,56 @@
   text-align: left;
 }
 
+.brand__logo {
+  display: inline-flex;
+  position: relative;
+  flex: 0 0 auto;
+}
+
 .brand__name {
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+
+.brand__status-aura {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      transparent 55%,
+      rgb(153 27 27 / 42%) 64%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle,
+      transparent 48%,
+      rgb(220 38 38 / 38%) 66%,
+      rgb(220 38 38 / 12%) 82%,
+      transparent 100%
+    );
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.brand__status-aura--reachable {
+  background:
+    radial-gradient(
+      circle,
+      transparent 55%,
+      rgb(20 83 45 / 42%) 64%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle,
+      transparent 48%,
+      rgb(22 163 74 / 38%) 66%,
+      rgb(22 163 74 / 12%) 82%,
+      transparent 100%
+    );
 }
 
 .module-nav {
