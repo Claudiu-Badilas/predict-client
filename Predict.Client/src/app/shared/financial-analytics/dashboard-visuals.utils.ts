@@ -79,13 +79,14 @@ export function spendingScatter(
   categoryPalette: { name: string; color: string }[] = [],
   ignoreInternalTransfers = true,
 ) {
-  const expenses = transactions
+  let expenses = transactions
     .flatMap((item) => {
       const date = transactionDate(item);
       if (
         !inRange(date, range) ||
         !Number.isFinite(item.amount) ||
         (item.amount ?? 0) >= 0 ||
+        item.categoryLabel?.trim().toLocaleLowerCase() === 'money received' ||
         (ignoreInternalTransfers &&
           item.category === TransactionCategory.INTERNAL_TRANSFER)
       )
@@ -105,6 +106,23 @@ export function spendingScatter(
     })
     .sort((a, b) => a.date.getTime() - b.date.getTime());
   if (!expenses.length) return null;
+  const categoryTotals = new Map<string, number>();
+  for (const expense of expenses)
+    categoryTotals.set(
+      expense.category,
+      (categoryTotals.get(expense.category) ?? 0) + expense.amount,
+    );
+  const visibleCategories = new Set(
+    [...categoryTotals]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([category]) => category),
+  );
+  expenses = expenses.map((expense) =>
+    visibleCategories.has(expense.category)
+      ? expense
+      : { ...expense, category: 'Other categories' },
+  );
   const rawInterval = chartInterval(range, expenses.map((item) => item.date));
   const interval = rawInterval === 'Weekly' ? 'Daily' : rawInterval;
   const dailyTotals = new Map<

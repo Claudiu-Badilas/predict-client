@@ -204,7 +204,13 @@ export class ReceiptsDetailedComponent {
         receipt.date?.getFullYear() === now.getFullYear() &&
         receipt.date?.getMonth() === now.getMonth(),
     );
-    return interval === 'Monthly' && range.start && !hasCurrentMonthData
+    const isRollingPeriod = [
+      'three-months',
+      'six-months',
+      'twelve-months',
+      'twenty-four-months',
+    ].includes(this.period());
+    return interval === 'Monthly' && range.start && isRollingPeriod && !hasCurrentMonthData
       ? {
           ...range,
           start: new Date(range.start.getFullYear(), range.start.getMonth() - 1, 1),

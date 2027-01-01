@@ -247,7 +247,7 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
         .sort((a, b) => a.date.getTime() - b.date.getTime())
         .map((point) => ({
           x: point.date.getTime(),
-          y: point.percentile,
+          y: point.amount,
           name: point.category,
           custom: {
             amount: point.amount,
@@ -259,6 +259,14 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
   );
   return {
     ...baseOptions(290),
+    legend: {
+      enabled: true,
+      align: 'center',
+      verticalAlign: 'bottom',
+      layout: 'horizontal',
+      itemStyle: { fontSize: '11px', fontWeight: 'normal' },
+      symbolWidth: 12,
+    },
     xAxis: {
       type: 'datetime',
       min: first === last ? first - 43200000 : first,
@@ -274,7 +282,15 @@ export function spendingSplineChartOptions(plot: Scatter): Highcharts.Options {
               : '{value:%d %b}',
       },
     },
-    yAxis: hiddenValueAxis(),
+    yAxis: amountAxis(
+      plot.points.map((point) => ({
+        label: '',
+        first: point.amount,
+        second: 0,
+        firstHeight: 0,
+        secondHeight: 0,
+      })),
+    ),
     tooltip: {
       headerFormat:
         plot.interval === 'Yearly'
