@@ -3,7 +3,6 @@ import type { ChartBucket, ChartMode } from './dashboard-range.utils';
 import type { donutSegments, spendingScatter } from './dashboard-visuals.utils';
 import { NumberFormatPipe } from '../pipes/number-format.pipe';
 import { SCATTER_MARKERS } from './scatter-markers';
-import { trendPercentiles } from './dashboard-percentile.utils';
 
 type Donut = ReturnType<typeof donutSegments>;
 type Scatter = NonNullable<ReturnType<typeof spendingScatter>>;
@@ -14,6 +13,15 @@ const formatNumber = (
   value: number | string | null | undefined,
   digits = 2,
 ): string => NumberFormatPipe.numberFormat(value, '—', digits);
+const formatAxisAmount = (value: number): string =>
+  Math.abs(value) < 1000
+    ? formatNumber(value, 0)
+    : new Intl.NumberFormat('en', {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+      })
+        .format(value)
+        .toLowerCase();
 const amountPointFormatter = function (this: Highcharts.Point): string {
   const amount = this.options.custom?.['amount'] ?? this.y;
   return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatNumber(amount)}</b><br/>`;
@@ -34,33 +42,44 @@ function hiddenValueAxis(): Highcharts.YAxisOptions {
   };
 }
 
-function amountAxis(buckets: ChartBucket[]): Highcharts.YAxisOptions {
+function amountAxis(
+  buckets: ChartBucket[],
+  stacked = false,
+): Highcharts.YAxisOptions {
+  const amounts = buckets
+    .map((bucket) =>
+      stacked
+        ? bucket.first + bucket.second
+        : Math.max(bucket.first, bucket.second),
+    )
+    .filter((amount) => amount > 0)
+    .sort((a, b) => a - b);
   const maximum = buckets.reduce(
-    (max, bucket) => Math.max(max, bucket.first, bucket.second),
+    (max, bucket) =>
+      Math.max(max, stacked ? bucket.first + bucket.second : bucket.first, stacked ? 0 : bucket.second),
     0,
   );
-  const roughStep = (maximum || 1) / 4;
-  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
-  const fraction = roughStep / magnitude;
-  const step =
-    (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10) *
-    magnitude;
-  const ticks = Array.from({ length: 5 }, (_, index) =>
-    Number((index * step).toPrecision(12)),
-  );
+  const middle = Math.floor(amounts.length / 2);
+  const median = amounts.length % 2
+    ? amounts[middle]
+    : ((amounts[middle - 1] ?? 0) + (amounts[middle] ?? 0)) / 2;
+  const breakFrom = median * 2;
+  const breakTo = maximum * 0.8;
   return {
     min: 0,
-    max: ticks[4],
-    tickPositions: ticks,
+    max: maximum || 1,
+    endOnTick: false,
+    maxPadding: 0,
+    breaks:
+      amounts.length >= 5 && maximum >= median * 4 && breakTo > breakFrom
+        ? [{ from: breakFrom, to: breakTo, breakSize: maximum * 0.04 }]
+        : [],
     gridLineWidth: 1,
     title: { text: null },
     labels: {
       enabled: true,
       formatter: function () {
-        return formatNumber(
-          this.value,
-          Number.isInteger(Number(this.value)) ? 0 : 2,
-        );
+        return formatAxisAmount(Number(this.value));
       },
     },
   };
@@ -107,10 +126,17 @@ export function trendChartOptions(
     mode === 'cash-flow'
       ? ['Income', 'Spending']
       : ['Receipt total', 'Discounts'];
-  const ranks = mode === 'cash-flow' ? trendPercentiles(buckets) : null;
+  const stackedReceipts = mode === 'receipts' && display === 'bars';
   return {
     ...baseOptions(300),
-    yAxis: ranks ? hiddenValueAxis() : amountAxis(buckets),
+    yAxis: amountAxis(buckets, stackedReceipts),
+    ...(stackedReceipts
+      ? { yAxis: { ...amountAxis(buckets, true), reversedStacks: false } }
+      : {}),
+    plotOptions: {
+      series: { animation: false },
+      column: { stacking: stackedReceipts ? 'normal' : undefined },
+    },
     xAxis: {
       categories: buckets.map((bucket) => bucket.label),
       title: { text: null },
@@ -125,22 +151,14 @@ export function trendChartOptions(
         id: mode === 'cash-flow' ? 'trend-income' : 'trend-receipts',
         name: names[0],
         color: firstColor,
-        data: buckets.map((bucket, index) =>
-          ranks
-            ? { y: ranks[index].first, custom: { amount: bucket.first } }
-            : bucket.first,
-        ),
+        data: buckets.map((bucket) => bucket.first),
       },
       {
         type,
         id: mode === 'cash-flow' ? 'trend-spending' : 'trend-discounts',
         name: names[1],
         color: secondColor,
-        data: buckets.map((bucket, index) =>
-          ranks
-            ? { y: ranks[index].second, custom: { amount: bucket.second } }
-            : bucket.second,
-        ),
+        data: buckets.map((bucket) => bucket.second),
       },
     ] as Highcharts.SeriesOptionsType[],
   };

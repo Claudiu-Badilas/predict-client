@@ -190,6 +190,24 @@ export class TransactionDetailedComponent {
         !isIgnoredTransaction(transaction, this.activeAccount() === 'main'),
     ),
   );
+  readonly chartTransactions = computed(() =>
+    [
+      ...this.load().data.transactions.map((transaction) => ({
+        transaction,
+        account: transaction.account?.trim().toLowerCase() || 'main',
+      })),
+      ...this.load().data.economii.map((transaction) => ({
+        transaction,
+        account: transaction.account?.trim().toLowerCase() || 'economii',
+      })),
+    ]
+      .filter(({ account, transaction }) =>
+        account === this.activeAccount() &&
+        !isIgnoredTransaction(transaction, account === 'main') &&
+        (this.currency() === null || currencyKey(transaction.currency) === this.currency()),
+      )
+      .map(({ transaction }) => transaction),
+  );
   readonly currencies = computed(() =>
     [
       ...new Set(
@@ -233,16 +251,33 @@ export class TransactionDetailedComponent {
     this.currency() === null
       ? []
       : buildChart(
-          this.transactions(),
+          this.chartTransactions(),
           [],
-          this.range(),
+          this.chartRange(),
           'cash-flow',
           this.today,
           false,
           true,
           true,
+          chartInterval(
+            this.range(),
+            this.transactions().map(transactionDate),
+          ),
         ),
   );
+  readonly chartRange = computed(() => {
+    const range = this.range();
+    const interval = chartInterval(
+      range,
+      this.transactions().map(transactionDate),
+    );
+    return interval === 'Monthly' && range.start
+      ? {
+          ...range,
+          start: new Date(range.start.getFullYear(), range.start.getMonth() - 1, 1),
+        }
+      : range;
+  });
   readonly chartInterval = computed(() => {
     const interval = chartInterval(
       this.range(),

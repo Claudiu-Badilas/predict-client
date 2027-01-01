@@ -207,6 +207,7 @@ export function buildChart(
   ignoreInternalTransfers = true,
   dailyWhenWeekly = false,
   omitEmptyCurrentMonth = false,
+  intervalOverride?: 'Weekly' | 'Monthly' | 'Yearly',
 ): ChartBucket[] {
   const dates = (
     mode === 'cash-flow'
@@ -219,7 +220,7 @@ export function buildChart(
   const earliest = dates.reduce((a, b) => (a < b ? a : b));
   const start =
     range.start ?? new Date(earliest.getFullYear(), earliest.getMonth(), 1);
-  const interval = chartInterval(range, dates);
+  const interval = intervalOverride ?? chartInterval(range, dates);
   const buckets: {
     label: string;
     start: Date;
@@ -338,7 +339,7 @@ export function buildChart(
     0,
     ...buckets.flatMap((bucket) => [bucket.first, bucket.second]),
   );
-  return buckets
+  let visibleBuckets = buckets
     .filter(
       (bucket) =>
         !omitEmptyCurrentMonth ||
@@ -347,8 +348,8 @@ export function buildChart(
         bucket.start.getMonth() !== now.getMonth() ||
         bucket.first > 0 ||
         bucket.second > 0,
-    )
-    .map(({ label, first, second }) => ({
+    );
+  return visibleBuckets.map(({ label, first, second }) => ({
       label,
       first,
       second,

@@ -168,12 +168,43 @@ export class ReceiptsDetailedComponent {
       (receipt) => currencyKey(receipt.currency) === this.currency(),
     ),
   );
+  readonly chartReceipts = computed(() =>
+    this.load().data.filter(
+      (receipt) => currencyKey(receipt.currency) === this.currency(),
+    ),
+  );
   readonly summary = computed(() =>
     summarizeActivity([], [], this.receipts(), 'all', this.currency()),
   );
   readonly chart = computed(() =>
-    buildChart([], this.receipts(), this.range(), 'receipts', this.today, true, true),
+    buildChart(
+      [],
+      this.chartReceipts(),
+      this.chartRange(),
+      'receipts',
+      this.today,
+      true,
+      true,
+      true,
+      chartInterval(
+        this.range(),
+        this.receipts().map((receipt) => receipt.date),
+      ),
+    ),
   );
+  readonly chartRange = computed(() => {
+    const range = this.range();
+    const interval = chartInterval(
+      range,
+      this.receipts().map((receipt) => receipt.date),
+    );
+    return interval === 'Monthly' && range.start
+      ? {
+          ...range,
+          start: new Date(range.start.getFullYear(), range.start.getMonth() - 1, 1),
+        }
+      : range;
+  });
   readonly chartInterval = computed(() => {
     const interval = chartInterval(
       this.range(),
