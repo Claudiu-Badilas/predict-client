@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TransactionViewToggleComponent } from '../transaction/components/transaction-view-toggle/transaction-view-toggle.component';
-import { catchError, defer, map, of, startWith } from 'rxjs';
+import { catchError, defer, finalize, map, of, startWith } from 'rxjs';
 import { TopBarComponent } from '../../shared/components/top-bar/top-bar.component';
 import { DropdownSelectComponent } from '../../shared/components/dropdown-select/dropdown-select.component';
 import { RangeSelectorComponent } from '../../shared/components/date-range-picker/date-range-picker.component';
@@ -19,6 +19,7 @@ import { DateRangePicker } from '../../shared/components/date-range-picker/model
 import { PlatformToggleComponent } from '../../shared/components/platform-toggle/platform-toggle.component';
 import { HighchartWrapperComponent } from '../../shared/components/highcharts-wrapper/highcharts-wrapper.component';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
+import { LayoutStore } from '../../store/layout.store';
 import {
   donutChartOptions,
   trendChartOptions,
@@ -71,6 +72,7 @@ const emptyData: TransactionData = { transactions: [], economii: [] };
 })
 export class TransactionDetailedComponent {
   private readonly service = inject(TransactionService);
+  private readonly layoutStore = inject(LayoutStore);
   private readonly route = inject(ActivatedRoute);
   private readonly today = new Date();
   readonly minimumDate = new Date(1900, 0, 1);
@@ -91,13 +93,17 @@ export class TransactionDetailedComponent {
     ),
   );
   readonly load = toSignal(
-    defer(() =>
-      this.service.getTransactions(this.minimumDate, this.today),
-    ).pipe(
-      map((data): LoadState => ({ status: 'ready', data })),
-      catchError(() => of<LoadState>({ status: 'error', data: emptyData })),
-      startWith<LoadState>({ status: 'loading', data: emptyData }),
-    ),
+    defer(() => {
+      this.layoutStore.beginOperation();
+      return this.service
+        .getTransactions(this.minimumDate, this.today)
+        .pipe(
+          map((data): LoadState => ({ status: 'ready', data })),
+          catchError(() => of<LoadState>({ status: 'error', data: emptyData })),
+          startWith<LoadState>({ status: 'loading', data: emptyData }),
+          finalize(() => this.layoutStore.endOperation()),
+        );
+    }),
     { initialValue: { status: 'loading', data: emptyData } as LoadState },
   );
   readonly rangeOptions = computed<{ value: DashboardRange; label: string }[]>(
