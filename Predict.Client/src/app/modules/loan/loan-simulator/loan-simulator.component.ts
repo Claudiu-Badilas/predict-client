@@ -15,6 +15,7 @@ import { LoanSimulatorBodyTableComponent } from './components/loan-simulator-bod
 import { LoanSimulatorHeaderComponent } from './components/loan-simulator-header/loan-simulator-header.component';
 import { LoanInsightsComponent } from './components/loan-simulator-insights/loan-simulator-insights.component';
 import { SimulationCombinationsComponent } from '../components/simulation-combinations/simulation-combinations.component';
+import { LoanViewToggleComponent } from '../components/loan-view-toggle/loan-view-toggle.component';
 
 @Component({
   selector: 'p-loan-simulator',
@@ -29,6 +30,7 @@ import { SimulationCombinationsComponent } from '../components/simulation-combin
     SimulationCombinationsComponent,
     TopBarComponent,
     PlatformToggleComponent,
+    LoanViewToggleComponent,
   ],
   templateUrl: './loan-simulator.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,4 +54,5 @@ export class LoanSimulatorComponent {
     this.loanStore.setCalculateRepaymentSchedules(state);
     this.loanStore.loadRepaymentSchedules();
   }
+
 }

@@ -53,8 +53,7 @@ export class TopBarComponent {
   });
 
   modules = [
-    { label: 'Simulator', icon: 'home', url: '/loan/overview' },
-    { label: 'Detailed', icon: 'trending', url: '/loan/detailed' },
+    { label: 'Loan', icon: 'home', url: '/loan' },
     // { label: 'Goals', icon: 'calendar', url: '/daily-goals' },
     { label: 'Transac.', icon: 'wallet', url: '/transactions' },
     { label: 'Receipts', icon: 'receipt', url: '/receipts' },

@@ -7,11 +7,11 @@
         <h1>Receipts</h1>
         <p>Browse purchases and search for products.</p>
       </div>
-      <p-receipt-view-toggle activeView="overview" />
       <p-module-insights-trigger
         label="Open receipt insights"
         (activated)="insights.openInsights()"
       />
+      <p-receipt-view-toggle activeView="overview" />
     </header>
   </div>
   <p-receipt-insights

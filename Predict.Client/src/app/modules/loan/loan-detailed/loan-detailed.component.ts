@@ -15,6 +15,7 @@ import { TopBarComponent } from 'src/app/shared/components/top-bar/top-bar.compo
 import { LoanDetailedBodyComponent } from './components/loan-detailed-body/loan-detailed-body.component';
 import { LoanDetailedHeaderComponent } from './components/loan-detailed-header/loan-detailed-header.component';
 import { SimulationCombinationsComponent } from '../components/simulation-combinations/simulation-combinations.component';
+import { LoanViewToggleComponent } from '../components/loan-view-toggle/loan-view-toggle.component';
 
 @Component({
   selector: 'p-loan-detailed',
@@ -29,6 +30,7 @@ import { SimulationCombinationsComponent } from '../components/simulation-combin
     TopBarComponent,
     PlatformToggleComponent,
     SimulationCombinationsComponent,
+    LoanViewToggleComponent,
   ],
   templateUrl: './loan-detailed.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

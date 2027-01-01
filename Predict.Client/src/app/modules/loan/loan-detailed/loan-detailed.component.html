@@ -3,12 +3,15 @@
 <main class="loan-page" tabindex="0">
   <div class="module-header">
     <header class="page-heading">
-      <h1>Loan details</h1>
-      <p>Review your repayment schedule and loan history.</p>
+      <div class="heading-copy">
+        <h1>Loan details</h1>
+        <p>Review your loan history.</p>
+      </div>
       <p-module-insights-trigger
         label="Open loan insights"
         (activated)="insights.openInsights()"
       />
+      <p-loan-view-toggle activeView="detailed" />
     </header>
   </div>
   <p-loan-insights #insights />

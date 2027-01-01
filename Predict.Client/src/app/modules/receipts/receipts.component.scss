@@ -16,6 +16,11 @@
 }
 
 .page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   position: relative;
   overflow: hidden;
   margin-bottom: 0;
@@ -24,6 +29,11 @@
   border-radius: 18px;
   background: var(--module-header-gradient);
   color: #fff;
+}
+
+.page-heading > div {
+  flex: 1 1 auto;
+  min-width: 220px;
 }
 
 .page-heading::before,
