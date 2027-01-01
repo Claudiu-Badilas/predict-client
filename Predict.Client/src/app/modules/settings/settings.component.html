@@ -1,22 +1,9 @@
 <p-top-bar />
 
 <main class="settings-page">
-  <header class="page-heading">
-    <span class="eyebrow">APP SETTINGS</span>
-    <h1>Settings</h1>
-    <p>Choose the Predict server this browser should use.</p>
-  </header>
-
   <section class="settings-card" aria-labelledby="api-settings-heading">
-    <div class="section-heading">
-      <div>
-        <h2 id="api-settings-heading">Predict API</h2>
-        <p>Enter the server address including its <code>/api/v1</code> path.</p>
-      </div>
-    </div>
-
     <form class="api-form" [formGroup]="form" (ngSubmit)="saveUrl()">
-      <label for="api-url">API base URL</label>
+      <label for="api-url">Predict API base URL</label>
       <div class="url-input-row">
         <input
           id="api-url"
@@ -29,15 +16,7 @@
         />
         <button class="primary-button" type="submit">Save URL</button>
       </div>
-      <p class="field-help" id="api-url-help">
-        Use the laptop's Wi-Fi address and API port. The value is stored only in
-        this browser on this device.
-      </p>
-      <p class="browser-note">
-        GitHub Pages is served over HTTPS. Some browsers block requests from it
-        to a local HTTP server, so a saved URL may still need an HTTPS endpoint
-        that your phone trusts.
-      </p>
+
       @if (error()) {
         <p class="error-message" role="alert">{{ error() }}</p>
       }
