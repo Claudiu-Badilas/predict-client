@@ -7,7 +7,7 @@ import {
   EncryptionService,
 } from 'src/app/core/services/encryption.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
-import { environment } from 'src/environments/environment';
+import { ApiConfigService } from 'src/app/core/services/api-config.service';
 import { RepaymentSchedule, RepaymentScheduleDto } from '../models/loan.model';
 
 export const LoanEncryptionKeyBase64 = 'LoanEncryptionKeyBase64';
@@ -18,13 +18,19 @@ export class LoanService {
     private readonly _httpClient: HttpClient,
     private readonly _encryptionService: EncryptionService,
     private readonly _serverStatus: ServerStatusService,
+    private readonly _apiConfig: ApiConfigService,
   ) {}
 
   getRepaymentSchedules(): Observable<RepaymentSchedule[]> {
     const localData$ = this.getRepaymentScheduleDtos();
-    const serverData$ = this._httpClient
-      .get<RepaymentScheduleDto[]>(`${environment.apiBaseUrl}/loan/bcr`)
-      .pipe(tap(() => this._serverStatus.markReachable()));
+    const endpoint = this._apiConfig.endpoint('loan/bcr');
+    const serverData$ = endpoint
+      ? this._httpClient
+          .get<RepaymentScheduleDto[]>(endpoint)
+          .pipe(tap(() => this._serverStatus.markReachable()))
+      : throwError(
+          () => new Error('Set the Predict API URL in Settings first.'),
+        );
     const source$ = defer(() =>
       this._serverStatus.shouldUseServer()
         ? serverData$.pipe(

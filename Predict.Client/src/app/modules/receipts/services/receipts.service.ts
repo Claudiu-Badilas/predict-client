@@ -15,7 +15,7 @@ import {
   EncryptionService,
 } from 'src/app/core/services/encryption.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
-import { environment } from 'src/environments/environment';
+import { ApiConfigService } from 'src/app/core/services/api-config.service';
 import { LoanEncryptionKeyBase64 } from '../../loan/services/loan.service';
 import { ReceiptDomain } from '../models/receipts-domain.model';
 import { ReceiptDto } from '../models/receipts-dto.model';
@@ -26,15 +26,21 @@ export class ReceiptsService {
     private readonly _httpClient: HttpClient,
     private readonly _encryptionService: EncryptionService,
     private readonly _serverStatus: ServerStatusService,
+    private readonly _apiConfig: ApiConfigService,
   ) {}
 
   getReceipts(startDate: Date, endDate: Date): Observable<ReceiptDomain[]> {
     const localData$ = this.getReceiptDtos();
-    const serverData$ = this._httpClient
-      .get<ReceiptDto[]>(
-        `${environment.apiBaseUrl}/receipts?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
-      )
-      .pipe(tap(() => this._serverStatus.markReachable()));
+    const endpoint = this._apiConfig.endpoint('receipts');
+    const serverData$ = endpoint
+      ? this._httpClient
+          .get<ReceiptDto[]>(
+            `${endpoint}?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
+          )
+          .pipe(tap(() => this._serverStatus.markReachable()))
+      : throwError(
+          () => new Error('Set the Predict API URL in Settings first.'),
+        );
     const source$ = defer(() =>
       this._serverStatus.shouldUseServer()
         ? serverData$.pipe(

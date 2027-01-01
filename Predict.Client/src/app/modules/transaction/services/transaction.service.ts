@@ -4,8 +4,8 @@ import { defer, Observable, of, throwError } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { LocalStorageService } from 'src/app/core/services/local-storage.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
+import { ApiConfigService } from 'src/app/core/services/api-config.service';
 import { JsDateUtils } from 'src/app/shared/utils/js-date.utils';
-import { environment } from 'src/environments/environment';
 import {
   TransactionDomain,
   TransactionResponse,
@@ -31,6 +31,7 @@ export class TransactionService {
     private readonly httpClient: HttpClient,
     private readonly localStorage: LocalStorageService,
     private readonly serverStatus: ServerStatusService,
+    private readonly apiConfig: ApiConfigService,
   ) {}
 
   getTransactions(startDate: Date, endDate: Date): Observable<TransactionData> {
@@ -41,14 +42,17 @@ export class TransactionService {
     const cachedData = this.localStorage.getItem<
       TransactionResponse[] | TransactionsApiResponse
     >(TransactionService_STORAGE_KEY);
-    const request$ = this.httpClient
-      .get<TransactionResponse[]>(`${environment.apiBaseUrl}/transactions`)
-      .pipe(
-        tap((data) => {
-          this.serverStatus.markReachable();
-          this.localStorage.setItem(TransactionService_STORAGE_KEY, data);
-        }),
-      );
+    const endpoint = this.apiConfig.endpoint('transactions');
+    const request$ = endpoint
+      ? this.httpClient.get<TransactionResponse[]>(endpoint).pipe(
+          tap((data) => {
+            this.serverStatus.markReachable();
+            this.localStorage.setItem(TransactionService_STORAGE_KEY, data);
+          }),
+        )
+      : throwError(
+          () => new Error('Set the Predict API URL in Settings first.'),
+        );
     const source$: Observable<TransactionsApiResponse | TransactionResponse[]> =
       defer(() => {
         if (this.serverStatus.shouldUseServer()) {

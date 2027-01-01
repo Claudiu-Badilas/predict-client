@@ -44,6 +44,14 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'settings',
+    canActivate: [accessGuard],
+    loadChildren: () =>
+      import('./modules/settings/settings.routing').then(
+        (m) => m.settingsRoutes,
+      ),
+  },
+  {
     path: '**',
     redirectTo: 'loan/overview',
     pathMatch: 'full',

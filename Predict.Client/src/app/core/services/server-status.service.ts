@@ -8,18 +8,18 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, map, of, switchMap, tap, timeout, timer } from 'rxjs';
+import { ApiConfigService } from './api-config.service';
 import { ToastStore } from 'src/app/core/toast-notifications/toast.store';
 import { ToastType } from 'src/app/core/toast-notifications/models/toast-type.model';
-import { environment } from 'src/environments/environment';
 
-const HEALTH_ENDPOINT = `${environment.apiBaseUrl}/health`;
 const HEALTH_CHECK_INTERVAL_MS = 10_000;
-const HEALTH_CHECK_TIMEOUT_MS = 30_0000;
+const HEALTH_CHECK_TIMEOUT_MS = 30_000;
 
 @Injectable({ providedIn: 'root' })
 export class ServerStatusService {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly apiConfig = inject(ApiConfigService);
   private readonly toastStore = inject(ToastStore);
   private readonly reachable = signal(false);
   private readonly healthCheckCompleted = signal(false);
@@ -37,22 +37,7 @@ export class ServerStatusService {
 
     timer(0, HEALTH_CHECK_INTERVAL_MS)
       .pipe(
-        switchMap(() =>
-          this.http.get<void>(HEALTH_ENDPOINT).pipe(
-            timeout({ first: HEALTH_CHECK_TIMEOUT_MS }),
-            map(() => true),
-            catchError((error: unknown) => {
-              if (!this.healthFailureNotified) {
-                this.toastStore.show(
-                  this.getHealthErrorMessage(error),
-                  ToastType.Error,
-                );
-                this.healthFailureNotified = true;
-              }
-              return of(false);
-            }),
-          ),
-        ),
+        switchMap(() => this.checkHealth()),
         tap((isReachable) => {
           if (isReachable) this.healthFailureNotified = false;
           this.reachable.set(isReachable);
@@ -72,6 +57,39 @@ export class ServerStatusService {
   markUnreachable(): void {
     this.reachable.set(false);
     this.healthCheckCompleted.set(true);
+  }
+
+  checkHealthNow() {
+    return this.checkHealth().pipe(
+      tap((isReachable) => {
+        if (isReachable) this.healthFailureNotified = false;
+        this.reachable.set(isReachable);
+        this.healthCheckCompleted.set(true);
+      }),
+    );
+  }
+
+  private checkHealth() {
+    const healthEndpoint = this.apiConfig.endpoint('health');
+    if (!healthEndpoint) {
+      this.healthFailureNotified = false;
+      return of(false);
+    }
+
+    return this.http.get<void>(healthEndpoint).pipe(
+      timeout({ first: HEALTH_CHECK_TIMEOUT_MS }),
+      map(() => true),
+      catchError((error: unknown) => {
+        if (!this.healthFailureNotified) {
+          this.toastStore.show(
+            this.getHealthErrorMessage(error),
+            ToastType.Error,
+          );
+          this.healthFailureNotified = true;
+        }
+        return of(false);
+      }),
+    );
   }
 
   private getHealthErrorMessage(error: unknown): string {

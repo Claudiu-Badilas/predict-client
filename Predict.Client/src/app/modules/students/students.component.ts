@@ -169,6 +169,9 @@ export class StudentsComponent {
     if (error instanceof HttpErrorResponse && typeof error.error === 'string') {
       return error.error;
     }
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
     return fallback;
   }
 }

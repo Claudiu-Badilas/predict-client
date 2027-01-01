@@ -50,6 +50,7 @@ export class TopBarComponent {
     { label: 'Transac.', icon: 'wallet', url: '/transactions' },
     { label: 'Receipts', icon: 'receipt', url: '/receipts' },
     { label: 'Students', icon: 'students', url: '/students' },
+    { label: 'Settings', icon: 'settings', url: '/settings' },
   ];
 
   readonly isMenuOpen = signal(false);
