@@ -14,7 +14,7 @@ import { environment } from 'src/environments/environment';
 
 const HEALTH_ENDPOINT = `${environment.apiBaseUrl}/health`;
 const HEALTH_CHECK_INTERVAL_MS = 10_000;
-const HEALTH_CHECK_TIMEOUT_MS = 5_000;
+const HEALTH_CHECK_TIMEOUT_MS = 30_0000;
 
 @Injectable({ providedIn: 'root' })
 export class ServerStatusService {
