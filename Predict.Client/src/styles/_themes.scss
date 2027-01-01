@@ -1,8 +1,6 @@
 :root,
 [data-theme='light'],
 [data-theme='comfort'] {
-  --snow-opacity: 0.9;
-  --snow-color: #7894a3;
   color-scheme: light;
 
   --theme-background: #ffffff;
@@ -57,8 +55,6 @@
 }
 
 [data-theme='comfort'] {
-  --snow-opacity: 0.35;
-  --snow-color: #796c58;
   color-scheme: light;
 
   --theme-background: #f5f1e8;
@@ -104,8 +100,6 @@
 
 [data-theme='dim'] {
   // Dark palette
-  --snow-opacity: 0.42;
-  --snow-color: #b1bac4;
   color-scheme: dark;
 
   --theme-background: #0d1117;
@@ -150,8 +144,6 @@
 }
 
 [data-theme='dark'] {
-  --snow-opacity: 0.78;
-  --snow-color: #ffffff;
   color-scheme: dark;
 
   --theme-background: #00141e;
