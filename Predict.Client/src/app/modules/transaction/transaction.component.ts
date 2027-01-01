@@ -89,7 +89,6 @@ export class TransactionComponent {
 
   constructor() {
     this.transactionsStore.loadTransactions();
-    this.receiptsStore.loadReceipts();
   }
 
   openStorageSettings(): void {
