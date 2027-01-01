@@ -111,7 +111,7 @@ describe('ReceiptsDetailedComponent', () => {
         queryParamMap.next(
           convertToParamMap({ period: 'custom', from: '2025-02-31' }),
         );
-        expect(component.period()).toBe('three-months');
+        expect(component.period()).toBe('six-months');
       },
       [
         provideRouter([]),

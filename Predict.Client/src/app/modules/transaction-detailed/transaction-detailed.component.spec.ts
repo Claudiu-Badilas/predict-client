@@ -227,7 +227,7 @@ describe('TransactionDetailedComponent', () => {
         queryParamMap.next(
           convertToParamMap({ from: '2025-02-31', to: '2025-03-20' }),
         );
-        expect(component.period()).toBe('three-months');
+        expect(component.period()).toBe('six-months');
         expect(component.selectedAccount()).toBe('main');
       },
       [

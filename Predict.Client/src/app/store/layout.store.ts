@@ -18,7 +18,6 @@ import { filter } from 'rxjs';
 
 export interface State {
   loading: boolean;
-  minimumVisibleMs: number;
   activeOperations: number;
 }
 
@@ -26,14 +25,12 @@ export const LayoutStore = signalStore(
   { providedIn: 'root' },
   withState<State>({
     loading: false,
-    minimumVisibleMs: 500,
     activeOperations: 0,
   }),
   withMethods((state) => ({
-    beginOperation(minimumVisibleMs = 500): void {
+    beginOperation(): void {
       patchState(state, {
         loading: true,
-        minimumVisibleMs,
         activeOperations: state.activeOperations() + 1,
       });
     },

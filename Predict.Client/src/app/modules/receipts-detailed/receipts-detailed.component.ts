@@ -80,7 +80,7 @@ export class ReceiptsDetailedComponent {
     this.today.getMonth(),
     this.today.getDate(),
   );
-  readonly period = signal<DashboardRange>('three-months');
+  readonly period = signal<DashboardRange>('six-months');
   readonly customStart = signal<Date | undefined>(undefined);
   readonly customEnd = signal<Date | null>(null);
   readonly selectedCurrency = signal('');
@@ -330,7 +330,7 @@ export class ReceiptsDetailedComponent {
     ) {
       this.period.set(value as DashboardRange);
     } else {
-      this.period.set('three-months');
+      this.period.set('six-months');
     }
   }
 

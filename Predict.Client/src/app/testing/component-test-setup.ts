@@ -221,7 +221,6 @@ function createProviders(): Provider[] {
   const toastStore = { toasts: signal([]), show: vi.fn(), dismiss: vi.fn() };
   const layoutStore = {
     loading: signal(false),
-    minimumVisibleMs: signal(0),
     beginOperation: vi.fn(),
     endOperation: vi.fn(),
   };

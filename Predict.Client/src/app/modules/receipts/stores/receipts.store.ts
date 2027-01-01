@@ -31,7 +31,7 @@ export interface State {
 
 const initialState: State = {
   receipts: [],
-  startDate: new Date('2019-01-01'),
+  startDate: new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1),
   endDate: new Date(),
   receiptsView: { searchTerm: '', viewMode: 'monthly' },
   loading: false,

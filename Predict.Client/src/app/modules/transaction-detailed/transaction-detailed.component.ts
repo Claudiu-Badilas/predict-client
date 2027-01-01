@@ -81,7 +81,7 @@ export class TransactionDetailedComponent {
     this.today.getMonth(),
     this.today.getDate(),
   );
-  readonly period = signal<DashboardRange>('three-months');
+  readonly period = signal<DashboardRange>('six-months');
   readonly customStart = signal<Date | undefined>(undefined);
   readonly customEnd = signal<Date | null>(null);
   readonly range = computed(() =>
@@ -354,7 +354,7 @@ export class TransactionDetailedComponent {
     } else {
       this.customStart.set(undefined);
       this.customEnd.set(null);
-      this.period.set('three-months');
+        this.period.set('six-months');
     }
   }
 

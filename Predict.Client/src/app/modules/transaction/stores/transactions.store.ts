@@ -22,7 +22,7 @@ export interface State {
 const initialState: State = {
   transactions: [],
   economii: [],
-  startDate: new Date('2017-01-01'),
+  startDate: new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1),
   endDate: new Date(),
   viewMode: 'monthly',
   loading: false,
