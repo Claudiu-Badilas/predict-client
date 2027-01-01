@@ -206,6 +206,7 @@ export function buildChart(
   now: Date,
   ignoreInternalTransfers = true,
   dailyWhenWeekly = false,
+  omitEmptyCurrentMonth = false,
 ): ChartBucket[] {
   const dates = (
     mode === 'cash-flow'
@@ -340,6 +341,7 @@ export function buildChart(
   return buckets
     .filter(
       (bucket) =>
+        !omitEmptyCurrentMonth ||
         interval !== 'Monthly' ||
         bucket.start.getFullYear() !== now.getFullYear() ||
         bucket.start.getMonth() !== now.getMonth() ||

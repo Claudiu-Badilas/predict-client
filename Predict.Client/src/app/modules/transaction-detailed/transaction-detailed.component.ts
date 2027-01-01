@@ -240,6 +240,7 @@ export class TransactionDetailedComponent {
           this.today,
           false,
           true,
+          true,
         ),
   );
   readonly chartInterval = computed(() => {
