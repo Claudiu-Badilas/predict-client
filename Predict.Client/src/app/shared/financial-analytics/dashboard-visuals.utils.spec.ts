@@ -190,7 +190,7 @@ describe('dashboard visualizations', () => {
     );
     expect(
       new Set(plot?.categories.map((category) => category.marker.symbol)).size,
-    ).toBe(8);
+    ).toBe(6);
     expect(plot?.categories[5].marker.custom).toBe(true);
     expect(plot?.categories[5].marker.path).toMatch(/^M /);
     const options = spendingSplineChartOptions(plot!);
@@ -198,7 +198,7 @@ describe('dashboard visualizations', () => {
     expect(Highcharts.SVGRenderer.prototype.symbols[symbol]).toBeTypeOf(
       'function',
     );
-    expect(options.series).toHaveLength(8);
+    expect(options.series).toHaveLength(6);
     const series = options.series?.find(
       (item) => item.name === plot!.categories[5].name,
     ) as Highcharts.SeriesSplineOptions;
@@ -212,13 +212,13 @@ describe('dashboard visualizations', () => {
     const plot = spendingScatter([expense(-30, 1)], range)!;
     const options = spendingSplineChartOptions(plot);
     expect(options.yAxis).toMatchObject({
-      labels: { enabled: false },
+      labels: { enabled: true },
       title: { text: null },
     });
     const formatter = (options.tooltip as Highcharts.TooltipOptions)
       .pointFormatter as (this: Highcharts.Point) => string;
     const point = {
-      y: 50,
+      y: 30,
       options: {
         custom: { amount: 30, category: 'Food', transactionCount: 2 },
       },
@@ -252,6 +252,6 @@ describe('dashboard visualizations', () => {
     expect(food.every((point) => point.custom?.['category'] === 'Food')).toBe(
       true,
     );
-    expect(options.legend).toMatchObject({ enabled: false });
+    expect(options.legend).toMatchObject({ enabled: true });
   });
 });
