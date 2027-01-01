@@ -198,7 +198,13 @@ export class ReceiptsDetailedComponent {
       range,
       this.receipts().map((receipt) => receipt.date),
     );
-    return interval === 'Monthly' && range.start
+    const now = this.today;
+    const hasCurrentMonthData = this.chartReceipts().some(
+      (receipt) =>
+        receipt.date?.getFullYear() === now.getFullYear() &&
+        receipt.date?.getMonth() === now.getMonth(),
+    );
+    return interval === 'Monthly' && range.start && !hasCurrentMonthData
       ? {
           ...range,
           start: new Date(range.start.getFullYear(), range.start.getMonth() - 1, 1),

@@ -271,7 +271,12 @@ export class TransactionDetailedComponent {
       range,
       this.transactions().map(transactionDate),
     );
-    return interval === 'Monthly' && range.start
+    const now = this.today;
+    const hasCurrentMonthData = this.chartTransactions().some((transaction) => {
+      const date = transactionDate(transaction);
+      return date?.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+    });
+    return interval === 'Monthly' && range.start && !hasCurrentMonthData
       ? {
           ...range,
           start: new Date(range.start.getFullYear(), range.start.getMonth() - 1, 1),
