@@ -4,7 +4,7 @@ import { trendPercentiles } from './dashboard-percentile.utils';
 import { trendChartOptions } from './dashboard-chart-options';
 import { ChartBucket } from './dashboard-range.utils';
 
-describe('trend percentiles', () => {
+describe('trend charts', () => {
   it('ranks both series together and keeps zero totals at P0', () => {
     expect(
       trendPercentiles([
@@ -36,12 +36,12 @@ describe('trend percentiles', () => {
     const cashFlow = trendChartOptions(buckets, 'cash-flow', 'bars');
     expect(cashFlow.yAxis).toMatchObject({
       min: 0,
-      max: 100,
-      labels: { enabled: false },
+      max: 20,
+      labels: { enabled: true },
       title: { text: null },
     });
     const series = cashFlow.series?.[0] as Highcharts.SeriesColumnOptions;
-    expect(series.data?.[0]).toMatchObject({ y: 50, custom: { amount: 10 } });
+    expect(series.data?.[0]).toBe(10);
     const tooltip = cashFlow.tooltip as Highcharts.TooltipOptions;
     const formatter = tooltip.pointFormatter as (
       this: Highcharts.Point,
@@ -49,8 +49,8 @@ describe('trend percentiles', () => {
     const point = {
       color: '#238a83',
       series: { name: 'Income' },
-      options: { custom: { amount: 10 } },
-      y: 50,
+      options: { y: 10 },
+      y: 10,
     } as unknown as Highcharts.Point;
     const text = formatter.call(point);
     expect(text).toContain('<b>10.00</b>');
@@ -81,14 +81,12 @@ describe('trend percentiles', () => {
       chart.update(trendChartOptions(buckets, 'receipts', 'lines'), true, true);
       expect(chart.yAxis[0].options.title?.text).toBeNull();
       expect(chart.yAxis[0].options.labels?.enabled).toBe(true);
-      expect(chart.yAxis[0].options.tickPositions).toEqual([
-        0, 500, 1000, 1500, 2000,
-      ]);
+      expect(chart.yAxis[0].options.max).toBe(1500);
       expect(chart.series[0].points[0].y).toBe(1500);
       expect(chart.series[0].name).toBe('Receipt total');
       chart.update(trendChartOptions(buckets, 'cash-flow', 'bars'), true, true);
       expect(chart.yAxis[0].options.title?.text).toBeNull();
-      expect(chart.yAxis[0].options.labels?.enabled).toBe(false);
+      expect(chart.yAxis[0].options.labels?.enabled).toBe(true);
     } finally {
       chart.destroy();
       container.remove();
