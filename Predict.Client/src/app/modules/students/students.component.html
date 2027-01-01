@@ -1,0 +1,139 @@
+<p-top-bar />
+
+<main class="students-page" tabindex="0">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">API FLOW CHECK</span>
+      <h1>Students</h1>
+      <p>
+        Create, read, update, and delete student records through Predict API.
+      </p>
+    </div>
+    <button
+      class="refresh-button"
+      type="button"
+      (click)="loadStudents()"
+      [disabled]="loading()"
+    >
+      Refresh
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+
+  <section class="student-form-card" aria-labelledby="student-form-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="student-form-heading">
+          {{ editingId() === null ? 'Add a student' : 'Edit student' }}
+        </h2>
+        <p>Names can be up to 150 characters. Age must be between 0 and 150.</p>
+      </div>
+      @if (editingId() !== null) {
+        <button class="text-button" type="button" (click)="cancelEdit()">
+          Cancel edit
+        </button>
+      }
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label class="field">
+        <span>Name</span>
+        <input
+          formControlName="name"
+          type="text"
+          maxlength="150"
+          autocomplete="name"
+          placeholder="Student name"
+        />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field-error"
+            >Enter a name of 1 to 150 characters.</small
+          >
+        }
+      </label>
+
+      <label class="field age-field">
+        <span>Age</span>
+        <input formControlName="age" type="number" min="0" max="150" step="1" />
+        @if (form.controls.age.touched && form.controls.age.invalid) {
+          <small class="field-error">Enter an age from 0 to 150.</small>
+        }
+      </label>
+
+      <button class="primary-button" type="submit" [disabled]="saving()">
+        {{
+          saving()
+            ? 'Saving…'
+            : editingId() === null
+              ? 'Add student'
+              : 'Save changes'
+        }}
+      </button>
+    </form>
+  </section>
+
+  <section class="student-list-card" aria-labelledby="student-list-heading">
+    <div class="section-heading list-heading">
+      <div>
+        <h2 id="student-list-heading">Student records</h2>
+        <p>
+          {{ students().length }}
+          {{ students().length === 1 ? 'record' : 'records' }}
+        </p>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p class="empty-state" aria-live="polite">Loading students…</p>
+    } @else if (students().length === 0) {
+      <p class="empty-state">
+        No students yet. Add one above to test the create operation.
+      </p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Age</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of students(); track student.id) {
+              <tr>
+                <td data-label="ID">{{ student.id }}</td>
+                <td data-label="Name">{{ student.name }}</td>
+                <td data-label="Age">{{ student.age }}</td>
+                <td class="row-actions" data-label="Actions">
+                  <button
+                    class="text-button"
+                    type="button"
+                    [disabled]="loadingStudentId() !== null"
+                    (click)="edit(student)"
+                  >
+                    {{
+                      loadingStudentId() === student.id ? 'Loading…' : 'Edit'
+                    }}
+                  </button>
+                  <button
+                    class="delete-button"
+                    type="button"
+                    [disabled]="deletingId() !== null"
+                    (click)="delete(student)"
+                  >
+                    {{ deletingId() === student.id ? 'Deleting…' : 'Delete' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

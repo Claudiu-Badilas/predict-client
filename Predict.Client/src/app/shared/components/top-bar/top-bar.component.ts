@@ -49,6 +49,7 @@ export class TopBarComponent {
     // { label: 'Goals', icon: 'calendar', url: '/daily-goals' },
     { label: 'Transac.', icon: 'wallet', url: '/transactions' },
     { label: 'Receipts', icon: 'receipt', url: '/receipts' },
+    { label: 'Students', icon: 'students', url: '/students' },
   ];
 
   readonly isMenuOpen = signal(false);

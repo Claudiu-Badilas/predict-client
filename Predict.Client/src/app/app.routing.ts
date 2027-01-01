@@ -36,6 +36,14 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'students',
+    canActivate: [accessGuard],
+    loadChildren: () =>
+      import('./modules/students/students.routing').then(
+        (m) => m.studentsRoutes,
+      ),
+  },
+  {
     path: '**',
     redirectTo: 'loan/overview',
     pathMatch: 'full',
