@@ -7,7 +7,16 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, map, of, switchMap, tap, timeout, timer } from 'rxjs';
+import {
+  catchError,
+  filter,
+  map,
+  of,
+  switchMap,
+  tap,
+  timeout,
+  timer,
+} from 'rxjs';
 import { ApiConfigService } from './api-config.service';
 import { ToastStore } from 'src/app/core/toast-notifications/toast.store';
 import { ToastType } from 'src/app/core/toast-notifications/models/toast-type.model';
@@ -37,6 +46,7 @@ export class ServerStatusService {
 
     timer(0, HEALTH_CHECK_INTERVAL_MS)
       .pipe(
+        filter(() => this.apiConfig.apiBaseUrl() !== null),
         switchMap(() => this.checkHealth()),
         tap((isReachable) => {
           if (isReachable) this.healthFailureNotified = false;
@@ -55,6 +65,7 @@ export class ServerStatusService {
   }
 
   markUnreachable(): void {
+    this.healthFailureNotified = false;
     this.reachable.set(false);
     this.healthCheckCompleted.set(true);
   }

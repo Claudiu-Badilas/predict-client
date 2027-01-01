@@ -69,12 +69,12 @@
         <span>Currently saved</span>
         <code>{{ savedApiUrl() }}</code>
         <button class="text-button" type="button" (click)="clearUrl()">
-          Clear saved URL
+          Clear API URL
         </button>
       </div>
     } @else {
       <p class="setup-note" role="status">
-        No API URL is saved yet. Save one to connect this browser to Predict.
+        No API URL is saved. Health checks are paused until you save one.
       </p>
     }
   </section>

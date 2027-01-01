@@ -11,6 +11,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { AccessService } from 'src/app/core/access/access.service';
+import { ApiConfigService } from 'src/app/core/services/api-config.service';
 import { ThemeService } from 'src/app/core/services/theme.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { PlatformToggleComponent } from '../platform-toggle/platform-toggle.component';
@@ -28,9 +29,17 @@ export class TopBarComponent {
 
   private readonly themeService = inject(ThemeService);
   private readonly serverStatusService = inject(ServerStatusService);
+  private readonly apiConfigService = inject(ApiConfigService);
   private readonly accessService = inject(AccessService);
   private readonly router = inject(Router);
   readonly serverIsReachable = this.serverStatusService.isReachable;
+  readonly apiIsConfigured = computed(
+    () => this.apiConfigService.apiBaseUrl() !== null,
+  );
+  readonly serverStatusLabel = computed(() => {
+    if (!this.apiIsConfigured()) return 'API URL not configured';
+    return this.serverIsReachable() ? 'Server reachable' : 'Server unreachable';
+  });
   readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),

@@ -5,13 +5,12 @@
         <img src="assets/icons/logo.svg" alt="Predict" />
         <span
           class="brand__status-aura"
-          [class.brand__status-aura--reachable]="serverIsReachable()"
-          [attr.aria-label]="
-            serverIsReachable() ? 'Server reachable' : 'Server unreachable'
+          [class.brand__status-aura--reachable]="
+            apiIsConfigured() && serverIsReachable()
           "
-          [title]="
-            serverIsReachable() ? 'Server reachable' : 'Server unreachable'
-          "
+          [class.brand__status-aura--unconfigured]="!apiIsConfigured()"
+          [attr.aria-label]="serverStatusLabel()"
+          [title]="serverStatusLabel()"
           role="img"
         ></span>
       </span>

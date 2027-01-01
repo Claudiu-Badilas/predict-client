@@ -439,6 +439,23 @@
   );
 }
 
+.brand__status-aura--unconfigured {
+  background:
+    radial-gradient(
+      circle,
+      transparent 55%,
+      rgb(30 64 175 / 42%) 64%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle,
+      transparent 48%,
+      rgb(59 130 246 / 38%) 66%,
+      rgb(59 130 246 / 12%) 82%,
+      transparent 100%
+    );
+}
+
 .filter-panel__close-btn:active {
   transform: scale(0.95);
 }
