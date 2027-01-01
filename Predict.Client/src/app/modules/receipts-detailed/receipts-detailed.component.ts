@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap } from '@angular/router';
-import { catchError, defer, map, of, startWith } from 'rxjs';
+import { catchError, defer, finalize, map, of, startWith } from 'rxjs';
 import { ReceiptViewToggleComponent } from '../receipts/components/receipt-view-toggle/receipt-view-toggle.component';
 import { ReceiptDomain } from '../receipts/models/receipts-domain.model';
 import { ReceiptsService } from '../receipts/services/receipts.service';
@@ -19,6 +19,7 @@ import { HighchartWrapperComponent } from '../../shared/components/highcharts-wr
 import { PlatformToggleComponent } from '../../shared/components/platform-toggle/platform-toggle.component';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 import { dateFromQuery } from '../../shared/financial-analytics/dashboard-date-query.utils';
+import { LayoutStore } from '../../store/layout.store';
 import {
   buildChart,
   chartInterval,
@@ -70,6 +71,7 @@ const presets: { value: DashboardRange; label: string }[] = [
 })
 export class ReceiptsDetailedComponent {
   private readonly service = inject(ReceiptsService);
+  private readonly layoutStore = inject(LayoutStore);
   private readonly route = inject(ActivatedRoute);
   private readonly today = new Date();
   readonly minimumDate = new Date(1900, 0, 1);
@@ -96,11 +98,15 @@ export class ReceiptsDetailedComponent {
     },
   ];
   readonly load = toSignal(
-    defer(() => this.service.getReceipts(this.minimumDate, this.today)).pipe(
-      map((data): ReceiptLoad => ({ status: 'ready', data })),
-      catchError(() => of<ReceiptLoad>({ status: 'error', data: [] })),
-      startWith<ReceiptLoad>({ status: 'loading', data: [] }),
-    ),
+    defer(() => {
+      this.layoutStore.beginOperation();
+      return this.service.getReceipts(this.minimumDate, this.today).pipe(
+        map((data): ReceiptLoad => ({ status: 'ready', data })),
+        catchError(() => of<ReceiptLoad>({ status: 'error', data: [] })),
+        startWith<ReceiptLoad>({ status: 'loading', data: [] }),
+        finalize(() => this.layoutStore.endOperation()),
+      );
+    }),
     { initialValue: { status: 'loading', data: [] } as ReceiptLoad },
   );
   readonly range = computed(() =>
@@ -210,10 +216,17 @@ export class ReceiptsDetailedComponent {
       'twelve-months',
       'twenty-four-months',
     ].includes(this.period());
-    return interval === 'Monthly' && range.start && isRollingPeriod && !hasCurrentMonthData
+    return interval === 'Monthly' &&
+      range.start &&
+      isRollingPeriod &&
+      !hasCurrentMonthData
       ? {
           ...range,
-          start: new Date(range.start.getFullYear(), range.start.getMonth() - 1, 1),
+          start: new Date(
+            range.start.getFullYear(),
+            range.start.getMonth() - 1,
+            1,
+          ),
         }
       : range;
   });

@@ -47,9 +47,6 @@
 
   <div class="module-scroll">
     @switch (load().status) {
-      @case ('loading') {
-        <p class="notice" role="status">Loading receipts…</p>
-      }
       @case ('error') {
         <p class="notice" role="alert">
           Receipts could not be loaded. Reopen this page to try again.
