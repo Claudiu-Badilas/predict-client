@@ -1,10 +1,20 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { catchError, from, map, mergeMap, Observable } from 'rxjs';
+import {
+  catchError,
+  defer,
+  from,
+  map,
+  mergeMap,
+  Observable,
+  tap,
+  throwError,
+} from 'rxjs';
 import {
   EncryptedData,
   EncryptionService,
 } from 'src/app/core/services/encryption.service';
+import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { LoanEncryptionKeyBase64 } from '../../loan/services/loan.service';
 import { ReceiptDomain } from '../models/receipts-domain.model';
 import { ReceiptDto } from '../models/receipts-dto.model';
@@ -14,36 +24,42 @@ export class ReceiptsService {
   constructor(
     private readonly _httpClient: HttpClient,
     private readonly _encryptionService: EncryptionService,
+    private readonly _serverStatus: ServerStatusService,
   ) {}
 
   getReceipts(startDate: Date, endDate: Date): Observable<ReceiptDomain[]> {
-    return this.getReceiptDtos().pipe(
-      map((dtos) => dtos.map((dto) => new ReceiptDomain(dto))),
-      catchError((error: Error) => {
-        console.error(
-          'Could not load data; falling back to the loan API.',
-          error.message,
-        );
-        return this._httpClient
-          .get<ReceiptDto[]>(
-            `https://localhost:8080/api/v1/receipts?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
+    const localData$ = this.getReceiptDtos();
+    const serverData$ = this._httpClient
+      .get<ReceiptDto[]>(
+        `https://localhost:8080/api/v1/receipts?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
+      )
+      .pipe(tap(() => this._serverStatus.markReachable()));
+    const source$ = defer(() =>
+      this._serverStatus.shouldUseServer()
+        ? serverData$.pipe(
+            catchError((error: Error) => {
+              this._serverStatus.markUnreachable();
+              console.warn(
+                'Receipts API unavailable; using local data.',
+                error.message,
+              );
+              return localData$;
+            }),
           )
-          .pipe(
-            mergeMap((dtos) =>
-              from(
-                this._encryptionService.encode<ReceiptDto>(
-                  dtos,
-                  LoanEncryptionKeyBase64,
-                ),
-              ).pipe(
-                map((encoded) => {
-                  // console.warn(JSON.stringify(encoded));
-                  return dtos.map((dto) => new ReceiptDomain(dto));
+        : localData$.pipe(
+            catchError(() =>
+              serverData$.pipe(
+                catchError((error: unknown) => {
+                  this._serverStatus.markUnreachable();
+                  return throwError(() => error);
                 }),
               ),
             ),
-          );
-      }),
+          ),
+    );
+
+    return source$.pipe(
+      map((dtos) => dtos.map((dto) => new ReceiptDomain(dto))),
     );
   }
 

@@ -1,5 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, map, of, switchMap, tap, timeout, timer } from 'rxjs';
 
@@ -12,9 +18,13 @@ export class ServerStatusService {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reachable = signal(false);
+  private readonly healthCheckCompleted = signal(false);
   private monitoringStarted = false;
 
   readonly isReachable = this.reachable.asReadonly();
+  readonly shouldUseServer = computed(
+    () => !this.healthCheckCompleted() || this.reachable(),
+  );
 
   startMonitoring(): void {
     if (this.monitoringStarted) return;
@@ -29,9 +39,22 @@ export class ServerStatusService {
             catchError(() => of(false)),
           ),
         ),
-        tap((isReachable) => this.reachable.set(isReachable)),
+        tap((isReachable) => {
+          this.reachable.set(isReachable);
+          this.healthCheckCompleted.set(true);
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+  }
+
+  markReachable(): void {
+    this.reachable.set(true);
+    this.healthCheckCompleted.set(true);
+  }
+
+  markUnreachable(): void {
+    this.reachable.set(false);
+    this.healthCheckCompleted.set(true);
   }
 }

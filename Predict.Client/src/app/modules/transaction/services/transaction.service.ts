@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { defer, Observable, of, throwError } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 import { LocalStorageService } from 'src/app/core/services/local-storage.service';
+import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { JsDateUtils } from 'src/app/shared/utils/js-date.utils';
 import {
   TransactionDomain,
@@ -28,6 +29,7 @@ export class TransactionService {
   constructor(
     private readonly httpClient: HttpClient,
     private readonly localStorage: LocalStorageService,
+    private readonly serverStatus: ServerStatusService,
   ) {}
 
   getTransactions(startDate: Date, endDate: Date): Observable<TransactionData> {
@@ -38,18 +40,34 @@ export class TransactionService {
     const cachedData = this.localStorage.getItem<
       TransactionResponse[] | TransactionsApiResponse
     >(TransactionService_STORAGE_KEY);
+    const request$ = this.httpClient
+      .get<TransactionResponse[]>('https://localhost:8080/api/v1/transactions')
+      .pipe(
+        tap((data) => {
+          this.serverStatus.markReachable();
+          this.localStorage.setItem(TransactionService_STORAGE_KEY, data);
+        }),
+      );
     const source$: Observable<TransactionsApiResponse | TransactionResponse[]> =
-      cachedData
-        ? of(cachedData)
-        : this.httpClient
-            .get<TransactionResponse[]>(
-              'https://localhost:8080/api/v1/transactions',
-            )
-            .pipe(
-              tap((data) =>
-                this.localStorage.setItem(TransactionService_STORAGE_KEY, data),
-              ),
-            );
+      defer(() => {
+        if (this.serverStatus.shouldUseServer()) {
+          return request$.pipe(
+            catchError((error: unknown) => {
+              this.serverStatus.markUnreachable();
+              return cachedData ? of(cachedData) : throwError(() => error);
+            }),
+          );
+        }
+
+        if (cachedData) return of(cachedData);
+
+        return request$.pipe(
+          catchError((error: unknown) => {
+            this.serverStatus.markUnreachable();
+            return throwError(() => error);
+          }),
+        );
+      });
 
     return source$.pipe(
       map((data) => {

@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { from, Observable } from 'rxjs';
-import { catchError, map, mergeMap } from 'rxjs/operators';
+import { defer, from, Observable, throwError } from 'rxjs';
+import { catchError, map, mergeMap, tap } from 'rxjs/operators';
 import {
   EncryptedData,
   EncryptionService,
 } from 'src/app/core/services/encryption.service';
+import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { RepaymentSchedule, RepaymentScheduleDto } from '../models/loan.model';
 
 export const LoanEncryptionKeyBase64 = 'LoanEncryptionKeyBase64';
@@ -15,34 +16,40 @@ export class LoanService {
   constructor(
     private readonly _httpClient: HttpClient,
     private readonly _encryptionService: EncryptionService,
+    private readonly _serverStatus: ServerStatusService,
   ) {}
 
   getRepaymentSchedules(): Observable<RepaymentSchedule[]> {
-    return this.getRepaymentScheduleDtos().pipe(
-      map((dtos) => dtos.map((dto) => new RepaymentSchedule(dto))),
-      catchError((error: Error) => {
-        console.error(
-          'Could not load data; falling back to the loan API.',
-          error.message,
-        );
-        return this._httpClient
-          .get<RepaymentScheduleDto[]>('https://localhost:8080/api/v1/loan/bcr')
-          .pipe(
-            mergeMap((dtos) =>
-              from(
-                this._encryptionService.encode<RepaymentScheduleDto>(
-                  dtos,
-                  LoanEncryptionKeyBase64,
-                ),
-              ).pipe(
-                map((encoded) => {
-                  // console.warn('🚀 ~ encoded', JSON.stringify(encoded));
-                  return dtos.map((dto) => new RepaymentSchedule(dto));
+    const localData$ = this.getRepaymentScheduleDtos();
+    const serverData$ = this._httpClient
+      .get<RepaymentScheduleDto[]>('https://localhost:8080/api/v1/loan/bcr')
+      .pipe(tap(() => this._serverStatus.markReachable()));
+    const source$ = defer(() =>
+      this._serverStatus.shouldUseServer()
+        ? serverData$.pipe(
+            catchError((error: Error) => {
+              this._serverStatus.markUnreachable();
+              console.warn(
+                'Loan API unavailable; using local data.',
+                error.message,
+              );
+              return localData$;
+            }),
+          )
+        : localData$.pipe(
+            catchError(() =>
+              serverData$.pipe(
+                catchError((error: unknown) => {
+                  this._serverStatus.markUnreachable();
+                  return throwError(() => error);
                 }),
               ),
             ),
-          );
-      }),
+          ),
+    );
+
+    return source$.pipe(
+      map((dtos) => dtos.map((dto) => new RepaymentSchedule(dto))),
     );
   }
 
