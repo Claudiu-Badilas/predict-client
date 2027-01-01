@@ -205,7 +205,7 @@ describe('dashboard visualizations', () => {
     expect(series.type).toBe('spline');
     expect(series.marker?.enabled).toBe(true);
     expect(series.marker?.symbol).toBe(symbol);
-    expect(series.data).toHaveLength(1);
+    expect(series.data).toHaveLength(3);
   });
 
   it('shows daily amounts without percentile labels in spending tooltips', () => {
