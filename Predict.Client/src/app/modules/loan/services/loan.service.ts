@@ -7,6 +7,7 @@ import {
   EncryptionService,
 } from 'src/app/core/services/encryption.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
+import { environment } from 'src/environments/environment';
 import { RepaymentSchedule, RepaymentScheduleDto } from '../models/loan.model';
 
 export const LoanEncryptionKeyBase64 = 'LoanEncryptionKeyBase64';
@@ -22,7 +23,7 @@ export class LoanService {
   getRepaymentSchedules(): Observable<RepaymentSchedule[]> {
     const localData$ = this.getRepaymentScheduleDtos();
     const serverData$ = this._httpClient
-      .get<RepaymentScheduleDto[]>('https://localhost:8080/api/v1/loan/bcr')
+      .get<RepaymentScheduleDto[]>(`${environment.apiBaseUrl}/loan/bcr`)
       .pipe(tap(() => this._serverStatus.markReachable()));
     const source$ = defer(() =>
       this._serverStatus.shouldUseServer()

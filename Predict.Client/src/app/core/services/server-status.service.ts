@@ -8,8 +8,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, map, of, switchMap, tap, timeout, timer } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
-const HEALTH_ENDPOINT = 'https://localhost:8080/api/v1/health';
+const HEALTH_ENDPOINT = `${environment.apiBaseUrl}/health`;
 const HEALTH_CHECK_INTERVAL_MS = 10_000;
 const HEALTH_CHECK_TIMEOUT_MS = 5_000;
 

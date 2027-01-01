@@ -5,6 +5,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { LocalStorageService } from 'src/app/core/services/local-storage.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { JsDateUtils } from 'src/app/shared/utils/js-date.utils';
+import { environment } from 'src/environments/environment';
 import {
   TransactionDomain,
   TransactionResponse,
@@ -41,7 +42,7 @@ export class TransactionService {
       TransactionResponse[] | TransactionsApiResponse
     >(TransactionService_STORAGE_KEY);
     const request$ = this.httpClient
-      .get<TransactionResponse[]>('https://localhost:8080/api/v1/transactions')
+      .get<TransactionResponse[]>(`${environment.apiBaseUrl}/transactions`)
       .pipe(
         tap((data) => {
           this.serverStatus.markReachable();

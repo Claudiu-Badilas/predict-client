@@ -15,6 +15,7 @@ import {
   EncryptionService,
 } from 'src/app/core/services/encryption.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
+import { environment } from 'src/environments/environment';
 import { LoanEncryptionKeyBase64 } from '../../loan/services/loan.service';
 import { ReceiptDomain } from '../models/receipts-domain.model';
 import { ReceiptDto } from '../models/receipts-dto.model';
@@ -31,7 +32,7 @@ export class ReceiptsService {
     const localData$ = this.getReceiptDtos();
     const serverData$ = this._httpClient
       .get<ReceiptDto[]>(
-        `https://localhost:8080/api/v1/receipts?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
+        `${environment.apiBaseUrl}/receipts?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
       )
       .pipe(tap(() => this._serverStatus.markReachable()));
     const source$ = defer(() =>
