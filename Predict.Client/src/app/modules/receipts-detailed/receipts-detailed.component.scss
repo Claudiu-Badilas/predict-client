@@ -231,20 +231,8 @@ td {
     margin-left: 2px;
   }
   :host ::ng-deep .toolbar .dropdown-label,
-  :host ::ng-deep .date-control .range-field label {
-    left: 3px;
-    padding-inline: 2px;
-    font-size: 10px;
-  }
   :host ::ng-deep .date-control .pickers {
     gap: 4px;
-  }
-  :host ::ng-deep .date-control .date-input {
-    padding-inline: 2px;
-    font-size: 11px;
-  }
-  :host ::ng-deep .date-control .calendar-icon {
-    display: none;
   }
   :host ::ng-deep .date-control .calendar {
     right: 0;

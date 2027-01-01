@@ -42,12 +42,15 @@
 }
 
 .dropdown-toggle-btn {
-  height: 40px;
+  height: 44px;
   background: var(--theme-surface);
-  border: 1px solid var(--theme-border);
-  border-radius: 5px;
+  border: 1px solid var(--theme-border-strong);
+  border-radius: 10px;
   padding: 0 16px;
   color: var(--theme-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--theme-shadow);
   transition: all 0.2s ease;
   cursor: pointer;
   position: relative;
@@ -297,7 +300,6 @@
 
   .dropdown-toggle-btn {
     height: 44px;
-    font-size: 15px;
   }
 }
 

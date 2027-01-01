@@ -1,5 +1,6 @@
 .pickers {
-  gap: 10px;
+  align-items: flex-end;
+  gap: 12px;
 }
 .range-field {
   position: relative;
@@ -14,23 +15,43 @@
   top: 0;
   left: 10px;
   z-index: 1;
-  padding: 0 5px;
+  padding: 0 6px;
   background: var(--theme-surface);
   color: var(--theme-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
   line-height: 16px;
   white-space: nowrap;
 }
-:host ::ng-deep .range-field--labelled .date-input {
+:host ::ng-deep .range-field .datepicker {
+  --date-icon-size: 16px;
+  --date-icon-inset: 10px;
+  --date-text-inset: 12px;
+}
+:host ::ng-deep .range-field .date-input {
+  height: 44px;
+  padding: 8px 36px 8px 12px;
+  border: 1px solid var(--theme-border-strong);
   border-radius: 10px;
+  background-color: var(--theme-surface);
+  box-shadow: var(--theme-shadow);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+}
+:host ::ng-deep .range-field .date-input:hover {
+  border-color: var(--theme-accent);
+}
+:host ::ng-deep .range-field .date-input:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 768px) {
   .pickers {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: 10px;
   }
 
   .pickers date-picker {
@@ -40,6 +61,11 @@
 
 @media (max-width: 380px) {
   .pickers {
-    gap: 4px;
+    gap: 8px;
+  }
+
+  :host ::ng-deep .range-field .date-input {
+    padding-inline: 8px 30px;
+    font-size: 0.78rem;
   }
 }
