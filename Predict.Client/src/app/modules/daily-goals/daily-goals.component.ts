@@ -19,6 +19,7 @@ import { DailyGoalsService } from './daily-goals.service';
 
 interface CalendarDay {
   date: string;
+  visible: boolean;
   valid: boolean;
   weekday: number;
 }
@@ -29,6 +30,7 @@ interface MonthLabel {
 }
 
 const FIRST_DAY_OF_WEEK = 1;
+const MONTH_CONTEXT_DAYS = 10;
 
 @Component({
   selector: 'p-daily-goals',
@@ -259,12 +261,12 @@ export class DailyGoalsComponent {
           start.getMonth(),
           start.getDate() + week * 7 + weekday,
         );
-        const valid =
+        const visible =
           date >= range.from &&
           date <= range.to &&
-          date >= new Date(2027, 0, 1) &&
           (month !== null || date.getFullYear() === year);
-        return { date: this.dateKey(date), valid, weekday };
+        const valid = visible && date >= new Date(2027, 0, 1);
+        return { date: this.dateKey(date), visible, valid, weekday };
       }),
     );
   }
@@ -302,10 +304,14 @@ export class DailyGoalsComponent {
       return { from: new Date(year, 0, 1), to: new Date(year, 11, 31) };
     const monthStart = new Date(year, month - 1, 1);
     const monthEnd = new Date(year, month, 0);
+    const from = new Date(
+      year,
+      month - 1,
+      monthStart.getDate() - MONTH_CONTEXT_DAYS,
+    );
     const minimumDate = new Date(2027, 0, 1);
-    const from = new Date(year, month - 1, monthStart.getDate() - 15);
     if (from < minimumDate) from.setTime(minimumDate.getTime());
-    const to = new Date(year, month, monthEnd.getDate() + 15);
+    const to = new Date(year, month, monthStart.getDate() + MONTH_CONTEXT_DAYS);
     return { from, to };
   }
 

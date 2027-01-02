@@ -257,7 +257,7 @@ button:disabled {
 .calendar.month-view .day-cell.selected-month-day {
   box-shadow: inset 0 0 0 1.5px var(--theme-accent);
 }
-.day-cell.outside-year {
+.day-cell.outside-calendar-range {
   visibility: hidden;
 }
 .legend .day-cell {

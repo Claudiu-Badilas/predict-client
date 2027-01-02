@@ -130,7 +130,7 @@
                           <button
                             type="button"
                             class="day-cell"
-                            [class.outside-year]="!day.valid"
+                            [class.outside-calendar-range]="!day.visible"
                             [class.selected-month-day]="isSelectedMonth(day)"
                             [class.today]="
                               day.valid && day.date === todayDateKey
@@ -159,7 +159,7 @@
                             "
                             (click)="toggleDay(pattern, day)"
                           >
-                            @if (month() !== null && day.valid) {
+                            @if (month() !== null && day.visible) {
                               <span class="day-number">{{
                                 dayNumber(day)
                               }}</span>
