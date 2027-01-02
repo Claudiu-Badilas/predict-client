@@ -1,0 +1,204 @@
+<p-top-bar />
+
+<main class="manager-page" tabindex="0">
+  <div class="module-header">
+    <header class="page-heading">
+      <div>
+        <h1>Manage patterns</h1>
+        <p>
+          Set up the patterns you want to track and the states each one can use.
+        </p>
+      </div>
+      <a class="daily-goals-button" routerLink="/daily-goals">Daily patterns</a>
+    </header>
+  </div>
+
+  <div class="module-scroll">
+    @if (error()) {
+      <p class="error-message" role="alert">{{ error() }}</p>
+    }
+
+    <section class="create-card" aria-labelledby="create-heading">
+      <div>
+        <h2 id="create-heading">Create a pattern</h2>
+        <p>
+          New patterns start with Bad, Low, Good, Great, and Achieved. Customize
+          them below.
+        </p>
+      </div>
+      <form (submit)="$event.preventDefault(); addPattern()">
+        <label class="visually-hidden" for="pattern-name">Pattern name</label>
+        <input
+          id="pattern-name"
+          maxlength="100"
+          placeholder="e.g. Exercise, focus, sleep"
+          [value]="newPatternName()"
+          (input)="newPatternName.set($any($event.target).value)"
+        />
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="saving() || !newPatternName().trim()"
+        >
+          {{ saving() ? 'Creating…' : 'Create pattern' }}
+        </button>
+      </form>
+    </section>
+
+    @if (loading() && patterns().length === 0) {
+      <p class="empty-state" aria-live="polite">Loading patterns…</p>
+    } @else if (patterns().length === 0) {
+      <p class="empty-state">No patterns yet. Create one above to begin.</p>
+    } @else {
+      <div class="pattern-list">
+        @for (pattern of patterns(); track pattern.id) {
+          <section
+            class="pattern-card"
+            [attr.aria-labelledby]="'pattern-' + pattern.id"
+          >
+            <header class="pattern-heading">
+              <div>
+                @if (editingPatternId() === pattern.id) {
+                  <label
+                    class="visually-hidden"
+                    [for]="'edit-pattern-name-' + pattern.id"
+                    >Pattern name</label
+                  >
+                  <input
+                    class="pattern-name-input"
+                    [id]="'edit-pattern-name-' + pattern.id"
+                    maxlength="100"
+                    [value]="patternDraft()?.name ?? pattern.name"
+                    (input)="setDraftName($any($event.target).value)"
+                  />
+                } @else {
+                  <h2 [id]="'pattern-' + pattern.id">{{ pattern.name }}</h2>
+                }
+              </div>
+              <div class="pattern-actions">
+                @if (editingPatternId() === pattern.id) {
+                  <button
+                    class="primary-button"
+                    type="button"
+                    (click)="savePattern(pattern)"
+                    [disabled]="savingPatternId() === pattern.id"
+                  >
+                    {{ savingPatternId() === pattern.id ? 'Saving…' : 'Save' }}
+                  </button>
+                  <button
+                    class="quiet-button"
+                    type="button"
+                    (click)="cancelEdit()"
+                    [disabled]="savingPatternId() === pattern.id"
+                  >
+                    Cancel
+                  </button>
+                } @else {
+                  <button
+                    class="quiet-button"
+                    type="button"
+                    (click)="startEditing(pattern)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    class="quiet-button delete"
+                    type="button"
+                    (click)="deletePattern(pattern)"
+                  >
+                    Delete pattern
+                  </button>
+                }
+              </div>
+            </header>
+
+            <details
+              class="states-disclosure"
+              [open]="editingPatternId() === pattern.id"
+            >
+              <summary>
+                States
+                <span>{{
+                  editingPatternId() === pattern.id
+                    ? (patternDraft()?.states?.length ?? pattern.states.length)
+                    : pattern.states.length
+                }}</span>
+              </summary>
+              <div class="state-list">
+                @for (
+                  state of editingPatternId() === pattern.id
+                    ? (patternDraft()?.states ?? pattern.states)
+                    : pattern.states;
+                  track state.id
+                ) {
+                  <div class="state-row">
+                    <span class="state-order">{{ state.sortOrder + 1 }}</span>
+                    @if (editingPatternId() === pattern.id) {
+                      <label class="state-color-label"
+                        ><span class="visually-hidden"
+                          >{{ state.label }} color</span
+                        ><input
+                          type="color"
+                          [value]="state.color"
+                          (input)="
+                            setDraftStateColor(
+                              state.id,
+                              $any($event.target).value
+                            )
+                          "
+                      /></label>
+                      <label class="state-name-label"
+                        ><span class="visually-hidden">State label</span
+                        ><input
+                          type="text"
+                          maxlength="60"
+                          [value]="state.label"
+                          (input)="
+                            setDraftStateLabel(
+                              state.id,
+                              $any($event.target).value
+                            )
+                          "
+                      /></label>
+                      <button
+                        class="quiet-button delete"
+                        type="button"
+                        (click)="removeDraftState(state)"
+                      >
+                        Remove
+                      </button>
+                    } @else {
+                      <span
+                        class="state-color-swatch"
+                        [style.backgroundColor]="state.color"
+                        aria-hidden="true"
+                      ></span>
+                      <span class="state-name">{{ state.label }}</span>
+                    }
+                  </div>
+                } @empty {
+                  <p class="empty-state">
+                    This pattern has no states. Add one below to make days
+                    selectable.
+                  </p>
+                }
+              </div>
+
+              @if (editingPatternId() === pattern.id) {
+                <div class="add-state-form">
+                  <button
+                    class="quiet-button"
+                    type="button"
+                    (click)="addDraftState()"
+                  >
+                    + Add state
+                  </button>
+                </div>
+              }
+            </details>
+          </section>
+        }
+      </div>
+    }
+  </div>
+</main>
