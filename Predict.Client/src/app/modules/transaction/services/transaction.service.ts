@@ -55,6 +55,7 @@ export class TransactionService {
         );
     const source$: Observable<TransactionsApiResponse | TransactionResponse[]> =
       defer(() => {
+        if (this.apiConfig.useLocalData()) return of(cachedData ?? []);
         if (this.serverStatus.shouldUseServer()) {
           return request$.pipe(
             catchError((error: unknown) => {

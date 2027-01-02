@@ -1,60 +1,148 @@
 <p-top-bar />
 
 <main class="settings-page">
-  <section class="settings-card" aria-labelledby="api-settings-heading">
-    <form class="api-form" [formGroup]="form" (ngSubmit)="saveUrl()">
-      <label for="api-url">Predict API base URL</label>
-      <div class="url-input-row">
-        <input
-          id="api-url"
-          type="url"
-          inputmode="url"
-          autocomplete="url"
-          formControlName="apiUrl"
-          placeholder="http://192.168.1.25:8081/api/v1"
-          aria-describedby="api-url-help"
-        />
-        <button class="primary-button" type="submit">Save URL</button>
+  <div class="settings-layout">
+    <section
+      class="settings-card data-card"
+      [class.data-card--active]="useLocalData()"
+      aria-labelledby="local-data-heading"
+    >
+      <div class="card-heading">
+        <span class="card-icon" aria-hidden="true">◈</span>
+        <div>
+          <h2 id="local-data-heading">Data source</h2>
+          <p>Choose whether modules use the server or this device.</p>
+        </div>
       </div>
 
-      @if (error()) {
-        <p class="error-message" role="alert">{{ error() }}</p>
-      }
-    </form>
+      <div class="mode-choice">
+        <div class="mode-copy">
+          <strong>Use local data only</strong>
+          <p>
+            Pause the heartbeat check and API requests. Each module reads and
+            saves data in this browser.
+          </p>
+        </div>
+        <label class="switch" for="local-data-mode">
+          <span class="visually-hidden">Use local data only</span>
+          <input
+            id="local-data-mode"
+            type="checkbox"
+            role="switch"
+            [checked]="useLocalData()"
+            (change)="setLocalDataMode($any($event.target).checked)"
+          />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
 
-    <div class="connection-row">
-      <button
-        class="secondary-button"
-        type="button"
-        [disabled]="!savedApiUrl() || testingConnection()"
-        (click)="testConnection()"
+      <div
+        class="mode-status"
+        [class.mode-status--local]="useLocalData()"
+        role="status"
       >
-        {{ testingConnection() ? 'Testing…' : 'Test connection' }}
-      </button>
-      @if (connectionResult() === 'connected') {
-        <p class="connection-result connection-result--success" role="status">
-          Predict API is reachable.
-        </p>
-      } @else if (connectionResult() === 'failed') {
-        <p class="connection-result connection-result--error" role="status">
-          Could not reach Predict API. Check the URL, server, Wi-Fi, and browser
-          error toast.
-        </p>
-      }
-    </div>
-
-    @if (savedApiUrl()) {
-      <div class="saved-url">
-        <span>Currently saved</span>
-        <code>{{ savedApiUrl() }}</code>
-        <button class="text-button" type="button" (click)="clearUrl()">
-          Clear API URL
-        </button>
+        <span class="status-dot" aria-hidden="true"></span>
+        @if (useLocalData()) {
+          <div>
+            <strong>Using this device</strong
+            ><span
+              >Changes are saved locally and won’t sync to the server.</span
+            >
+          </div>
+        } @else if (savedApiUrl()) {
+          <div>
+            <strong>Server mode</strong
+            ><span>Modules can use the configured Predict API.</span>
+          </div>
+        } @else {
+          <div>
+            <strong>Server URL needed</strong
+            ><span>Enter an API URL below or turn on local data mode.</span>
+          </div>
+        }
       </div>
-    } @else {
-      <p class="setup-note" role="status">
-        No API URL is saved. Health checks are paused until you save one.
-      </p>
+    </section>
+
+    @if (!useLocalData()) {
+      <section
+        class="settings-card api-card"
+        aria-labelledby="api-settings-heading"
+      >
+        <div class="card-heading">
+          <span class="card-icon card-icon--server" aria-hidden="true">↗</span>
+          <div>
+            <h2 id="api-settings-heading">Predict API</h2>
+            <p>Set the server address used when local data mode is off.</p>
+          </div>
+        </div>
+
+        <form class="api-form" [formGroup]="form" (ngSubmit)="saveUrl()">
+          <label for="api-url">API base URL</label>
+          <div class="url-input-row">
+            <input
+              id="api-url"
+              type="url"
+              inputmode="url"
+              autocomplete="url"
+              formControlName="apiUrl"
+              placeholder="http://192.168.1.25:8081/api/v1"
+              aria-describedby="api-url-help"
+            />
+            <button class="primary-button" type="submit">Save URL</button>
+          </div>
+          <p id="api-url-help" class="field-help">
+            Use the full address ending in <code>/api/v1</code>.
+          </p>
+
+          @if (error()) {
+            <p class="error-message" role="alert">{{ error() }}</p>
+          }
+        </form>
+
+        <div class="api-actions">
+          <button
+            class="secondary-button"
+            type="button"
+            [disabled]="!savedApiUrl() || testingConnection() || useLocalData()"
+            (click)="testConnection()"
+          >
+            {{ testingConnection() ? 'Checking…' : 'Test connection' }}
+          </button>
+          @if (useLocalData()) {
+            <span class="inline-note"
+              >Turn off local data mode to test the server.</span
+            >
+          } @else if (connectionResult() === 'connected') {
+            <span
+              class="connection-result connection-result--success"
+              role="status"
+              ><i aria-hidden="true"></i>Connection successful</span
+            >
+          } @else if (connectionResult() === 'failed') {
+            <span
+              class="connection-result connection-result--error"
+              role="status"
+              ><i aria-hidden="true"></i>Could not reach the server</span
+            >
+          }
+        </div>
+
+        @if (savedApiUrl()) {
+          <div class="saved-url">
+            <div class="saved-url-copy">
+              <span>Saved on this device</span><code>{{ savedApiUrl() }}</code>
+            </div>
+            <button class="text-button" type="button" (click)="clearUrl()">
+              Remove URL
+            </button>
+          </div>
+        } @else {
+          <p class="setup-note">
+            No API URL is saved yet. Local data mode can be used without a
+            server.
+          </p>
+        }
+      </section>
     }
-  </section>
+  </div>
 </main>

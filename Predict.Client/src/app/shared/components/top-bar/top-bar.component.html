@@ -9,6 +9,7 @@
             apiIsConfigured() && serverIsReachable()
           "
           [class.brand__status-aura--unconfigured]="!apiIsConfigured()"
+          [class.brand__status-aura--local]="localDataMode()"
           [attr.aria-label]="serverStatusLabel()"
           [title]="serverStatusLabel()"
           role="img"

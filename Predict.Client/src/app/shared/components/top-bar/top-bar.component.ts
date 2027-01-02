@@ -32,11 +32,13 @@ export class TopBarComponent {
   private readonly apiConfigService = inject(ApiConfigService);
   private readonly accessService = inject(AccessService);
   private readonly router = inject(Router);
+  readonly localDataMode = this.apiConfigService.useLocalData;
   readonly serverIsReachable = this.serverStatusService.isReachable;
   readonly apiIsConfigured = computed(
     () => this.apiConfigService.apiBaseUrl() !== null,
   );
   readonly serverStatusLabel = computed(() => {
+    if (this.apiConfigService.useLocalData()) return 'Using local data';
     if (!this.apiIsConfigured()) return 'API URL not configured';
     return this.serverIsReachable() ? 'Server reachable' : 'Server unreachable';
   });

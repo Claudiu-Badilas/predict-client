@@ -35,6 +35,7 @@ export class SettingsComponent {
   });
   readonly apiUrl = this.form.controls.apiUrl;
   readonly savedApiUrl = this.apiConfig.apiBaseUrl;
+  readonly useLocalData = this.apiConfig.useLocalData;
   readonly error = signal<string | null>(null);
   readonly testingConnection = signal(false);
   readonly connectionResult = signal<'connected' | 'failed' | null>(null);
@@ -59,7 +60,7 @@ export class SettingsComponent {
   }
 
   testConnection(): void {
-    if (!this.savedApiUrl() || this.testingConnection()) return;
+    if (!this.savedApiUrl() || this.testingConnection() || this.useLocalData()) return;
 
     this.error.set(null);
     this.connectionResult.set(null);
@@ -73,6 +74,15 @@ export class SettingsComponent {
       .subscribe((isReachable) => {
         this.connectionResult.set(isReachable ? 'connected' : 'failed');
       });
+  }
+
+  setLocalDataMode(enabled: boolean): void {
+    this.apiConfig.setLocalDataMode(enabled);
+    this.connectionResult.set(null);
+    this.toastStore.show(
+      enabled ? 'Local data mode enabled. API checks and requests are paused.' : 'Local data mode disabled. API requests are enabled.',
+      ToastType.Info,
+    );
   }
 
   clearUrl(): void {

@@ -2,13 +2,21 @@ import { Injectable, inject, signal } from '@angular/core';
 import { LocalStorageService } from './local-storage.service';
 
 const API_BASE_URL_STORAGE_KEY = 'predict-api-base-url';
+const LOCAL_DATA_MODE_STORAGE_KEY = 'predict-local-data-mode';
 
 @Injectable({ providedIn: 'root' })
 export class ApiConfigService {
   private readonly storage = inject(LocalStorageService);
   private readonly configuredBaseUrl = signal(this.readStoredBaseUrl());
+  private readonly localDataMode = signal(this.readLocalDataMode());
 
   readonly apiBaseUrl = this.configuredBaseUrl.asReadonly();
+  readonly useLocalData = this.localDataMode.asReadonly();
+
+  setLocalDataMode(enabled: boolean): void {
+    this.storage.setItem(LOCAL_DATA_MODE_STORAGE_KEY, enabled);
+    this.localDataMode.set(enabled);
+  }
 
   endpoint(path: string): string | null {
     const baseUrl = this.configuredBaseUrl();
@@ -37,6 +45,10 @@ export class ApiConfigService {
     } catch {
       return null;
     }
+  }
+
+  private readLocalDataMode(): boolean {
+    return this.storage.getItem<boolean>(LOCAL_DATA_MODE_STORAGE_KEY) === true;
   }
 }
 

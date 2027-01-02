@@ -7,6 +7,7 @@ import {
   map,
   mergeMap,
   Observable,
+  of,
   tap,
   throwError,
 } from 'rxjs';
@@ -16,9 +17,12 @@ import {
 } from 'src/app/core/services/encryption.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import { ApiConfigService } from 'src/app/core/services/api-config.service';
+import { LocalStorageService } from 'src/app/core/services/local-storage.service';
 import { LoanEncryptionKeyBase64 } from '../../loan/services/loan.service';
 import { ReceiptDomain } from '../models/receipts-domain.model';
 import { ReceiptDto } from '../models/receipts-dto.model';
+
+const RECEIPTS_LOCAL_DATA_KEY = 'predict-local-receipts-data';
 
 @Injectable({ providedIn: 'root' })
 export class ReceiptsService {
@@ -27,6 +31,7 @@ export class ReceiptsService {
     private readonly _encryptionService: EncryptionService,
     private readonly _serverStatus: ServerStatusService,
     private readonly _apiConfig: ApiConfigService,
+    private readonly _localStorage: LocalStorageService,
   ) {}
 
   getReceipts(startDate: Date, endDate: Date): Observable<ReceiptDomain[]> {
@@ -37,12 +42,17 @@ export class ReceiptsService {
           .get<ReceiptDto[]>(
             `${endpoint}?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
           )
-          .pipe(tap(() => this._serverStatus.markReachable()))
+          .pipe(tap((data) => {
+            this._serverStatus.markReachable();
+            this._localStorage.setItem(RECEIPTS_LOCAL_DATA_KEY, data);
+          }))
       : throwError(
           () => new Error('Set the Predict API URL in Settings first.'),
         );
     const source$ = defer(() =>
-      this._serverStatus.shouldUseServer()
+      this._apiConfig.useLocalData()
+        ? localData$
+        : this._serverStatus.shouldUseServer()
         ? serverData$.pipe(
             catchError((error: Error) => {
               this._serverStatus.markUnreachable();
@@ -71,6 +81,8 @@ export class ReceiptsService {
   }
 
   private getReceiptDtos(): Observable<ReceiptDto[]> {
+    const cachedData = this._localStorage.getItem<ReceiptDto[]>(RECEIPTS_LOCAL_DATA_KEY);
+    if (cachedData) return of(cachedData);
     return this._httpClient
       .get<EncryptedData>('assets/data/receipts-data.txt')
       .pipe(
@@ -82,6 +94,7 @@ export class ReceiptsService {
             ),
           ),
         ),
+        tap((data) => this._localStorage.setItem(RECEIPTS_LOCAL_DATA_KEY, data)),
       );
   }
 }
