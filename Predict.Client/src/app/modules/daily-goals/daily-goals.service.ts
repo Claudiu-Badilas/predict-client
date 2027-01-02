@@ -1,8 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, of, tap, throwError } from 'rxjs';
+import { catchError, Observable, of, tap, throwError } from 'rxjs';
 import { ApiConfigService } from 'src/app/core/services/api-config.service';
 import { LocalStorageService } from 'src/app/core/services/local-storage.service';
+import { ServerStatusService } from 'src/app/core/services/server-status.service';
 import {
   ProductivityDayEntry,
   ProductivityPattern,
@@ -20,29 +22,36 @@ export class DailyGoalsService {
   private readonly http = inject(HttpClient);
   private readonly apiConfig = inject(ApiConfigService);
   private readonly storage = inject(LocalStorageService);
+  private readonly serverStatus = inject(ServerStatusService);
 
   getPatterns(): Observable<ProductivityPattern[]> {
-    if (this.apiConfig.useLocalData()) return of(this.readPatterns());
+    if (this.shouldUseLocalData()) return of(this.readPatterns());
     const url = this.apiConfig.endpoint('productivity/patterns');
     return url
-      ? this.http.get<ProductivityPattern[]>(url).pipe(tap((patterns) => this.writePatterns(patterns)))
+      ? this.http.get<ProductivityPattern[]>(url).pipe(
+          tap((patterns) => { this.serverStatus.markReachable(); this.writePatterns(patterns); }),
+          catchError((error: unknown) => this.useLocalOnConnectionFailure(error, () => of(this.readPatterns()))),
+        )
       : this.missingApi<ProductivityPattern[]>();
   }
 
   getDays(from: string, to: string): Observable<ProductivityDayEntry[]> {
-    if (this.apiConfig.useLocalData()) return of(this.readDays().filter((entry) => entry.date >= from && entry.date <= to));
+    if (this.shouldUseLocalData()) return of(this.readDays().filter((entry) => entry.date >= from && entry.date <= to));
     const url = this.apiConfig.endpoint(
       `productivity/days?from=${from}&to=${to}`,
     );
     return url
-      ? this.http.get<ProductivityDayEntry[]>(url).pipe(tap((entries) => this.mergeDays(entries, from, to)))
+      ? this.http.get<ProductivityDayEntry[]>(url).pipe(
+          tap((entries) => { this.serverStatus.markReachable(); this.mergeDays(entries, from, to); }),
+          catchError((error: unknown) => this.useLocalOnConnectionFailure(error, () => of(this.readDays().filter((entry) => entry.date >= from && entry.date <= to)))),
+        )
       : this.missingApi<ProductivityDayEntry[]>();
   }
 
   createPattern(
     request: ProductivityPatternRequest,
   ): Observable<ProductivityPattern> {
-    if (this.apiConfig.useLocalData()) {
+    if (this.shouldUseLocalData()) {
       const patterns = this.readPatterns();
       const id = this.nextId(patterns.map((pattern) => pattern.id));
       const pattern = {
@@ -65,7 +74,7 @@ export class DailyGoalsService {
     id: number,
     request: ProductivityPatternRequest,
   ): Observable<ProductivityPattern> {
-    if (this.apiConfig.useLocalData()) {
+    if (this.shouldUseLocalData()) {
       const pattern = this.readPatterns().find((item) => item.id === id);
       if (!pattern) return this.missingApi<ProductivityPattern>();
       const updated = { ...pattern, name: request.name.trim() };
@@ -82,7 +91,7 @@ export class DailyGoalsService {
     id: number,
     request: ProductivityPatternConfigurationRequest,
   ): Observable<ProductivityPattern> {
-    if (this.apiConfig.useLocalData()) {
+    if (this.shouldUseLocalData()) {
       const patterns = this.readPatterns();
       const pattern = patterns.find((item) => item.id === id);
       if (!pattern) return this.missingApi<ProductivityPattern>();
@@ -120,7 +129,7 @@ export class DailyGoalsService {
   }
 
   deletePattern(id: number): Observable<void> {
-    if (this.apiConfig.useLocalData()) {
+    if (this.shouldUseLocalData()) {
       this.writePatterns(this.readPatterns().filter((item) => item.id !== id));
       this.writeDays(this.readDays().filter((item) => item.patternId !== id));
       return of(void 0);
@@ -136,7 +145,7 @@ export class DailyGoalsService {
     patternId: number,
     request: ProductivityPatternStateRequest,
   ): Observable<ProductivityPatternState> {
-    if (this.apiConfig.useLocalData()) {
+    if (this.shouldUseLocalData()) {
       const patterns = this.readPatterns();
       const pattern = patterns.find((item) => item.id === patternId);
       if (!pattern) return this.missingApi<ProductivityPatternState>();
@@ -161,7 +170,7 @@ export class DailyGoalsService {
     stateId: number,
     request: ProductivityPatternStateRequest,
   ): Observable<ProductivityPatternState> {
-    if (this.apiConfig.useLocalData()) {
+    if (this.shouldUseLocalData()) {
       const patterns = this.readPatterns();
       const pattern = patterns.find((item) => item.id === patternId);
       const state = pattern?.states.find((item) => item.id === stateId);
@@ -183,7 +192,7 @@ export class DailyGoalsService {
   }
 
   deleteState(patternId: number, stateId: number): Observable<void> {
-    if (this.apiConfig.useLocalData()) {
+    if (this.shouldUseLocalData()) {
       this.writePatterns(this.readPatterns().map((pattern) => pattern.id === patternId ? { ...pattern, states: pattern.states.filter((state) => state.id !== stateId) } : pattern));
       this.writeDays(this.readDays().filter((entry) => entry.patternId !== patternId || entry.stateId !== stateId));
       return of(void 0);
@@ -202,30 +211,27 @@ export class DailyGoalsService {
     date: string,
     stateId: number,
   ): Observable<ProductivityDayEntry> {
-    if (this.apiConfig.useLocalData()) {
-      const state = this.readPatterns().find((item) => item.id === patternId)?.states.find((item) => item.id === stateId);
-      if (!state) return this.missingApi<ProductivityDayEntry>();
-      const entry: ProductivityDayEntry = { patternId, date, stateId, stateKey: state.stateKey, stateLabel: state.label, color: state.color };
-      this.writeDays([...this.readDays().filter((item) => item.patternId !== patternId || item.date !== date), entry]);
-      return of(entry);
-    }
+    if (this.shouldUseLocalData()) return this.setLocalDayState(patternId, date, stateId);
     const url = this.apiConfig.endpoint(
       `productivity/patterns/${patternId}/days/${date}`,
     );
     return url
-      ? this.http.put<ProductivityDayEntry>(url, { stateId }).pipe(tap((entry) => this.writeDays([...this.readDays().filter((item) => item.patternId !== patternId || item.date !== date), entry])))
+      ? this.http.put<ProductivityDayEntry>(url, { stateId }).pipe(
+          tap((entry) => { this.serverStatus.markReachable(); this.writeDays([...this.readDays().filter((item) => item.patternId !== patternId || item.date !== date), entry]); }),
+          catchError((error: unknown) => this.useLocalOnConnectionFailure(error, () => this.setLocalDayState(patternId, date, stateId))),
+        )
       : this.missingApi<ProductivityDayEntry>();
   }
 
   clearDayState(patternId: number, date: string): Observable<void> {
-    if (this.apiConfig.useLocalData()) {
-      this.writeDays(this.readDays().filter((item) => item.patternId !== patternId || item.date !== date));
-      return of(void 0);
-    }
+    if (this.shouldUseLocalData()) return this.clearLocalDayState(patternId, date);
     const url = this.apiConfig.endpoint(
       `productivity/patterns/${patternId}/days/${date}`,
     );
-    return url ? this.http.delete<void>(url).pipe(tap(() => this.writeDays(this.readDays().filter((item) => item.patternId !== patternId || item.date !== date)))) : this.missingApi<void>();
+    return url ? this.http.delete<void>(url).pipe(
+      tap(() => { this.serverStatus.markReachable(); this.writeDays(this.readDays().filter((item) => item.patternId !== patternId || item.date !== date)); }),
+      catchError((error: unknown) => this.useLocalOnConnectionFailure(error, () => this.clearLocalDayState(patternId, date))),
+    ) : this.missingApi<void>();
   }
 
   private missingApi<T>(): Observable<T> {
@@ -240,6 +246,25 @@ export class DailyGoalsService {
   private writeDays(entries: ProductivityDayEntry[]): void { this.storage.setItem(ROUTINE_DAYS_STORAGE_KEY, entries); }
   private mergeDays(entries: ProductivityDayEntry[], from: string, to: string): void {
     this.writeDays([...this.readDays().filter((entry) => entry.date < from || entry.date > to), ...entries]);
+  }
+  private shouldUseLocalData(): boolean { return this.apiConfig.useLocalData() || !this.serverStatus.shouldUseServer(); }
+  private useLocalOnConnectionFailure<T>(error: unknown, fallback: () => Observable<T>): Observable<T> {
+    if (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) {
+      this.serverStatus.markUnreachable();
+      return fallback();
+    }
+    return throwError(() => error);
+  }
+  private setLocalDayState(patternId: number, date: string, stateId: number): Observable<ProductivityDayEntry> {
+    const state = this.readPatterns().find((item) => item.id === patternId)?.states.find((item) => item.id === stateId);
+    if (!state) return this.missingApi<ProductivityDayEntry>();
+    const entry: ProductivityDayEntry = { patternId, date, stateId, stateKey: state.stateKey, stateLabel: state.label, color: state.color };
+    this.writeDays([...this.readDays().filter((item) => item.patternId !== patternId || item.date !== date), entry]);
+    return of(entry);
+  }
+  private clearLocalDayState(patternId: number, date: string): Observable<void> {
+    this.writeDays(this.readDays().filter((item) => item.patternId !== patternId || item.date !== date));
+    return of(void 0);
   }
   private upsertPattern(pattern: ProductivityPattern): void {
     this.writePatterns([...this.readPatterns().filter((item) => item.id !== pattern.id), pattern]);
