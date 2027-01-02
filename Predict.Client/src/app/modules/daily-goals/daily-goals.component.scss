@@ -64,6 +64,10 @@ h1 {
   min-width: 0;
   max-width: 100%;
 }
+.sync-status { display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:10px 12px; border:1px solid var(--theme-border); border-radius:10px; background:var(--theme-surface); color:var(--theme-text-secondary); font-size:.84rem; }
+.sync-status__dot { flex:0 0 9px; width:9px; height:9px; border-radius:50%; background:var(--theme-warning); }
+.sync-status__dot--active { background:var(--theme-success); animation:sync-pulse 1s ease-in-out infinite alternate; }
+@keyframes sync-pulse { to { opacity:.45; } }
 .overview-card {
   display: flex;
   justify-content: space-between;

@@ -42,6 +42,17 @@
     </button>
   </div>
 
+  @if (pendingSyncCount() > 0) {
+    <p class="sync-status" role="status">
+      <span class="sync-status__dot" [class.sync-status__dot--active]="syncingPendingChanges()" aria-hidden="true"></span>
+      @if (syncingPendingChanges()) {
+        Syncing {{ pendingSyncCount() }} saved day {{ pendingSyncCount() === 1 ? 'rating' : 'ratings' }}…
+      } @else {
+        {{ pendingSyncCount() }} saved day {{ pendingSyncCount() === 1 ? 'rating' : 'ratings' }} will sync when the server is available.
+      }
+    </p>
+  }
+
   <div class="module-scroll">
     @if (error()) {
       <p class="error-message" role="alert">{{ error() }}</p>

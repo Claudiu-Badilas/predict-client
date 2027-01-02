@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { catchError, Observable, of, tap, throwError } from 'rxjs';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, concatMap, EMPTY, filter, finalize, ignoreElements, Observable, of, tap, throwError, timer } from 'rxjs';
 import { ApiConfigService } from 'src/app/core/services/api-config.service';
 import { LocalStorageService } from 'src/app/core/services/local-storage.service';
 import { ServerStatusService } from 'src/app/core/services/server-status.service';
@@ -16,6 +17,15 @@ import {
 
 const ROUTINES_STORAGE_KEY = 'predict-local-routines';
 const ROUTINE_DAYS_STORAGE_KEY = 'predict-local-routine-days';
+const ROUTINE_PENDING_CHANGES_KEY = 'predict-local-routine-pending-changes';
+
+interface PendingDayChange {
+  id: string;
+  type: 'set' | 'clear';
+  patternId: number;
+  date: string;
+  stateId?: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class DailyGoalsService {
@@ -23,6 +33,18 @@ export class DailyGoalsService {
   private readonly apiConfig = inject(ApiConfigService);
   private readonly storage = inject(LocalStorageService);
   private readonly serverStatus = inject(ServerStatusService);
+  private readonly destroyRef = inject(DestroyRef);
+  private syncInProgress = false;
+  readonly pendingSyncCount = signal(this.readPendingDayChanges().length);
+  readonly syncingPendingChanges = signal(false);
+
+  constructor() {
+    timer(0, 5_000).pipe(
+      filter(() => this.serverStatus.shouldUseServer() && !this.apiConfig.useLocalData()),
+      concatMap(() => this.flushPendingDayChanges()),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe();
+  }
 
   getPatterns(): Observable<ProductivityPattern[]> {
     if (this.shouldUseLocalData()) return of(this.readPatterns());
@@ -217,7 +239,7 @@ export class DailyGoalsService {
     );
     return url
       ? this.http.put<ProductivityDayEntry>(url, { stateId }).pipe(
-          tap((entry) => { this.serverStatus.markReachable(); this.writeDays([...this.readDays().filter((item) => item.patternId !== patternId || item.date !== date), entry]); }),
+          tap((entry) => { this.serverStatus.markReachable(); this.removePendingDayChanges(patternId, date); this.writeDays([...this.readDays().filter((item) => item.patternId !== patternId || item.date !== date), entry]); }),
           catchError((error: unknown) => this.useLocalOnConnectionFailure(error, () => this.setLocalDayState(patternId, date, stateId))),
         )
       : this.missingApi<ProductivityDayEntry>();
@@ -229,7 +251,7 @@ export class DailyGoalsService {
       `productivity/patterns/${patternId}/days/${date}`,
     );
     return url ? this.http.delete<void>(url).pipe(
-      tap(() => { this.serverStatus.markReachable(); this.writeDays(this.readDays().filter((item) => item.patternId !== patternId || item.date !== date)); }),
+      tap(() => { this.serverStatus.markReachable(); this.removePendingDayChanges(patternId, date); this.writeDays(this.readDays().filter((item) => item.patternId !== patternId || item.date !== date)); }),
       catchError((error: unknown) => this.useLocalOnConnectionFailure(error, () => this.clearLocalDayState(patternId, date))),
     ) : this.missingApi<void>();
   }
@@ -260,11 +282,69 @@ export class DailyGoalsService {
     if (!state) return this.missingApi<ProductivityDayEntry>();
     const entry: ProductivityDayEntry = { patternId, date, stateId, stateKey: state.stateKey, stateLabel: state.label, color: state.color };
     this.writeDays([...this.readDays().filter((item) => item.patternId !== patternId || item.date !== date), entry]);
+    this.enqueuePendingDayChange({ type: 'set', patternId, date, stateId });
     return of(entry);
   }
   private clearLocalDayState(patternId: number, date: string): Observable<void> {
     this.writeDays(this.readDays().filter((item) => item.patternId !== patternId || item.date !== date));
+    this.enqueuePendingDayChange({ type: 'clear', patternId, date });
     return of(void 0);
+  }
+  private flushPendingDayChanges(): Observable<never> {
+    if (this.syncInProgress || !this.apiConfig.endpoint('productivity')) return EMPTY;
+    const pending = this.readPendingDayChanges();
+    if (pending.length === 0) return EMPTY;
+    this.syncInProgress = true;
+    this.syncingPendingChanges.set(true);
+    return of(...pending).pipe(
+      concatMap((change) => {
+        if (!this.serverStatus.shouldUseServer() || this.apiConfig.useLocalData()) return EMPTY;
+        const url = this.apiConfig.endpoint(`productivity/patterns/${change.patternId}/days/${change.date}`);
+        if (!url) return EMPTY;
+        if (change.type === 'set') {
+          return this.http.put<ProductivityDayEntry>(url, { stateId: change.stateId }).pipe(
+            tap((saved) => {
+              this.removePendingChange(change.id);
+              this.writeDays([...this.readDays().filter((item) => item.patternId !== change.patternId || item.date !== change.date), saved]);
+            }),
+            catchError((error: unknown) => this.handlePendingSyncError(error)),
+          );
+        }
+        return this.http.delete<void>(url).pipe(
+          tap(() => {
+            this.removePendingChange(change.id);
+            this.writeDays(this.readDays().filter((item) => item.patternId !== change.patternId || item.date !== change.date));
+          }),
+          catchError((error: unknown) => this.handlePendingSyncError(error)),
+        );
+      }),
+      ignoreElements(),
+      finalize(() => { this.syncInProgress = false; this.syncingPendingChanges.set(false); }),
+    );
+  }
+  private readPendingDayChanges(): PendingDayChange[] {
+    return this.storage.getItem<PendingDayChange[]>(ROUTINE_PENDING_CHANGES_KEY) ?? [];
+  }
+  private writePendingDayChanges(changes: PendingDayChange[]): void {
+    this.storage.setItem(ROUTINE_PENDING_CHANGES_KEY, changes);
+    this.pendingSyncCount.set(changes.length);
+  }
+  private enqueuePendingDayChange(change: Omit<PendingDayChange, 'id'>): void {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    this.writePendingDayChanges([
+      ...this.readPendingDayChanges().filter((item) => item.patternId !== change.patternId || item.date !== change.date),
+      { ...change, id },
+    ]);
+  }
+  private removePendingChange(id: string): void {
+    this.writePendingDayChanges(this.readPendingDayChanges().filter((item) => item.id !== id));
+  }
+  private removePendingDayChanges(patternId: number, date: string): void {
+    this.writePendingDayChanges(this.readPendingDayChanges().filter((item) => item.patternId !== patternId || item.date !== date));
+  }
+  private handlePendingSyncError(error: unknown): Observable<never> {
+    if (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) this.serverStatus.markUnreachable();
+    return EMPTY;
   }
   private upsertPattern(pattern: ProductivityPattern): void {
     this.writePatterns([...this.readPatterns().filter((item) => item.id !== pattern.id), pattern]);

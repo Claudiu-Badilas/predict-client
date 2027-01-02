@@ -53,6 +53,8 @@ export class DailyGoalsComponent {
   readonly loading = signal(false);
   readonly savingDate = signal<string | null>(null);
   readonly error = signal<string | null>(null);
+  readonly pendingSyncCount = this.service.pendingSyncCount;
+  readonly syncingPendingChanges = this.service.syncingPendingChanges;
   readonly years = Array.from(
     { length: this.currentYear - 2027 + 1 },
     (_, index) => 2027 + index,
