@@ -1,0 +1,186 @@
+<p-top-bar />
+
+<main class="goals-page" tabindex="0">
+  <div class="module-header">
+    <header class="page-heading">
+      <div>
+        <h1 id="map-heading">Daily goals</h1>
+        <p>Mark each day, spot your patterns, and keep building momentum.</p>
+      </div>
+      <button
+        class="header-refresh"
+        type="button"
+        (click)="load()"
+        [disabled]="loading()"
+      >
+        {{ loading() ? 'Loading…' : 'Refresh' }}
+      </button>
+    </header>
+  </div>
+
+  <div class="toolbar" aria-label="Daily goals filters">
+    <p-dropdown-select
+      class="period-select"
+      label="Month"
+      [items]="monthOptions"
+      [selectedItem]="selectedMonthOption()"
+      [searchable]="false"
+      (selectionChange)="changeMonth($event)"
+    />
+    <p-dropdown-select
+      class="period-select"
+      label="Year"
+      [items]="yearOptions"
+      [selectedItem]="selectedYearOption()"
+      [searchable]="false"
+      (selectionChange)="changeYear($event)"
+    />
+  </div>
+
+  <div class="module-scroll">
+    @if (error()) {
+      <p class="error-message" role="alert">{{ error() }}</p>
+    }
+
+    <section class="goals-card" aria-labelledby="map-heading">
+      @if (goals().length === 0) {
+        @if (!loading()) {
+          <p class="empty-state">Add your first goal below to start your map.</p>
+        }
+      } @else {
+        <div class="goals-list">
+          @for (goal of goals(); track goal.goalKey) {
+            <article class="goal-row">
+              <div class="goal-heading">
+                <h3>{{ goal.name }}</h3>
+                <div class="goal-actions">
+                  <button
+                    type="button"
+                    class="quiet-button"
+                    (click)="renameGoal(goal)"
+                    [attr.aria-label]="'Rename ' + goal.name"
+                  >
+                    Rename
+                  </button>
+                  <button
+                    type="button"
+                    class="quiet-button delete"
+                    (click)="deleteGoal(goal)"
+                    [attr.aria-label]="'Delete ' + goal.name"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+              <div
+                class="calendar-viewport"
+                [attr.aria-label]="
+                  goal.name + ' calendar for ' + selectedPeriodLabel()
+                "
+              >
+                <div class="calendar">
+                  <div
+                    class="month-labels"
+                    [style.grid-template-columns]="
+                      'var(--calendar-label-width, 30px) repeat(' + calendarWeeks().length + ', var(--calendar-week-column, 12px))'
+                    "
+                  >
+                    <span class="month-spacer"></span>
+                    @for (month of monthLabels(); track month.name) {
+                      <span
+                        class="month"
+                        [style.grid-column]="
+                          month.start + 2 + ' / span ' + month.span
+                        "
+                        >{{ month.name }}</span
+                      >
+                    }
+                  </div>
+                  <div
+                    class="week-grid"
+                    [style.grid-template-columns]="
+                      'var(--calendar-label-width, 30px) repeat(' + calendarWeeks().length + ', var(--calendar-week-column, 12px))'
+                    "
+                  >
+                    <div class="weekday-labels">
+                      <span></span><span>Mon</span><span></span><span>Wed</span
+                      ><span></span><span>Fri</span><span></span>
+                    </div>
+                    @for (week of calendarWeeks(); track $index) {
+                      <div class="week-column">
+                        @for (day of week; track day.date) {
+                          @let state = stateFor(goal, day);
+                          <button
+                            type="button"
+                            class="day-cell"
+                            [class.outside-year]="!day.valid"
+                            [class.state-low]="state === 'Low'"
+                            [class.state-medium]="state === 'Medium'"
+                            [class.state-high]="state === 'High'"
+                            [class.state-excellent]="state === 'Excellent'"
+                            [disabled]="!day.valid || !!savingDate()"
+                            [attr.aria-label]="
+                              goal.name +
+                              ', ' +
+                              day.date +
+                              ': ' +
+                              stateLabel(state)
+                            "
+                            [title]="day.date + ' · ' + stateLabel(state)"
+                            (click)="toggleDay(goal, day)"
+                          ></button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+              <div class="legend">
+                <span>Less</span>
+                @for (state of states; track state) {
+                  <span class="legend-item"
+                    ><i
+                      class="day-cell"
+                      [class.state-low]="state === 'Low'"
+                      [class.state-medium]="state === 'Medium'"
+                      [class.state-high]="state === 'High'"
+                      [class.state-excellent]="state === 'Excellent'"
+                    ></i>
+                    @if (state !== 'None') {
+                      <small>{{ state }}</small>
+                    }
+                  </span>
+                }
+                <span>More</span>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="add-card" aria-labelledby="add-heading">
+      <div>
+        <h2 id="add-heading">Make it yours</h2>
+        <p>Add a goal you want to track throughout the year.</p>
+      </div>
+      <form (submit)="$event.preventDefault(); addGoal()">
+        <label class="visually-hidden" for="goal-name">New goal name</label>
+        <input
+          id="goal-name"
+          maxlength="100"
+          placeholder="e.g. Read, meditate, or practice"
+          [value]="newGoalName()"
+          (input)="newGoalName.set($any($event.target).value)"
+        />
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="addingGoal() || !newGoalName().trim()"
+        >
+          {{ addingGoal() ? 'Adding…' : 'Add goal' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</main>

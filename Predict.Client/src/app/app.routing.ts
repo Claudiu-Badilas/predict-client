@@ -44,6 +44,14 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'daily-goals',
+    canActivate: [accessGuard],
+    loadChildren: () =>
+      import('./modules/daily-goals/daily-goals.routing').then(
+        (m) => m.dailyGoalsRoutes,
+      ),
+  },
+  {
     path: 'settings',
     canActivate: [accessGuard],
     loadChildren: () =>

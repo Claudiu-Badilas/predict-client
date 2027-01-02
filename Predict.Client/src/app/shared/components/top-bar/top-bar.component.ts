@@ -54,9 +54,9 @@ export class TopBarComponent {
 
   modules = [
     { label: 'Loan', icon: 'home', url: '/loan' },
-    // { label: 'Goals', icon: 'calendar', url: '/daily-goals' },
     { label: 'Transac.', icon: 'wallet', url: '/transactions' },
     { label: 'Receipts', icon: 'receipt', url: '/receipts' },
+    { label: 'Goals', icon: 'calendar', url: '/daily-goals' },
     { label: 'Students', icon: 'students', url: '/students' },
     { label: 'Settings', icon: 'settings', url: '/settings' },
   ];
