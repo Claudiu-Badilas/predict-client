@@ -117,10 +117,12 @@
                             type="button"
                             class="day-cell"
                             [class.outside-year]="!day.valid"
+                            [class.today]="day.valid && day.date === todayDateKey"
                             [style.background-color]="entry?.color ?? null"
                             [style.border-color]="entry?.color ?? null"
                             [disabled]="
                               !day.valid ||
+                              day.date > todayDateKey ||
                               !!savingDate() ||
                               pattern.states.length === 0
                             "
@@ -133,6 +135,7 @@
                             "
                             [title]="
                               day.date +
+                              (day.date === todayDateKey ? ' · Today' : '') +
                               ' · ' +
                               (entry?.stateLabel ?? 'No rating')
                             "

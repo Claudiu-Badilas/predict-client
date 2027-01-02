@@ -207,6 +207,8 @@ button:disabled {
   outline: 2px solid var(--theme-accent);
   outline-offset: 1px;
 }
+.day-cell.today { position:relative; z-index:1; outline:2px solid var(--theme-accent); outline-offset:1px; }
+.day-cell:disabled { cursor:default; }
 .day-cell.outside-year {
   visibility: hidden;
 }

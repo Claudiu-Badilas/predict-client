@@ -42,6 +42,7 @@ export class DailyGoalsComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly layoutStore = inject(LayoutStore);
   private readonly today = new Date();
+  readonly todayDateKey = this.dateKey(this.today);
   private readonly currentYear = Math.max(2027, this.today.getFullYear());
 
   readonly year = signal(this.currentYear);
