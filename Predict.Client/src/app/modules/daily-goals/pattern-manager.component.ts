@@ -159,13 +159,6 @@ export class PatternManagerComponent {
   }
 
   removeDraftState(state: ProductivityPatternState): void {
-    if (
-      state.id > 0 &&
-      !window.confirm(
-        `Remove “${state.label}” when you save? Dates using it will also be cleared.`,
-      )
-    )
-      return;
     this.error.set(null);
     this.patternDraft.update((draft) =>
       draft

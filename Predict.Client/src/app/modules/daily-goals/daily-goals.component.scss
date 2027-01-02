@@ -305,7 +305,9 @@ select:focus-visible {
   }
   .calendar.month-view {
     --calendar-label-width: 24px;
+    --calendar-week-column: min(42px, calc(16.6667cqi - 5px));
   }
+  .calendar.month-view .day-cell { border-radius: 6px; }
   .calendar.month-view .week-column {
     grid-template-rows: repeat(7, var(--calendar-cell-height));
     gap: 4px;
