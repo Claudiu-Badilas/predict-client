@@ -20,7 +20,7 @@ describe('HighchartWrapperComponent', () => {
         .spyOn(Highcharts, 'chart')
         .mockReturnValue(chart as unknown as Highcharts.Chart);
       const theme = TestBed.inject(ThemeService) as unknown as {
-        theme: { set(value: 'light' | 'dim' | 'dark'): void };
+        theme: { set(value: 'light' | 'dark'): void };
       };
       const component = fixture.componentInstance;
 

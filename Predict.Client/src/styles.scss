@@ -15,8 +15,7 @@
   z-index: 1050 !important;
 }
 
-html[data-theme='light'],
-html[data-theme='comfort'] {
+html[data-theme='light'] {
   --bs-body-color: var(--theme-text-primary);
   --bs-body-color-rgb: 23, 32, 42;
   --bs-body-bg: var(--theme-background);
@@ -55,7 +54,7 @@ html[data-theme='comfort'] {
   --bs-table-active-bg: var(--theme-table-row-hover);
 }
 
-html[data-theme='comfort'] {
+html[data-theme='light'] {
   --bs-body-color-rgb: 36, 43, 48;
   --bs-body-bg-rgb: 245, 241, 232;
   --bs-emphasis-color-rgb: 36, 43, 48;
@@ -70,7 +69,7 @@ html[data-theme='comfort'] {
   --bs-danger-rgb: 180, 35, 40;
 }
 
-html[data-theme='dim'] {
+html[data-theme='dark'] {
   --bs-body-color: var(--theme-text-primary);
   --bs-body-color-rgb: 230, 237, 243;
   --bs-body-bg: var(--theme-background);
@@ -98,45 +97,6 @@ html[data-theme='dim'] {
   --bs-warning-rgb: 210, 153, 34;
   --bs-danger: var(--theme-danger);
   --bs-danger-rgb: 248, 81, 73;
-  --bs-table-color: var(--theme-text-primary);
-  --bs-table-bg: var(--theme-table-row);
-  --bs-table-border-color: var(--theme-table-divider);
-  --bs-table-striped-color: var(--theme-text-primary);
-  --bs-table-striped-bg: var(--theme-table-row-alt);
-  --bs-table-hover-color: var(--theme-text-primary);
-  --bs-table-hover-bg: var(--theme-table-row-hover);
-  --bs-table-active-color: var(--theme-text-primary);
-  --bs-table-active-bg: var(--theme-table-row-hover);
-}
-
-html[data-theme='dark'] {
-  --bs-body-color: var(--theme-text-primary);
-  --bs-body-color-rgb: 234, 244, 247;
-  --bs-body-bg: var(--theme-background);
-  --bs-body-bg-rgb: 0, 20, 30;
-  --bs-emphasis-color: var(--theme-text-primary);
-  --bs-emphasis-color-rgb: 234, 244, 247;
-  --bs-secondary-color: var(--theme-text-secondary);
-  --bs-secondary-color-rgb: 184, 210, 221;
-  --bs-tertiary-color: var(--theme-text-muted);
-  --bs-tertiary-color-rgb: 130, 156, 168;
-  --bs-secondary-bg: var(--theme-surface-muted);
-  --bs-tertiary-bg: var(--theme-surface-muted);
-  --bs-border-color: var(--theme-border);
-  --bs-primary: var(--theme-accent);
-  --bs-primary-rgb: 138, 153, 168;
-  --bs-link-color: var(--theme-accent);
-  --bs-link-color-rgb: 138, 153, 168;
-  --bs-link-hover-color: var(--theme-accent-hover);
-  --bs-link-hover-color-rgb: 111, 127, 144;
-  --bs-success: var(--theme-success);
-  --bs-success-rgb: 20, 220, 75;
-  --bs-info: var(--theme-info);
-  --bs-info-rgb: 56, 189, 248;
-  --bs-warning: var(--theme-warning);
-  --bs-warning-rgb: 255, 205, 0;
-  --bs-danger: var(--theme-danger);
-  --bs-danger-rgb: 220, 0, 0;
   --bs-table-color: var(--theme-text-primary);
   --bs-table-bg: var(--theme-table-row);
   --bs-table-border-color: var(--theme-table-divider);

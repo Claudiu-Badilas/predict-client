@@ -1,6 +1,5 @@
 :root,
-[data-theme='light'],
-[data-theme='comfort'] {
+[data-theme='light'] {
   color-scheme: light;
 
   --theme-background: #ffffff;
@@ -53,8 +52,7 @@
   --theme-accent-icon-filter: brightness(0) saturate(100%) invert(32%)
     sepia(91%) saturate(1884%) hue-rotate(186deg) brightness(97%) contrast(101%);
 }
-
-[data-theme='comfort'] {
+[data-theme='light'] {
   color-scheme: light;
 
   --theme-background: #f5f1e8;
@@ -98,7 +96,7 @@
   --theme-shadow-raised: 0 4px 8px -1px rgb(52 43 29 / 0.2);
 }
 
-[data-theme='dim'] {
+[data-theme='dark'] {
   // Dark palette
   color-scheme: dark;
 
@@ -143,51 +141,3 @@
     sepia(63%) saturate(756%) hue-rotate(183deg) brightness(101%) contrast(101%);
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
-
-  --theme-background: #00141e;
-  --theme-topbar-background: #001e28;
-  --theme-surface: #001e28;
-  --theme-surface-muted: #010a0f;
-  --theme-text-primary: #eaf4f7;
-  --theme-text-secondary: #b8d2dd;
-  --theme-text-muted: #829ca8;
-  --theme-border: #0f2d37;
-  --theme-border-strong: #555e61;
-  --theme-accent: #8a99a8;
-  --theme-accent-hover: #6f7f90;
-  --theme-accent-action: #526373;
-  --theme-accent-action-hover: #455666;
-  --theme-accent-contrast: #ffffff;
-  --theme-icon-filter: brightness(0) invert(1);
-  --theme-table-header: #0f2d37;
-  --theme-table-row: #001e28;
-  --theme-table-row-alt: #03232d;
-  --theme-table-row-hover: #0f2d37;
-  --theme-table-divider: #0f2d37;
-  --theme-search-highlight: #473d24;
-  --theme-search-highlight-text: #ffdf8c;
-  --theme-accent-gradient: linear-gradient(
-    135deg,
-    rgba(138, 153, 168, 0.92) 0%,
-    rgba(109, 124, 138, 0.78) 100%
-  );
-  --theme-accent-subtle: #162e3d;
-  --theme-hover: #0f2d37;
-  --theme-focus-ring: 0 0 0 3px rgb(7 135 250 / 0.24);
-  --theme-overlay: rgb(0 0 0 / 0.68);
-  --theme-success: #14dc4b;
-  --theme-success-subtle: #001e28;
-  --theme-info: #38bdf8;
-  --theme-info-subtle: #082f49;
-  --theme-warning: #ffcd00;
-  --theme-warning-subtle: #001e28;
-  --theme-danger: #dc0000;
-  --theme-danger-subtle: #3d0314;
-  --theme-shadow: 0 1px 2px rgb(0 0 0 / 0.32);
-  --theme-shadow-raised: 0 4px 6px -1px rgb(0 0 0 / 0.42);
-  --theme-accent-icon-filter: brightness(0) saturate(100%) invert(37%)
-    sepia(99%) saturate(3293%) hue-rotate(199deg) brightness(101%)
-    contrast(103%);
-}

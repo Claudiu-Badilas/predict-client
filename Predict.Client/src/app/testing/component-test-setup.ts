@@ -158,7 +158,7 @@ function createProviders(): Provider[] {
   };
 
   const themeService = {
-    theme: signal<'light' | 'dim' | 'dark'>('light'),
+    theme: signal<'light' | 'dark'>('light'),
     themeLabel: signal('Light'),
     iconTheme: signal<'light' | 'dark'>('light'),
     getCurrentTheme: vi.fn(() => 'light' as const),
