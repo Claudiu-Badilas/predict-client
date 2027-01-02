@@ -80,7 +80,7 @@ export class SettingsComponent {
     this.apiConfig.setLocalDataMode(enabled);
     this.connectionResult.set(null);
     this.toastStore.show(
-      enabled ? 'Local data mode enabled. API checks and requests are paused.' : 'Local data mode disabled. API requests are enabled.',
+      enabled ? 'Offline mode enabled. API checks and requests are paused.' : 'Offline mode disabled. API requests are enabled.',
       ToastType.Info,
     );
   }

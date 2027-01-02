@@ -10,21 +10,23 @@
       <div class="card-heading">
         <span class="card-icon" aria-hidden="true">◈</span>
         <div>
-          <h2 id="local-data-heading">Data source</h2>
-          <p>Choose whether modules use the server or this device.</p>
+          <h2 id="local-data-heading">Offline mode</h2>
+          <p>
+            Choose whether modules use saved data on this device or the server.
+          </p>
         </div>
       </div>
 
       <div class="mode-choice">
         <div class="mode-copy">
-          <strong>Use local data only</strong>
+          <strong>Enable offline mode</strong>
           <p>
             Pause the heartbeat check and API requests. Each module reads and
             saves data in this browser.
           </p>
         </div>
         <label class="switch" for="local-data-mode">
-          <span class="visually-hidden">Use local data only</span>
+          <span class="visually-hidden">Enable offline mode</span>
           <input
             id="local-data-mode"
             type="checkbox"
@@ -44,20 +46,20 @@
         <span class="status-dot" aria-hidden="true"></span>
         @if (useLocalData()) {
           <div>
-            <strong>Using this device</strong
+            <strong>Offline mode is on</strong
             ><span
               >Changes are saved locally and won’t sync to the server.</span
             >
           </div>
         } @else if (savedApiUrl()) {
           <div>
-            <strong>Server mode</strong
+            <strong>Offline mode is off</strong
             ><span>Modules can use the configured Predict API.</span>
           </div>
         } @else {
           <div>
             <strong>Server URL needed</strong
-            ><span>Enter an API URL below or turn on local data mode.</span>
+            ><span>Enter an API URL below or enable offline mode.</span>
           </div>
         }
       </div>
@@ -72,7 +74,7 @@
           <span class="card-icon card-icon--server" aria-hidden="true">↗</span>
           <div>
             <h2 id="api-settings-heading">Predict API</h2>
-            <p>Set the server address used when local data mode is off.</p>
+            <p>Set the server address used when offline mode is off.</p>
           </div>
         </div>
 
@@ -90,9 +92,6 @@
             />
             <button class="primary-button" type="submit">Save URL</button>
           </div>
-          <p id="api-url-help" class="field-help">
-            Use the full address ending in <code>/api/v1</code>.
-          </p>
 
           @if (error()) {
             <p class="error-message" role="alert">{{ error() }}</p>
@@ -110,7 +109,7 @@
           </button>
           @if (useLocalData()) {
             <span class="inline-note"
-              >Turn off local data mode to test the server.</span
+              >Turn off offline mode to test the server.</span
             >
           } @else if (connectionResult() === 'connected') {
             <span
@@ -138,8 +137,7 @@
           </div>
         } @else {
           <p class="setup-note">
-            No API URL is saved yet. Local data mode can be used without a
-            server.
+            No API URL is saved yet. Offline mode can be used without a server.
           </p>
         }
       </section>

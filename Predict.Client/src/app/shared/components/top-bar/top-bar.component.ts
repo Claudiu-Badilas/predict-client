@@ -38,7 +38,7 @@ export class TopBarComponent {
     () => this.apiConfigService.apiBaseUrl() !== null,
   );
   readonly serverStatusLabel = computed(() => {
-    if (this.apiConfigService.useLocalData()) return 'Using local data';
+    if (this.apiConfigService.useLocalData()) return 'Offline mode';
     if (!this.apiIsConfigured()) return 'API URL not configured';
     return this.serverIsReachable() ? 'Server reachable' : 'Server unreachable';
   });
