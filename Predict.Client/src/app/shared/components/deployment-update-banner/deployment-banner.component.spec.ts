@@ -19,7 +19,9 @@ describe('DeploymentBannerComponent', () => {
         timestamp: '2026-11-22T00:00:00Z',
       });
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('A new version is available');
+      expect(fixture.nativeElement.textContent).toContain(
+        'A new version is available',
+      );
       expect(fixture.nativeElement.textContent).toContain('Refresh now');
       expect(fixture.nativeElement.textContent).not.toContain('abc123');
       expect(fixture.nativeElement.textContent).not.toContain('Workflow #');

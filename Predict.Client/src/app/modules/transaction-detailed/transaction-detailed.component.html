@@ -45,8 +45,7 @@
 
   <div class="module-scroll">
     @switch (load().status) {
-      @case ('loading') {
-      }
+      @case ('loading') {}
       @case ('error') {
         <p class="notice error" role="alert">
           Transactions could not be loaded. Reopen this page to try again.
@@ -204,7 +203,9 @@
                   [chartOptions]="scatterOptions()"
                 />
                 <details class="chart-data daily-totals">
-                  <summary>Largest {{ plot.interval.toLowerCase() }} totals</summary>
+                  <summary>
+                    Largest {{ plot.interval.toLowerCase() }} totals
+                  </summary>
                   <div class="table-scroll">
                     <table>
                       <thead>

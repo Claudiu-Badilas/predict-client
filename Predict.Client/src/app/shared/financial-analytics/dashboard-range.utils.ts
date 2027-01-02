@@ -244,11 +244,7 @@ export function buildChart(
           month: 'short',
         }),
         start: date,
-        end: new Date(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate() + 1,
-        ),
+        end: new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1),
         first: 0,
         second: 0,
       });
@@ -339,23 +335,22 @@ export function buildChart(
     0,
     ...buckets.flatMap((bucket) => [bucket.first, bucket.second]),
   );
-  let visibleBuckets = buckets
-    .filter(
-      (bucket) =>
-        !omitEmptyCurrentMonth ||
-        interval !== 'Monthly' ||
-        bucket.start.getFullYear() !== now.getFullYear() ||
-        bucket.start.getMonth() !== now.getMonth() ||
-        bucket.first > 0 ||
-        bucket.second > 0,
-    );
+  let visibleBuckets = buckets.filter(
+    (bucket) =>
+      !omitEmptyCurrentMonth ||
+      interval !== 'Monthly' ||
+      bucket.start.getFullYear() !== now.getFullYear() ||
+      bucket.start.getMonth() !== now.getMonth() ||
+      bucket.first > 0 ||
+      bucket.second > 0,
+  );
   return visibleBuckets.map(({ label, first, second }) => ({
-      label,
-      first,
-      second,
-      firstHeight: max ? (first / max) * 100 : 0,
-      secondHeight: max ? (second / max) * 100 : 0,
-    }));
+    label,
+    first,
+    second,
+    firstHeight: max ? (first / max) * 100 : 0,
+    secondHeight: max ? (second / max) * 100 : 0,
+  }));
 }
 
 export function chartGrouping({ start, end }: DateRange): string {

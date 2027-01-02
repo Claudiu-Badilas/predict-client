@@ -36,26 +36,42 @@
           [title]="product.name"
           (click)="selectProduct(product.name)"
           [attr.aria-label]="'Search for products like ' + product.name"
-        >{{ product.name }}</button>
+        >
+          {{ product.name }}
+        </button>
       } @else {
-        <strong class="receipt-modal__product-name" [title]="product.name">{{ product.name }}</strong>
+        <strong class="receipt-modal__product-name" [title]="product.name">{{
+          product.name
+        }}</strong>
       }
       <span class="receipt-modal__quantity">
         <span class="receipt-modal__label">Quantity</span>
-        <span class="receipt-modal__value">{{ product.quantity ?? '—' }} <span class="receipt-modal__unit">{{ product.quantityType }}</span></span>
+        <span class="receipt-modal__value"
+          >{{ product.quantity ?? '—' }}
+          <span class="receipt-modal__unit">{{
+            product.quantityType
+          }}</span></span
+        >
       </span>
       <span class="receipt-modal__price">
         <span class="receipt-modal__label">Unit price</span>
         <span class="receipt-modal__value">
           {{ product.price ?? 0 | numberFormat: '0.00' }}
-          <span class="receipt-modal__currency">{{ receipt.currency || 'RON' }}</span>
+          <span class="receipt-modal__currency">{{
+            receipt.currency || 'RON'
+          }}</span>
         </span>
       </span>
       <strong class="receipt-modal__line-total">
         <span class="receipt-modal__label">Line total</span>
         <span class="receipt-modal__value">
-          {{ (product.price ?? 0) * (product.quantity ?? 0) | numberFormat: '0.00' }}
-          <span class="receipt-modal__currency">{{ receipt.currency || 'RON' }}</span>
+          {{
+            (product.price ?? 0) * (product.quantity ?? 0)
+              | numberFormat: '0.00'
+          }}
+          <span class="receipt-modal__currency">{{
+            receipt.currency || 'RON'
+          }}</span>
         </span>
       </strong>
     </div>

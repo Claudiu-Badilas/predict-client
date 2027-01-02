@@ -3,7 +3,11 @@
     transaction of visibleTransactions();
     track transactionKey(transaction, $index)
   ) {
-    <article class="transaction-row" role="listitem" [class.transaction-row--ignored]="isIgnored(transaction)">
+    <article
+      class="transaction-row"
+      role="listitem"
+      [class.transaction-row--ignored]="isIgnored(transaction)"
+    >
       <div class="transaction-row__main">
         <button
           type="button"
@@ -88,8 +92,19 @@
               title="Ignored, excluded from totals"
             >
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
-                <path d="m5.6 5.6 12.8 12.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="m5.6 5.6 12.8 12.8"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
               </svg>
             </span>
           }

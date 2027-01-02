@@ -192,7 +192,8 @@ export class TransactionInsightsComponent implements OnDestroy {
     const transactionDate = (transaction: TransactionDomain) =>
       transaction.completionDate || transaction.registrationDate;
     const eligibleTransactions = transactions.filter(
-      (transaction) => !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
+      (transaction) =>
+        !isIgnoredTransaction(transaction, this.ignoreInternalTransfers()),
     );
     const currency =
       transactions

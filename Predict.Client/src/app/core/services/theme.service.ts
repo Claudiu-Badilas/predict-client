@@ -11,9 +11,7 @@ const THEME_LABELS: Record<Theme, string> = {
 };
 
 function isTheme(value: string | null | undefined): value is Theme {
-  return (
-    value === 'light' || value === 'dark'
-  );
+  return value === 'light' || value === 'dark';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -24,9 +22,7 @@ export class ThemeService {
 
   readonly theme = this.themeSignal.asReadonly();
   readonly themeLabel = computed(() => THEME_LABELS[this.themeSignal()]);
-  readonly iconTheme = computed(() =>
-    this.themeSignal(),
-  );
+  readonly iconTheme = computed(() => this.themeSignal());
 
   constructor() {
     const savedTheme = this.view?.localStorage.getItem(THEME_STORAGE_KEY);

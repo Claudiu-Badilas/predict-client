@@ -54,5 +54,4 @@ export class LoanSimulatorComponent {
     this.loanStore.setCalculateRepaymentSchedules(state);
     this.loanStore.loadRepaymentSchedules();
   }
-
 }

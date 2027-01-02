@@ -123,7 +123,10 @@ export function spendingScatter(
       ? expense
       : { ...expense, category: 'Other categories' },
   );
-  const rawInterval = chartInterval(range, expenses.map((item) => item.date));
+  const rawInterval = chartInterval(
+    range,
+    expenses.map((item) => item.date),
+  );
   const interval = rawInterval === 'Weekly' ? 'Daily' : rawInterval;
   const dailyTotals = new Map<
     string,

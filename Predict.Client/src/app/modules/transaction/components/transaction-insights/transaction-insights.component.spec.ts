@@ -118,7 +118,9 @@ describe('TransactionInsightsComponent', () => {
         expect(stories[3].largestPurchase).not.toContain(' at ');
 
         fixture.componentRef.setInput('ignoreInternalTransfers', false);
-        expect(fixture.componentInstance.insightStories()[0].transactionCount).toBe(8);
+        expect(
+          fixture.componentInstance.insightStories()[0].transactionCount,
+        ).toBe(8);
         fixture.componentRef.setInput('showEconomii', true);
         fixture.componentRef.setInput('economiiTransactions', [
           transaction({

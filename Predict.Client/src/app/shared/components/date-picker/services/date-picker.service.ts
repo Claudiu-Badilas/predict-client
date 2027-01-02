@@ -28,5 +28,4 @@ export class DatePickerService {
   closeDatepicker(id: string) {
     this.openDatepickers.delete(id);
   }
-
 }

@@ -56,13 +56,18 @@ function amountAxis(
     .sort((a, b) => a - b);
   const maximum = buckets.reduce(
     (max, bucket) =>
-      Math.max(max, stacked ? bucket.first + bucket.second : bucket.first, stacked ? 0 : bucket.second),
+      Math.max(
+        max,
+        stacked ? bucket.first + bucket.second : bucket.first,
+        stacked ? 0 : bucket.second,
+      ),
     0,
   );
   const middle = Math.floor(amounts.length / 2);
-  const median = amounts.length % 2
-    ? amounts[middle]
-    : ((amounts[middle - 1] ?? 0) + (amounts[middle] ?? 0)) / 2;
+  const median =
+    amounts.length % 2
+      ? amounts[middle]
+      : ((amounts[middle - 1] ?? 0) + (amounts[middle] ?? 0)) / 2;
   const breakFrom = median * 2;
   const breakTo = maximum * 0.8;
   return {

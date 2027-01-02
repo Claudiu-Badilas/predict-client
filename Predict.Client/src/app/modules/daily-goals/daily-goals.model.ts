@@ -35,5 +35,7 @@ export interface ProductivityPatternStateRequest {
 
 export interface ProductivityPatternConfigurationRequest {
   name: string;
-  states: Array<Pick<ProductivityPatternState, 'id' | 'label' | 'color' | 'sortOrder'>>;
+  states: Array<
+    Pick<ProductivityPatternState, 'id' | 'label' | 'color' | 'sortOrder'>
+  >;
 }

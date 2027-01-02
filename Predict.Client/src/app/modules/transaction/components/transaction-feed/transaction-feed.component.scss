@@ -41,7 +41,11 @@
 
 .transaction-row:hover,
 .transaction-row:focus-within {
-  border-color: color-mix(in srgb, var(--theme-accent) 35%, var(--theme-border));
+  border-color: color-mix(
+    in srgb,
+    var(--theme-accent) 35%,
+    var(--theme-border)
+  );
   background: var(--theme-table-row-hover);
 }
 

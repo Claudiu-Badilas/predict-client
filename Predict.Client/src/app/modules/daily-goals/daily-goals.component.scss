@@ -304,7 +304,13 @@ select:focus-visible {
     grid-template-rows: repeat(7, var(--calendar-cell-height));
     gap: 4px;
   }
-  .calendar.month-view .weekday-labels { row-gap: 4px; }
-  .heading-actions { width: 100%; }
-  .view-refresh { flex: 0 0 auto; }
+  .calendar.month-view .weekday-labels {
+    row-gap: 4px;
+  }
+  .heading-actions {
+    width: 100%;
+  }
+  .view-refresh {
+    flex: 0 0 auto;
+  }
 }

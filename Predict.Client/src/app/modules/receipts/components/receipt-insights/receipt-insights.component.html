@@ -80,11 +80,15 @@
           <strong class="insights-story__value">
             {{ insightStories()[activeStory()].value }}
           </strong>
-          <span class="insights-story__value-label">total spent on receipts</span>
+          <span class="insights-story__value-label"
+            >total spent on receipts</span
+          >
           <div class="insights-summary">
             <div class="insights-summary__row">
               <span>Receipts</span>
-              <strong>{{ insightStories()[activeStory()].receiptCount }}</strong>
+              <strong>{{
+                insightStories()[activeStory()].receiptCount
+              }}</strong>
             </div>
             <div class="insights-summary__row">
               <span>Average per receipt</span>
@@ -99,17 +103,30 @@
               <strong>{{ insightStories()[activeStory()].discounts }}</strong>
             </div>
           </div>
-          @if (insightStories()[activeStory()].topStore || insightStories()[activeStory()].topProduct || insightStories()[activeStory()].largestReceipt) {
+          @if (
+            insightStories()[activeStory()].topStore ||
+            insightStories()[activeStory()].topProduct ||
+            insightStories()[activeStory()].largestReceipt
+          ) {
             <div class="insights-breakdown">
               <strong>Receipt highlights</strong>
               @if (insightStories()[activeStory()].largestReceipt) {
-                <span>Largest receipt: {{ insightStories()[activeStory()].largestReceipt }}</span>
+                <span
+                  >Largest receipt:
+                  {{ insightStories()[activeStory()].largestReceipt }}</span
+                >
               }
               @if (insightStories()[activeStory()].topStore) {
-                <span>Top store: {{ insightStories()[activeStory()].topStore }}</span>
+                <span
+                  >Top store:
+                  {{ insightStories()[activeStory()].topStore }}</span
+                >
               }
               @if (insightStories()[activeStory()].topProduct) {
-                <span>Top product spend: {{ insightStories()[activeStory()].topProduct }}</span>
+                <span
+                  >Top product spend:
+                  {{ insightStories()[activeStory()].topProduct }}</span
+                >
               }
             </div>
           }

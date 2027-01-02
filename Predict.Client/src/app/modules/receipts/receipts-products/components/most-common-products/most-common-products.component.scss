@@ -561,7 +561,11 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  background: color-mix(in srgb, var(--receipt-accent) 6%, var(--receipt-surface));
+  background: color-mix(
+    in srgb,
+    var(--receipt-accent) 6%,
+    var(--receipt-surface)
+  );
 }
 
 .period-header-row .period-header {

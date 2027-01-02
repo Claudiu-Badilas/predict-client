@@ -30,7 +30,11 @@ describe('DropdownSelectComponent', () => {
       expect(component.filteredItems()).toEqual(['Groceries']);
       fixture.componentRef.setInput('searchable', false);
       fixture.detectChanges();
-      expect(component.filteredItems()).toEqual(['Rent', 'Groceries', 'Utilities']);
+      expect(component.filteredItems()).toEqual([
+        'Rent',
+        'Groceries',
+        'Utilities',
+      ]);
       fixture.componentRef.setInput('searchable', true);
       fixture.detectChanges();
 

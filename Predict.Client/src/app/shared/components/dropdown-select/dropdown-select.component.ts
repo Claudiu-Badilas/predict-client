@@ -138,8 +138,10 @@ export class DropdownSelectComponent implements AfterViewInit, OnDestroy {
     const overlayElement = this.overlayRef.overlayElement;
     const focusTarget = this.searchable()
       ? overlayElement?.querySelector?.<HTMLElement>('.search-input')
-      : overlayElement?.querySelector?.<HTMLElement>('.dropdown-item-custom.selected') ??
-        overlayElement?.querySelector?.<HTMLElement>('.dropdown-item-custom');
+      : (overlayElement?.querySelector?.<HTMLElement>(
+          '.dropdown-item-custom.selected',
+        ) ??
+        overlayElement?.querySelector?.<HTMLElement>('.dropdown-item-custom'));
     focusTarget?.focus();
   }
 

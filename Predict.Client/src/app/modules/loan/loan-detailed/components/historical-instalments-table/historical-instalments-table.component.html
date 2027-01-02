@@ -74,7 +74,12 @@
     </div>
 
     <div class="mobile-view">
-      <div class="mobile-list" role="table" aria-label="Istoric rate lunar" tabindex="0">
+      <div
+        class="mobile-list"
+        role="table"
+        aria-label="Istoric rate lunar"
+        tabindex="0"
+      >
         <div class="mobile-header" role="row">
           <span class="cell-label" role="columnheader">Lună</span>
           <span class="cell-label" role="columnheader">Total</span>
@@ -85,7 +90,11 @@
         </div>
         @for (group of monthlyGroups(); track $index) {
           @let subtotal = group.subtotal;
-          <div class="month-row" role="row" [class.simulation-row]="group.isSimulation">
+          <div
+            class="month-row"
+            role="row"
+            [class.simulation-row]="group.isSimulation"
+          >
             <div class="cell cell-month" role="cell">
               <span class="cell-value total-value">
                 {{ subtotal.instalmentsCount }}

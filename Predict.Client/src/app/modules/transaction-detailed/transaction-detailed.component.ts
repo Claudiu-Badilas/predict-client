@@ -95,14 +95,12 @@ export class TransactionDetailedComponent {
   readonly load = toSignal(
     defer(() => {
       this.layoutStore.beginOperation();
-      return this.service
-        .getTransactions(this.minimumDate, this.today)
-        .pipe(
-          map((data): LoadState => ({ status: 'ready', data })),
-          catchError(() => of<LoadState>({ status: 'error', data: emptyData })),
-          startWith<LoadState>({ status: 'loading', data: emptyData }),
-          finalize(() => this.layoutStore.endOperation()),
-        );
+      return this.service.getTransactions(this.minimumDate, this.today).pipe(
+        map((data): LoadState => ({ status: 'ready', data })),
+        catchError(() => of<LoadState>({ status: 'error', data: emptyData })),
+        startWith<LoadState>({ status: 'loading', data: emptyData }),
+        finalize(() => this.layoutStore.endOperation()),
+      );
     }),
     { initialValue: { status: 'loading', data: emptyData } as LoadState },
   );
@@ -207,10 +205,12 @@ export class TransactionDetailedComponent {
         account: transaction.account?.trim().toLowerCase() || 'economii',
       })),
     ]
-      .filter(({ account, transaction }) =>
-        account === this.activeAccount() &&
-        !isIgnoredTransaction(transaction, account === 'main') &&
-        (this.currency() === null || currencyKey(transaction.currency) === this.currency()),
+      .filter(
+        ({ account, transaction }) =>
+          account === this.activeAccount() &&
+          !isIgnoredTransaction(transaction, account === 'main') &&
+          (this.currency() === null ||
+            currencyKey(transaction.currency) === this.currency()),
       )
       .map(({ transaction }) => transaction),
   );
@@ -265,10 +265,7 @@ export class TransactionDetailedComponent {
           false,
           true,
           true,
-          chartInterval(
-            this.range(),
-            this.transactions().map(transactionDate),
-          ),
+          chartInterval(this.range(), this.transactions().map(transactionDate)),
         ),
   );
   readonly chartRange = computed(() => {
@@ -280,7 +277,10 @@ export class TransactionDetailedComponent {
     const now = this.today;
     const hasCurrentMonthData = this.chartTransactions().some((transaction) => {
       const date = transactionDate(transaction);
-      return date?.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+      return (
+        date?.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth()
+      );
     });
     const isRollingPeriod = [
       'three-months',
@@ -288,10 +288,17 @@ export class TransactionDetailedComponent {
       'twelve-months',
       'twenty-four-months',
     ].includes(this.period());
-    return interval === 'Monthly' && range.start && isRollingPeriod && !hasCurrentMonthData
+    return interval === 'Monthly' &&
+      range.start &&
+      isRollingPeriod &&
+      !hasCurrentMonthData
       ? {
           ...range,
-          start: new Date(range.start.getFullYear(), range.start.getMonth() - 1, 1),
+          start: new Date(
+            range.start.getFullYear(),
+            range.start.getMonth() - 1,
+            1,
+          ),
         }
       : range;
   });
@@ -354,7 +361,7 @@ export class TransactionDetailedComponent {
     } else {
       this.customStart.set(undefined);
       this.customEnd.set(null);
-        this.period.set('six-months');
+      this.period.set('six-months');
     }
   }
 

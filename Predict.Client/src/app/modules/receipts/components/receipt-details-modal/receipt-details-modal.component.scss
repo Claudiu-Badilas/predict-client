@@ -62,10 +62,9 @@
 .receipt-modal__columns,
 .receipt-modal__product {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(75px, auto) minmax(
-      105px,
-      auto
-    ) minmax(110px, auto);
+  grid-template-columns:
+    minmax(0, 1fr) minmax(75px, auto) minmax(105px, auto)
+    minmax(110px, auto);
   align-items: center;
   gap: 12px;
 }
