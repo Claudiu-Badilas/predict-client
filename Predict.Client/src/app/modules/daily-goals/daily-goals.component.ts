@@ -86,7 +86,15 @@ export class DailyGoalsComponent {
         ]),
       ),
   );
-  readonly selectedPeriodCount = computed(() => this.entries().length);
+  readonly selectedPeriodCount = computed(() => {
+    const month = this.month();
+    const prefix =
+      month === null
+        ? `${this.year()}-`
+        : `${this.year()}-${String(month).padStart(2, '0')}-`;
+    return this.entries().filter((entry) => entry.date.startsWith(prefix))
+      .length;
+  });
   readonly selectedPeriodLabel = computed(() => {
     const month = this.month();
     return month === null
@@ -104,14 +112,9 @@ export class DailyGoalsComponent {
     this.error.set(null);
     const year = this.year();
     const month = this.month();
-    const from =
-      month === null
-        ? `${year}-01-01`
-        : `${year}-${String(month).padStart(2, '0')}-01`;
-    const to =
-      month === null
-        ? `${year}-12-31`
-        : `${year}-${String(month).padStart(2, '0')}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`;
+    const visibleRange = this.visibleRange(year, month);
+    const from = this.dateKey(visibleRange.from);
+    const to = this.dateKey(visibleRange.to);
 
     forkJoin({
       patterns: this.service.getPatterns(),
@@ -152,6 +155,18 @@ export class DailyGoalsComponent {
     day: CalendarDay,
   ): ProductivityDayEntry | undefined {
     return this.entryLookup().get(`${pattern.id}|${day.date}`);
+  }
+
+  dayNumber(day: CalendarDay): number {
+    return Number(day.date.slice(8, 10));
+  }
+
+  isSelectedMonth(day: CalendarDay): boolean {
+    const month = this.month();
+    return (
+      month !== null &&
+      day.date.startsWith(`${this.year()}-${String(month).padStart(2, '0')}-`)
+    );
   }
 
   toggleDay(pattern: ProductivityPattern, day: CalendarDay): void {
@@ -226,18 +241,16 @@ export class DailyGoalsComponent {
   }
 
   private createWeeks(year: number, month: number | null): CalendarDay[][] {
-    const first =
-      month === null ? new Date(year, 0, 1) : new Date(year, month - 1, 1);
-    const daysBeforeWeekStart = (first.getDay() - FIRST_DAY_OF_WEEK + 7) % 7;
+    const range = this.visibleRange(year, month);
+    const daysBeforeWeekStart =
+      (range.from.getDay() - FIRST_DAY_OF_WEEK + 7) % 7;
     const start = new Date(
-      first.getFullYear(),
-      first.getMonth(),
-      first.getDate() - daysBeforeWeekStart,
+      range.from.getFullYear(),
+      range.from.getMonth(),
+      range.from.getDate() - daysBeforeWeekStart,
     );
-    const last =
-      month === null ? new Date(year, 11, 31) : new Date(year, month, 0);
     const weekCount = Math.ceil(
-      ((last.getTime() - start.getTime()) / 86400000 + 1) / 7,
+      ((range.to.getTime() - start.getTime()) / 86400000 + 1) / 7,
     );
     return Array.from({ length: weekCount }, (_, week) =>
       Array.from({ length: 7 }, (_, weekday) => {
@@ -247,8 +260,10 @@ export class DailyGoalsComponent {
           start.getDate() + week * 7 + weekday,
         );
         const valid =
-          date.getFullYear() === year &&
-          (month === null || date.getMonth() === month - 1);
+          date >= range.from &&
+          date <= range.to &&
+          date >= new Date(2027, 0, 1) &&
+          (month !== null || date.getFullYear() === year);
         return { date: this.dateKey(date), valid, weekday };
       }),
     );
@@ -256,25 +271,42 @@ export class DailyGoalsComponent {
 
   private createMonthLabels(year: number, month: number | null): MonthLabel[] {
     const weeks = this.createWeeks(year, month);
-    if (month !== null)
-      return [
-        {
-          name: new Date(year, month - 1, 1).toLocaleString('en', {
-            month: 'short',
-          }),
-          start: 0,
-          span: weeks.length,
-        },
-      ];
-    const starts = Array.from({ length: 12 }, (_, monthIndex) => {
-      const date = this.dateKey(new Date(year, monthIndex, 1));
-      return weeks.findIndex((week) => week.some((day) => day.date === date));
-    });
-    return starts.map((start, index) => ({
-      name: new Date(year, index, 1).toLocaleString('en', { month: 'short' }),
-      start,
-      span: Math.max(1, (starts[index + 1] ?? weeks.length) - start),
+    const range = this.visibleRange(year, month);
+    const cursor = new Date(range.from.getFullYear(), range.from.getMonth(), 1);
+    const months: Array<{ name: string; date: string; start: number }> = [];
+    while (cursor <= range.to) {
+      const monthStart = cursor < range.from ? range.from : cursor;
+      const date = this.dateKey(monthStart);
+      months.push({
+        name: cursor.toLocaleString('en', { month: 'short' }),
+        date,
+        start: weeks.findIndex((week) => week.some((day) => day.date === date)),
+      });
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+    return months.map((item, index) => ({
+      name: item.name,
+      start: Math.max(0, item.start),
+      span: Math.max(
+        1,
+        (months[index + 1]?.start ?? weeks.length) - Math.max(0, item.start),
+      ),
     }));
+  }
+
+  private visibleRange(
+    year: number,
+    month: number | null,
+  ): { from: Date; to: Date } {
+    if (month === null)
+      return { from: new Date(year, 0, 1), to: new Date(year, 11, 31) };
+    const monthStart = new Date(year, month - 1, 1);
+    const monthEnd = new Date(year, month, 0);
+    const minimumDate = new Date(2027, 0, 1);
+    const from = new Date(year, month - 1, monthStart.getDate() - 15);
+    if (from < minimumDate) from.setTime(minimumDate.getTime());
+    const to = new Date(year, month, monthEnd.getDate() + 15);
+    return { from, to };
   }
 
   private dateKey(date: Date): string {

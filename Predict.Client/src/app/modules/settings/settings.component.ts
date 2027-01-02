@@ -60,7 +60,8 @@ export class SettingsComponent {
   }
 
   testConnection(): void {
-    if (!this.savedApiUrl() || this.testingConnection() || this.useLocalData()) return;
+    if (!this.savedApiUrl() || this.testingConnection() || this.useLocalData())
+      return;
 
     this.error.set(null);
     this.connectionResult.set(null);
@@ -80,7 +81,9 @@ export class SettingsComponent {
     this.apiConfig.setLocalDataMode(enabled);
     this.connectionResult.set(null);
     this.toastStore.show(
-      enabled ? 'Offline mode enabled. API checks and requests are paused.' : 'Offline mode disabled. API requests are enabled.',
+      enabled
+        ? 'Offline mode enabled. API checks and requests are paused.'
+        : 'Offline mode disabled. API requests are enabled.',
       ToastType.Info,
     );
   }

@@ -42,10 +42,12 @@ export class ReceiptsService {
           .get<ReceiptDto[]>(
             `${endpoint}?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
           )
-          .pipe(tap((data) => {
-            this._serverStatus.markReachable();
-            this._localStorage.setItem(RECEIPTS_LOCAL_DATA_KEY, data);
-          }))
+          .pipe(
+            tap((data) => {
+              this._serverStatus.markReachable();
+              this._localStorage.setItem(RECEIPTS_LOCAL_DATA_KEY, data);
+            }),
+          )
       : throwError(
           () => new Error('Set the Predict API URL in Settings first.'),
         );
@@ -53,26 +55,26 @@ export class ReceiptsService {
       this._apiConfig.useLocalData()
         ? localData$
         : this._serverStatus.shouldUseServer()
-        ? serverData$.pipe(
-            catchError((error: Error) => {
-              this._serverStatus.markUnreachable();
-              console.warn(
-                'Receipts API unavailable; using local data.',
-                error.message,
-              );
-              return localData$;
-            }),
-          )
-        : localData$.pipe(
-            catchError(() =>
-              serverData$.pipe(
-                catchError((error: unknown) => {
-                  this._serverStatus.markUnreachable();
-                  return throwError(() => error);
-                }),
+          ? serverData$.pipe(
+              catchError((error: Error) => {
+                this._serverStatus.markUnreachable();
+                console.warn(
+                  'Receipts API unavailable; using local data.',
+                  error.message,
+                );
+                return localData$;
+              }),
+            )
+          : localData$.pipe(
+              catchError(() =>
+                serverData$.pipe(
+                  catchError((error: unknown) => {
+                    this._serverStatus.markUnreachable();
+                    return throwError(() => error);
+                  }),
+                ),
               ),
             ),
-          ),
     );
 
     return source$.pipe(
@@ -81,7 +83,9 @@ export class ReceiptsService {
   }
 
   private getReceiptDtos(): Observable<ReceiptDto[]> {
-    const cachedData = this._localStorage.getItem<ReceiptDto[]>(RECEIPTS_LOCAL_DATA_KEY);
+    const cachedData = this._localStorage.getItem<ReceiptDto[]>(
+      RECEIPTS_LOCAL_DATA_KEY,
+    );
     if (cachedData) return of(cachedData);
     return this._httpClient
       .get<EncryptedData>('assets/data/receipts-data.txt')
@@ -94,7 +98,9 @@ export class ReceiptsService {
             ),
           ),
         ),
-        tap((data) => this._localStorage.setItem(RECEIPTS_LOCAL_DATA_KEY, data)),
+        tap((data) =>
+          this._localStorage.setItem(RECEIPTS_LOCAL_DATA_KEY, data),
+        ),
       );
   }
 }

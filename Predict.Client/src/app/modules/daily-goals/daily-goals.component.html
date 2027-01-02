@@ -44,11 +44,18 @@
 
   @if (pendingSyncCount() > 0) {
     <p class="sync-status" role="status">
-      <span class="sync-status__dot" [class.sync-status__dot--active]="syncingPendingChanges()" aria-hidden="true"></span>
+      <span
+        class="sync-status__dot"
+        [class.sync-status__dot--active]="syncingPendingChanges()"
+        aria-hidden="true"
+      ></span>
       @if (syncingPendingChanges()) {
-        Syncing {{ pendingSyncCount() }} saved day {{ pendingSyncCount() === 1 ? 'rating' : 'ratings' }}…
+        Syncing {{ pendingSyncCount() }} saved day
+        {{ pendingSyncCount() === 1 ? 'rating' : 'ratings' }}…
       } @else {
-        {{ pendingSyncCount() }} saved day {{ pendingSyncCount() === 1 ? 'rating' : 'ratings' }} will sync when the server is available.
+        {{ pendingSyncCount() }} saved day
+        {{ pendingSyncCount() === 1 ? 'rating' : 'ratings' }} will sync when the
+        server is available.
       }
     </p>
   }
@@ -76,7 +83,14 @@
                   pattern.name + ' calendar for ' + selectedPeriodLabel()
                 "
               >
-                <div class="calendar" [class.month-view]="month() !== null">
+                <div
+                  class="calendar"
+                  [class.month-view]="month() !== null"
+                  [style.--calendar-week-count]="calendarWeeks().length"
+                  [style.--calendar-week-gaps]="
+                    (calendarWeeks().length - 1) * 4 + 'px'
+                  "
+                >
                   <div
                     class="month-labels"
                     [style.grid-template-columns]="
@@ -117,7 +131,11 @@
                             type="button"
                             class="day-cell"
                             [class.outside-year]="!day.valid"
-                            [class.today]="day.valid && day.date === todayDateKey"
+                            [class.selected-month-day]="isSelectedMonth(day)"
+                            [class.today]="
+                              day.valid && day.date === todayDateKey
+                            "
+                            [class.rated]="!!entry"
                             [style.background-color]="entry?.color ?? null"
                             [style.border-color]="entry?.color ?? null"
                             [disabled]="
@@ -140,7 +158,13 @@
                               (entry?.stateLabel ?? 'No rating')
                             "
                             (click)="toggleDay(pattern, day)"
-                          ></button>
+                          >
+                            @if (month() !== null && day.valid) {
+                              <span class="day-number">{{
+                                dayNumber(day)
+                              }}</span>
+                            }
+                          </button>
                         }
                       </div>
                     }

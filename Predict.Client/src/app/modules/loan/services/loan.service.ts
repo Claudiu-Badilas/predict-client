@@ -28,12 +28,12 @@ export class LoanService {
     const localData$ = this.getRepaymentScheduleDtos();
     const endpoint = this._apiConfig.endpoint('loan/bcr');
     const serverData$ = endpoint
-      ? this._httpClient
-          .get<RepaymentScheduleDto[]>(endpoint)
-          .pipe(tap((data) => {
+      ? this._httpClient.get<RepaymentScheduleDto[]>(endpoint).pipe(
+          tap((data) => {
             this._serverStatus.markReachable();
             this._localStorage.setItem(LOAN_LOCAL_DATA_KEY, data);
-          }))
+          }),
+        )
       : throwError(
           () => new Error('Set the Predict API URL in Settings first.'),
         );
@@ -41,26 +41,26 @@ export class LoanService {
       this._apiConfig.useLocalData()
         ? localData$
         : this._serverStatus.shouldUseServer()
-        ? serverData$.pipe(
-            catchError((error: Error) => {
-              this._serverStatus.markUnreachable();
-              console.warn(
-                'Loan API unavailable; using local data.',
-                error.message,
-              );
-              return localData$;
-            }),
-          )
-        : localData$.pipe(
-            catchError(() =>
-              serverData$.pipe(
-                catchError((error: unknown) => {
-                  this._serverStatus.markUnreachable();
-                  return throwError(() => error);
-                }),
+          ? serverData$.pipe(
+              catchError((error: Error) => {
+                this._serverStatus.markUnreachable();
+                console.warn(
+                  'Loan API unavailable; using local data.',
+                  error.message,
+                );
+                return localData$;
+              }),
+            )
+          : localData$.pipe(
+              catchError(() =>
+                serverData$.pipe(
+                  catchError((error: unknown) => {
+                    this._serverStatus.markUnreachable();
+                    return throwError(() => error);
+                  }),
+                ),
               ),
             ),
-          ),
     );
 
     return source$.pipe(
@@ -69,7 +69,8 @@ export class LoanService {
   }
 
   private getRepaymentScheduleDtos(): Observable<RepaymentScheduleDto[]> {
-    const cachedData = this._localStorage.getItem<RepaymentScheduleDto[]>(LOAN_LOCAL_DATA_KEY);
+    const cachedData =
+      this._localStorage.getItem<RepaymentScheduleDto[]>(LOAN_LOCAL_DATA_KEY);
     if (cachedData) return of(cachedData);
     return this._httpClient
       .get<EncryptedData>('assets/data/loan-data.txt')

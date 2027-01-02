@@ -37,7 +37,9 @@ export class ServerStatusService {
 
   readonly isReachable = this.reachable.asReadonly();
   readonly shouldUseServer = computed(
-    () => !this.apiConfig.useLocalData() && (!this.healthCheckCompleted() || this.reachable()),
+    () =>
+      !this.apiConfig.useLocalData() &&
+      (!this.healthCheckCompleted() || this.reachable()),
   );
 
   startMonitoring(): void {
@@ -46,7 +48,11 @@ export class ServerStatusService {
 
     timer(0, HEALTH_CHECK_INTERVAL_MS)
       .pipe(
-        filter(() => this.apiConfig.apiBaseUrl() !== null && !this.apiConfig.useLocalData()),
+        filter(
+          () =>
+            this.apiConfig.apiBaseUrl() !== null &&
+            !this.apiConfig.useLocalData(),
+        ),
         switchMap(() => this.checkHealth()),
         tap((isReachable) => {
           if (isReachable) this.healthFailureNotified = false;

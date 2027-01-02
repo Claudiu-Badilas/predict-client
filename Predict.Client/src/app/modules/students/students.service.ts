@@ -17,7 +17,9 @@ export class StudentsService {
     if (this.apiConfig.useLocalData()) return of(this.readStudents());
     const endpoint = this.apiConfig.endpoint('students');
     return endpoint
-      ? this.http.get<Student[]>(endpoint).pipe(tap((students) => this.writeStudents(students)))
+      ? this.http
+          .get<Student[]>(endpoint)
+          .pipe(tap((students) => this.writeStudents(students)))
       : this.apiUrlMissing<Student[]>();
   }
 
@@ -28,52 +30,81 @@ export class StudentsService {
     }
     const endpoint = this.apiConfig.endpoint(`students/${id}`);
     return endpoint
-      ? this.http.get<Student>(endpoint).pipe(tap((student) => this.upsertStudent(student)))
+      ? this.http
+          .get<Student>(endpoint)
+          .pipe(tap((student) => this.upsertStudent(student)))
       : this.apiUrlMissing<Student>();
   }
 
   create(request: StudentRequest): Observable<Student> {
     if (this.apiConfig.useLocalData()) {
       const students = this.readStudents();
-      const student = { ...request, id: Math.max(0, ...students.map((item) => item.id)) + 1 };
+      const student = {
+        ...request,
+        id: Math.max(0, ...students.map((item) => item.id)) + 1,
+      };
       this.writeStudents([...students, student]);
       return of(student);
     }
     const endpoint = this.apiConfig.endpoint('students');
     return endpoint
-      ? this.http.post<Student>(endpoint, request).pipe(tap((student) => this.upsertStudent(student)))
+      ? this.http
+          .post<Student>(endpoint, request)
+          .pipe(tap((student) => this.upsertStudent(student)))
       : this.apiUrlMissing<Student>();
   }
 
   update(id: number, request: StudentRequest): Observable<Student> {
     if (this.apiConfig.useLocalData()) {
       const students = this.readStudents();
-      if (!students.some((student) => student.id === id)) return this.apiUrlMissing<Student>();
+      if (!students.some((student) => student.id === id))
+        return this.apiUrlMissing<Student>();
       const updated = { id, ...request };
-      this.writeStudents(students.map((student) => student.id === id ? updated : student));
+      this.writeStudents(
+        students.map((student) => (student.id === id ? updated : student)),
+      );
       return of(updated);
     }
     const endpoint = this.apiConfig.endpoint(`students/${id}`);
     return endpoint
-      ? this.http.put<Student>(endpoint, request).pipe(tap((student) => this.upsertStudent(student)))
+      ? this.http
+          .put<Student>(endpoint, request)
+          .pipe(tap((student) => this.upsertStudent(student)))
       : this.apiUrlMissing<Student>();
   }
 
   delete(id: number): Observable<void> {
     if (this.apiConfig.useLocalData()) {
-      this.writeStudents(this.readStudents().filter((student) => student.id !== id));
+      this.writeStudents(
+        this.readStudents().filter((student) => student.id !== id),
+      );
       return of(void 0);
     }
     const endpoint = this.apiConfig.endpoint(`students/${id}`);
     return endpoint
-      ? this.http.delete<void>(endpoint).pipe(tap(() => this.writeStudents(this.readStudents().filter((student) => student.id !== id))))
+      ? this.http
+          .delete<void>(endpoint)
+          .pipe(
+            tap(() =>
+              this.writeStudents(
+                this.readStudents().filter((student) => student.id !== id),
+              ),
+            ),
+          )
       : this.apiUrlMissing<void>();
   }
 
-  private readStudents(): Student[] { return this.storage.getItem<Student[]>(STUDENTS_LOCAL_DATA_KEY) ?? []; }
-  private writeStudents(students: Student[]): void { this.storage.setItem(STUDENTS_LOCAL_DATA_KEY, students); }
+  private readStudents(): Student[] {
+    return this.storage.getItem<Student[]>(STUDENTS_LOCAL_DATA_KEY) ?? [];
+  }
+  private writeStudents(students: Student[]): void {
+    this.storage.setItem(STUDENTS_LOCAL_DATA_KEY, students);
+  }
   private upsertStudent(student: Student): void {
-    this.writeStudents([...this.readStudents().filter((item) => item.id !== student.id), student]);
+    this.writeStudents([
+      ...this.readStudents().filter((item) => item.id !== student.id),
+      student,
+    ]);
   }
 
   private apiUrlMissing<T>(): Observable<T> {
